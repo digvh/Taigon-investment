@@ -1,0 +1,296 @@
+@extends('layouts.app')
+
+@section('title', 'Order Details - Taigon Investments')
+
+@section('content')
+<style>
+    /* --- Pure CSS Styles for Order Show --- */
+    .order-show-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #2563eb;
+        text-decoration: none;
+        margin-bottom: 24px;
+        font-weight: 500;
+        transition: color 0.2s;
+    }
+    .back-link:hover {
+        color: #1d4ed8;
+        text-decoration: underline;
+    }
+
+    .order-detail-card {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+
+    .order-header {
+        padding: 24px 32px;
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .order-header h1 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .order-header h1 i {
+        color: #2563eb;
+    }
+
+    .order-header .order-date {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 4px;
+        display: block;
+    }
+
+    .status-badge-large {
+        display: inline-block;
+        padding: 6px 20px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .status-pending { background-color: #fef3c7; color: #92400e; }
+    .status-processing { background-color: #dbeafe; color: #1e40af; }
+    .status-shipped { background-color: #e0e7ff; color: #3730a3; }
+    .status-delivered { background-color: #d1fae5; color: #065f46; }
+    .status-completed { background-color: #a7f3d0; color: #064e3b; }
+    .status-cancelled { background-color: #fee2e2; color: #991b1b; }
+
+    .order-body {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 32px;
+        padding: 32px;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+    }
+
+    /* Items Section */
+    .item-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+        align-items: flex-start;
+    }
+    .item-row:last-child {
+        border-bottom: none;
+    }
+    .item-name {
+        font-weight: 500;
+        color: #334155;
+    }
+    .item-qty {
+        font-size: 13px;
+        color: #64748b;
+    }
+    .item-price {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 2px solid #1e293b;
+        font-size: 18px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    /* Delivery Details Section */
+    .delivery-section {
+        background-color: #f8fafc;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+    .delivery-row {
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+    .delivery-row strong {
+        display: block;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 2px;
+    }
+    .delivery-row p {
+        margin: 0;
+        color: #334155;
+    }
+
+    /* Status History Section */
+    .status-history-section {
+        padding: 0 32px 32px 32px;
+        border-top: 1px solid #e2e8f0;
+    }
+    .history-timeline {
+        position: relative;
+        padding-left: 20px;
+        border-left: 2px solid #cbd5e1;
+        margin-left: 10px;
+        padding-top: 8px;
+    }
+    .history-item {
+        position: relative;
+        margin-bottom: 20px;
+        padding-left: 16px;
+    }
+    .history-item::before {
+        content: '';
+        position: absolute;
+        left: -26px;
+        top: 6px;
+        width: 12px;
+        height: 12px;
+        background: #2563eb;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 2px #2563eb;
+    }
+    .history-item h4 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+        margin: 0 0 2px 0;
+    }
+    .history-item .h-time {
+        font-size: 12px;
+        color: #94a3b8;
+    }
+    .history-item .h-notes {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 4px;
+        font-style: italic;
+    }
+
+    @media (max-width: 768px) {
+        .order-header { flex-direction: column; align-items: flex-start; }
+        .order-body { grid-template-columns: 1fr; padding: 16px; gap: 24px; }
+        .total-row { font-size: 16px; }
+        .status-history-section { padding: 0 16px 24px 16px; }
+    }
+</style>
+
+<div class="order-show-container">
+    <a href="{{ route('customer.orders.index') }}" class="back-link">
+        <i class="fas fa-arrow-left"></i> Back to Orders
+    </a>
+
+    <div class="order-detail-card">
+        <!-- Header -->
+        <div class="order-header">
+            <div>
+                <h1><i class="fas fa-receipt"></i> Order #{{ $order->tracking_id }}</h1>
+                <span class="order-date">Placed on {{ $order->created_at->format('F j, Y \a\t g:i A') }}</span>
+            </div>
+            <div>
+                <span class="status-badge-large status-{{ strtolower($order->order_status) }}">
+                    {{ $order->order_status }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="order-body">
+            <!-- Items -->
+            <div class="items-section">
+                <h3 class="section-title"><i class="fas fa-shopping-bag" style="color:#2563eb; margin-right:8px;"></i>Items</h3>
+                @foreach($order->items as $item)
+                <div class="item-row">
+                    <div>
+                        <div class="item-name">{{ $item->product->name }}</div>
+                        <div class="item-qty">Qty: {{ $item->quantity }}</div>
+                    </div>
+                    <div class="item-price">TShs {{ number_format($item->price, 0) }}</div>
+                </div>
+                @endforeach
+                <div class="total-row">
+                    <span>Total</span>
+                    <span>TShs {{ number_format($order->total_amount, 0) }}</span>
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="delivery-section">
+                <h3 class="section-title" style="border-bottom-color:#cbd5e1;"><i class="fas fa-truck" style="color:#2563eb; margin-right:8px;"></i>Delivery Details</h3>
+                <div class="delivery-row">
+                    <strong>Name</strong>
+                    <p>{{ $order->first_name }} {{ $order->last_name }}</p>
+                </div>
+                <div class="delivery-row">
+                    <strong>Email</strong>
+                    <p>{{ $order->email }}</p>
+                </div>
+                <div class="delivery-row">
+                    <strong>Phone</strong>
+                    <p>{{ $order->phone }}</p>
+                </div>
+                <div class="delivery-row">
+                    <strong>Address</strong>
+                    <p>{{ $order->address }}, {{ $order->city }}, {{ $order->state }}</p>
+                </div>
+                <div class="delivery-row" style="margin-bottom:0; padding-top:12px; border-top:1px solid #e2e8f0;">
+                    <strong>Notification Method</strong>
+                    <p><span style="background:#e0e7ff; padding:2px 10px; border-radius:20px; font-size:12px;">{{ ucfirst($order->notification_method) }}</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status History -->
+        @if($order->statusHistories && $order->statusHistories->count())
+        <div class="status-history-section">
+            <h3 class="section-title" style="border-bottom:none; padding-bottom:0;"><i class="fas fa-history" style="color:#2563eb; margin-right:8px;"></i>Status History</h3>
+            <div class="history-timeline">
+                @foreach($order->statusHistories as $history)
+                <div class="history-item">
+                    <h4>{{ $history->new_status }}</h4>
+                    <div class="h-time">{{ $history->changed_at->format('M d, Y \a\t g:i A') }}</div>
+                    @if($history->notes)
+                    <div class="h-notes">"{{ $history->notes }}"</div>
+                    @endif
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+    </div>
+</div>
+@endsection

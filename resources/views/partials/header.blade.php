@@ -1,0 +1,118 @@
+<header class="modern-header">
+    <div class="container header-container">
+        <!-- Logo -->
+        <a href="{{ route('home') }}" class="logo-area">
+            <img src="{{ asset('storage/log.png') }}"
+                 alt="Taigon Investments"
+                 data-fallback="{{ asset('storage/log.png') }}"
+                 onerror="this.src = this.dataset.fallback">
+            <span class="logo-text">Taigon Investments</span>
+        </a>
+
+        <!-- Search -->
+        <form action="{{ route('products.search') }}" method="GET" class="search-wrapper">
+            <input type="text" name="query" id="search-input" placeholder="Search products..." autocomplete="off">
+            <button type="submit"><i class="fas fa-search"></i></button>
+            <div id="suggestions" class="suggestions"></div>
+        </form>
+
+        <!-- Auth & Actions -->
+        <div class="auth-area">
+
+            @auth
+                <span class="welcome-text">Hi, {{ Auth::user()->username }}</span>
+                <a href="{{ route('logout') }}" class="btn-auth btn-logout" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                    <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+                </a>
+                <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">@csrf</form>
+            @else
+                <a href="{{ route('login') }}" class="btn-auth btn-login">
+                    <i class="fas fa-sign-in-alt"></i><span>Login</span>
+                </a>
+            @endauth
+            <a href="{{ route('orders.track') }}" class="btn-auth btn-track">
+                <i class="fas fa-truck"></i><span>Track</span>
+            </a>
+            <a href="{{ route('cart.index') }}" class="btn-auth btn-cart" style="position: relative;">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Cart</span>
+                @if(session('cart_count', 0) > 0)
+                    <span class="cart-badge">{{ session('cart_count') }}</span>
+                @endif
+            </a>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
+                <i class="fas fa-home"></i><span>Home</span>
+            </a>
+            <a href="{{ route('products.index') }}" class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}">
+                <i class="fas fa-laptop"></i><span>Products</span>
+            </a>
+            <a href="{{ route('about') }}" class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}">
+                <i class="fas fa-info-circle"></i><span>About</span>
+            </a>
+            <a href="{{ route('contact') }}" class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}">
+                <i class="fas fa-envelope"></i><span>Contact</span>
+            </a>
+            @auth
+                @if(Auth::user()->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}" class="nav-link">
+                        <i class="fas fa-user-shield"></i><span>Admin</span>
+                    </a>
+                @endif
+                @if(Auth::user()->isCourier())
+                    <a href="{{ route('courier.dashboard') }}" class="nav-link">
+                        <i class="fas fa-truck"></i><span>Courier</span>
+                    </a>
+                @endif
+                @if(Auth::user()->isCustomer())
+                    <a href="{{ route('customer.dashboard') }}" class="nav-link">
+                        <i class="fas fa-user"></i><span>My Account</span>
+                    </a>
+                @endif
+            @endauth
+        </nav>
+    </div>
+</header>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('search-input');
+        const suggestions = document.getElementById('suggestions');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                const query = this.value.trim();
+                if (query.length < 2) {
+                    suggestions.style.display = 'none';
+                    return;
+                }
+                fetch(`{{ route('products.search') }}?query=${encodeURIComponent(query)}&suggest=1`)
+                    .then(res => res.json())
+                    .then(data => {
+                        suggestions.innerHTML = '';
+                        if (data.length > 0) {
+                            suggestions.style.display = 'block';
+                            data.forEach(item => {
+                                const div = document.createElement('div');
+                                div.className = 'suggestion-item';
+                                div.innerHTML = `<a href="/products/${item.id}">${item.name}</a>`;
+                                suggestions.appendChild(div);
+                            });
+                        } else {
+                            suggestions.style.display = 'none';
+                        }
+                    })
+                    .catch(() => { suggestions.style.display = 'none'; });
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.search-wrapper')) {
+                    suggestions.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>

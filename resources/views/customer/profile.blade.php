@@ -1,0 +1,141 @@
+@extends('layouts.app')
+
+@section('title', 'My Profile - Taigon Investments')
+
+@section('content')
+<div class="profile-page">
+    <div class="profile-header">
+        <h1><i class="fas fa-user-edit"></i> My Profile</h1>
+        <p>Update your personal information</p>
+    </div>
+
+    <div class="profile-card">
+        <form action="{{ route('customer.profile.update') }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="full_name" value="{{ old('full_name', Auth::user()->full_name) }}" required>
+                    @error('full_name') <span class="error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" name="email" value="{{ old('email', Auth::user()->email) }}" required>
+                    @error('email') <span class="error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" name="phone" value="{{ old('phone', Auth::user()->phone) }}" required>
+                    @error('phone') <span class="error">{{ $message }}</span> @enderror
+                </div>
+
+                <div class="form-group">
+                    <label>Address *</label>
+                    <input type="text" name="address" value="{{ old('address', Auth::user()->address) }}" required>
+                    @error('address') <span class="error">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="password-section">
+                <h3><i class="fas fa-lock"></i> Change Password (Optional)</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" name="current_password">
+                        @error('current_password') <span class="error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" name="password">
+                        @error('password') <span class="error">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" name="password_confirmation">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Update Profile
+                </button>
+                <a href="{{ route('customer.dashboard') }}" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .profile-page { padding: 1rem 0; }
+    .profile-header { margin-bottom: 2rem; }
+    .profile-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .profile-header p { color: var(--text-mid); font-size: 0.95rem; }
+    .profile-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border);
+        padding: 2rem;
+        max-width: 800px;
+        box-shadow: var(--shadow-md);
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 0.25rem; }
+    .form-group label { font-weight: 500; font-size: 0.85rem; color: var(--text-dark); }
+    .form-group input {
+        padding: 0.75rem 1rem;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-md);
+        font-size: 0.95rem;
+        transition: all 0.2s;
+    }
+    .form-group input:focus {
+        outline: none; border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+    .form-group .error {
+        font-size: 0.75rem; color: var(--danger);
+        margin-top: 0.25rem;
+    }
+    .password-section {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+    }
+    .password-section h3 {
+        font-size: 1rem; margin-bottom: 1rem;
+        color: var(--text-dark);
+    }
+    .form-actions {
+        display: flex; gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+    }
+    @media (max-width: 600px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .profile-card { padding: 1.5rem; }
+        .form-actions { flex-direction: column; }
+        .form-actions a, .form-actions button { width: 100%; justify-content: center; }
+    }
+</style>
+@endsection

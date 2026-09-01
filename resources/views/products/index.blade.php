@@ -1,0 +1,473 @@
+@extends('layouts.app')
+
+@section('title', 'Products - Taigon Investments')
+@section('meta_description', 'Shop premium IT products at Taigon Investments')
+
+@section('content')
+<style>
+    /* ============================================================
+       LAYOUT & SIDEBAR
+       ============================================================ */
+    .product-layout {
+        display: flex;
+        gap: 2rem;
+    }
+    .product-sidebar {
+        width: 280px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+    }
+    .product-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Filter Toggle (mobile) */
+    .filter-toggle {
+        display: none;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 1rem;
+        transition: background 0.2s;
+    }
+    .filter-toggle:hover {
+        background: var(--primary-dark);
+    }
+    .filter-toggle i {
+        margin-right: 0.5rem;
+    }
+
+    /* ============================================================
+       CATEGORY LIST
+       ============================================================ */
+    .category-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        color: var(--text-mid);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .category-link i {
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+    .category-link:hover i {
+        transform: scale(1.1) rotate(5deg);
+    }
+    .category-link .badge {
+        margin-left: auto;
+        background: var(--surface-muted);
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        color: var(--text-light);
+        transition: all 0.2s;
+    }
+    .category-link.active {
+        font-weight: 600;
+        color: var(--primary);
+    }
+    .category-link.active .badge {
+        background: var(--primary);
+        color: white;
+    }
+
+    /* ============================================================
+       FILTER BAR
+       ============================================================ */
+    .filter-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding: 1rem 1.25rem;
+        background: white;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+    }
+    .filter-bar .count {
+        font-size: 0.85rem;
+        color: var(--text-mid);
+    }
+    .filter-bar .count strong {
+        color: var(--text-dark);
+    }
+    .sort-select {
+        padding: 0.5rem 1rem;
+        border: 1.5px solid var(--border);
+        border-radius: 2rem;
+        font-size: 0.85rem;
+        background: white;
+        cursor: pointer;
+    }
+    .sort-select:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+
+    /* ============================================================
+       PRODUCTS GRID
+       ============================================================ */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.5rem;
+    }
+
+    /* ============================================================
+       PAGINATION – No arrows, only page numbers
+       ============================================================ */
+    .pagination-wrap {
+        margin-top: 2rem;
+        display: flex;
+        justify-content: center;
+    }
+    .pagination-wrap .pagination {
+        display: flex;
+        gap: 0.25rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .pagination-wrap .pagination li {
+        display: inline-block;
+    }
+    .pagination-wrap .pagination a,
+    .pagination-wrap .pagination span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 0.6rem;
+        border-radius: 6px;
+        background: white;
+        border: 1px solid var(--border);
+        color: var(--text-mid);
+        font-size: 0.85rem;
+        transition: all 0.2s;
+        text-decoration: none;
+        line-height: 1;
+    }
+    .pagination-wrap .pagination a:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+    .pagination-wrap .pagination .active span {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border-color: transparent;
+    }
+    .pagination-wrap .pagination .disabled span {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    /* ============================================================
+       EMPTY STATE
+       ============================================================ */
+    .no-products {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+    }
+    .no-products i {
+        font-size: 4rem;
+        color: var(--text-light);
+        margin-bottom: 1rem;
+    }
+    .no-products h3 {
+        font-size: 1.2rem;
+    }
+    .no-products p {
+        color: var(--text-mid);
+    }
+    .no-products .btn-primary {
+        margin-top: 1rem;
+        display: inline-flex;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 1024px) {
+        .product-sidebar {
+            width: 100%;
+        }
+        .product-layout {
+            flex-direction: column;
+        }
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .filter-toggle {
+            display: block;
+        }
+        .product-sidebar {
+            display: none;
+            margin-bottom: 1.5rem;
+        }
+        .product-sidebar.open {
+            display: block;
+        }
+        .filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .filter-bar .count {
+            text-align: center;
+        }
+        .sort-select {
+            width: 100%;
+        }
+        .products-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .pagination-wrap .pagination a,
+        .pagination-wrap .pagination span {
+            min-width: 32px;
+            height: 32px;
+            font-size: 0.75rem;
+            padding: 0 0.4rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .products-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        .filter-bar {
+            padding: 0.75rem 1rem;
+        }
+        .pagination-wrap .pagination {
+            gap: 0.15rem;
+        }
+        .pagination-wrap .pagination a,
+        .pagination-wrap .pagination span {
+            min-width: 28px;
+            height: 28px;
+            font-size: 0.7rem;
+            padding: 0 0.3rem;
+        }
+        .card-header {
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+        }
+        .category-link {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+        .category-link i {
+            font-size: 1rem;
+            width: 20px;
+        }
+    }
+
+    /* ============================================================
+       CARDS & UTILITY
+       ============================================================ */
+    .card {
+        background: white;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .card-header {
+        padding: 1rem 1.25rem;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        font-weight: 600;
+    }
+    .category-list {
+        list-style: none;
+        padding: 0.5rem 0;
+        margin: 0;
+    }
+    .filter-area {
+        padding: 1rem 1.25rem;
+    }
+    .filter-row {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    .filter-row input {
+        flex: 1;
+        padding: 0.5rem 1rem;
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        min-width: 0; /* prevent overflow */
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .filter-row input:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+    .filter-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .clear-link {
+        display: block;
+        text-align: center;
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        color: var(--text-mid);
+        text-decoration: none;
+    }
+    .clear-link:hover {
+        color: var(--primary);
+    }
+</style>
+
+<!-- ============================================= -->
+<!-- FILTER TOGGLE (mobile) -->
+<!-- ============================================= -->
+<button class="filter-toggle" id="filterToggle">
+    <i class="fas fa-sliders-h"></i> Filters & Categories
+</button>
+
+<div class="product-layout">
+    <!-- Sidebar -->
+    <aside class="product-sidebar" id="productSidebar">
+        <!-- Categories -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-folder-tree"></i> Categories
+            </div>
+            <ul class="category-list">
+                <li>
+                    <a href="{{ route('products.index') }}" class="category-link {{ !request('category') ? 'active' : '' }}">
+                        <i class="fas fa-th-large"></i> All Products
+                        <span class="badge">{{ \App\Models\Product::where('status', 'active')->count() }}</span>
+                    </a>
+                </li>
+                @foreach($categories as $cat)
+                    @php
+                        $icon = 'fa-folder';
+                        if (str_contains($cat->categories_name, 'Laptops - Dell')) $icon = 'fab fa-dell';
+                        elseif (str_contains($cat->categories_name, 'Laptops - HP')) $icon = 'fab fa-hp';
+                        elseif (str_contains($cat->categories_name, 'Laptops - Lenovo')) $icon = 'fab fa-lenovo';
+                        elseif (str_contains($cat->categories_name, 'Apple MacBook')) $icon = 'fab fa-apple';
+                        elseif (str_contains($cat->categories_name, 'Desktop')) $icon = 'fas fa-desktop';
+                        elseif (str_contains($cat->categories_name, 'Printers')) $icon = 'fas fa-print';
+                        elseif (str_contains($cat->categories_name, 'CCTV')) $icon = 'fas fa-video';
+                        elseif (str_contains($cat->categories_name, 'Network')) $icon = 'fas fa-network-wired';
+                        elseif (str_contains($cat->categories_name, 'Spare Parts')) $icon = 'fas fa-microchip';
+                        elseif (str_contains($cat->categories_name, 'Accessories')) $icon = 'fas fa-mouse';
+                    @endphp
+                    <li>
+                        <a href="{{ route('products.index', ['category' => $cat->categories_name]) }}"
+                           class="category-link {{ request('category') == $cat->categories_name ? 'active' : '' }}">
+                            <i class="{{ $icon }}"></i>
+                            {{ $cat->categories_name }}
+                            <span class="badge">{{ $cat->products->where('status', 'active')->count() }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+
+        <!-- Price Filter -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-tag"></i> Price Range
+            </div>
+            <div class="filter-area">
+                <form method="GET" action="{{ route('products.index') }}">
+                    @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
+                    <div class="filter-row">
+                        <input type="number" name="min_price" placeholder="Min" value="{{ request('min_price') }}">
+                        <input type="number" name="max_price" placeholder="Max" value="{{ request('max_price') }}">
+                    </div>
+                    <button type="submit" class="btn-primary filter-btn">Apply Filter</button>
+                    <a href="{{ route('products.index') }}" class="clear-link">Clear All</a>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="product-main">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="count">
+                <i class="fas fa-box"></i> Showing <strong>{{ $products->firstItem() ?? 0 }}</strong> – <strong>{{ $products->lastItem() ?? 0 }}</strong> of <strong>{{ $products->total() }}</strong> products
+            </div>
+            <div>
+                <form method="GET" action="{{ route('products.index') }}" style="display:inline;">
+                    @foreach(request()->except('sort') as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                    @endforeach
+                    <select name="sort" onchange="this.form.submit()" class="sort-select">
+                        <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Latest First</option>
+                        <option value="price_asc" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                        <option value="price_desc" {{ request('sort') == 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                        <option value="name_asc" {{ request('sort') == 'name_asc' ? 'selected' : '' }}>Name: A to Z</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <!-- Products -->
+        @if($products->count() > 0)
+            <div class="products-grid">
+                @foreach($products as $product)
+                    @include('partials.product-card', ['product' => $product])
+                @endforeach
+            </div>
+            <div class="pagination-wrap">
+                {{ $products->appends(request()->query())->onEachSide(2)->links('vendor.pagination.numbers-only') }}
+            </div>
+        @else
+            <div class="no-products">
+                <i class="fas fa-box-open"></i>
+                <h3>No products found</h3>
+                <p>Try adjusting your filters or browse other categories</p>
+                <a href="{{ route('products.index') }}" class="btn-primary">View All Products</a>
+            </div>
+        @endif
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('filterToggle');
+        const sidebar = document.getElementById('productSidebar');
+
+        if (toggleBtn && sidebar) {
+            toggleBtn.addEventListener('click', function() {
+                sidebar.classList.toggle('open');
+                this.innerHTML = sidebar.classList.contains('open')
+                    ? '<i class="fas fa-times"></i> Close Filters'
+                    : '<i class="fas fa-sliders-h"></i> Filters & Categories';
+            });
+        }
+    });
+</script>
+@endsection

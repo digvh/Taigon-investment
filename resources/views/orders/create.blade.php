@@ -1,0 +1,122 @@
+@extends('layouts.app')
+
+@section('title', 'Checkout - Taigon Investments')
+
+@section('content')
+
+@if($errors->any())
+    <div class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i>
+        @foreach($errors->all() as $error)
+            {{ $error }}<br>
+        @endforeach
+    </div>
+@endif
+<h1 style="font-size: 1.8rem; font-weight: 700; margin-bottom: 2rem; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); -webkit-text-fill-color: transparent;">
+    <i class="fas fa-truck"></i> Checkout
+</h1>
+
+<div style="display: grid; grid-template-columns: 1fr 380px; gap: 2rem;">
+    <!-- Delivery Form -->
+    <div style="background: white; border-radius: var(--radius-xl); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-md);">
+        <div style="padding: 1rem 1.5rem; background: var(--surface-muted); border-bottom: 1px solid var(--border); font-weight: 700;">
+            <i class="fas fa-address-card"></i> Delivery Information
+        </div>
+        <div style="padding: 1.5rem;">
+           <form action="{{ route('customer.orders.store') }}" method="POST">
+                @csrf
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">First Name *</label>
+                        <input type="text" name="first_name" value="{{ old('first_name', $user->full_name ?? '') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        @error('first_name') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Last Name *</label>
+                        <input type="text" name="last_name" value="{{ old('last_name') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        @error('last_name') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Email *</label>
+                        <input type="email" name="email" value="{{ old('email', $user->email) }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        @error('email') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Phone *</label>
+                        <input type="tel" name="phone" value="{{ old('phone', $user->phone) }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        @error('phone') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">City *</label>
+                        <input type="text" name="city" value="{{ old('city') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        @error('city') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Region *</label>
+                        <input type="text" name="state" value="{{ old('state') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        @error('state') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
+                    </div>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Delivery Address *</label>
+                    <textarea name="address" rows="2" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">{{ old('address', $user->address) }}</textarea>
+                    @error('address') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
+                </div>
+                <div style="background: var(--surface-muted); border-radius: var(--radius-lg); padding: 1rem; margin: 1rem 0;">
+                    <h4 style="font-size: 0.9rem; margin-bottom: 0.75rem;"><i class="fas fa-bell"></i> How would you like to receive order updates?</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1.5px solid var(--border); border-radius: 2rem; cursor: pointer;">
+                            <input type="radio" name="notification_method" value="email" checked> <i class="fas fa-envelope"></i> Email
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1.5px solid var(--border); border-radius: 2rem; cursor: pointer;">
+                            <input type="radio" name="notification_method" value="sms"> <i class="fas fa-sms"></i> SMS
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1.5px solid var(--border); border-radius: 2rem; cursor: pointer;">
+                            <input type="radio" name="notification_method" value="whatsapp"> <i class="fab fa-whatsapp"></i> WhatsApp
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border: 1.5px solid var(--border); border-radius: 2rem; cursor: pointer;">
+                            <input type="radio" name="notification_method" value="both"> <i class="fas fa-bell-ring"></i> Both
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%; justify-content:center; background: linear-gradient(135deg, var(--success), #059669);">
+                    <i class="fas fa-check-circle"></i> Place Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div style="background: white; border-radius: var(--radius-xl); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-md); height: fit-content; position: sticky; top: 100px;">
+        <div style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 1rem 1.5rem; font-weight: 700;">
+            <i class="fas fa-receipt"></i> Order Summary
+        </div>
+        <div style="padding: 1.5rem;">
+            <div style="max-height: 300px; overflow-y: auto; margin-bottom: 1rem;">
+                @foreach($cartItems as $item)
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem;">
+                        <span>{{ $item->product->name }} × {{ $item->quantity }}</span>
+                        <span>TShs {{ number_format($item->quantity * $item->product->price, 0) }}</span>
+                    </div>
+                @endforeach
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border);">
+                <span>Subtotal</span>
+                <span>TShs {{ number_format($total, 0) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border);">
+                <span>Delivery</span>
+                <span>Free</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding-top: 1rem; margin-top: 0.5rem; font-weight: 800; font-size: 1.2rem; color: var(--primary-dark);">
+                <span>Total</span>
+                <span>TShs {{ number_format($total, 0) }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
