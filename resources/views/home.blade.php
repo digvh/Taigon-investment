@@ -1,481 +1,410 @@
 @extends('layouts.app')
 
-@section('title', 'Taigon Investments - IT Solutions & Hardware Tanzania')
+@section('title', 'Taigon Investments - Flexible Technology & IT Hardware Tanzania')
 
 @section('content')
 <style>
-    /* ============================================================
-       HERO SECTION
-    ============================================================ */
-    .hero-section {
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        padding: 4rem 1.5rem;
-        text-align: center;
-        border-radius: 24px;
-        margin-bottom: 2rem;
+    .hero-glass {
         position: relative;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: center;
+        gap: 2.5rem;
+        padding: 3.25rem;
+        border-radius: 28px;
+        background: linear-gradient(135deg, rgba(10, 26, 20, 0.82) 0%, rgba(6, 17, 13, 0.72) 100%);
+        backdrop-filter: blur(22px) saturate(160%);
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
         overflow: hidden;
+        margin-bottom: 2.5rem;
     }
-    .hero-section::before {
+    .hero-glass::before {
         content: '';
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: radial-gradient(circle at 20% 50%, rgba(14,165,233,0.15) 0%, transparent 50%);
+        inset: 0;
+        background: radial-gradient(circle at 15% 25%, rgba(16, 185, 129, 0.18) 0%, transparent 52%),
+                    radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 45%);
         pointer-events: none;
     }
-    .hero-content {
+    .hero-copy {
         position: relative;
         z-index: 1;
-        max-width: 700px;
-        margin: 0 auto;
     }
-    .hero-content h1 {
-        font-size: 3rem;
+    .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0.95rem;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        color: #6ee7b7;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+    }
+    .hero-copy h1 {
+        font-size: clamp(2.1rem, 4vw, 3.25rem);
         font-weight: 800;
-        background: linear-gradient(135deg, #fff, #0ea5e9, #f97316);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        margin-bottom: 1.1rem;
+        background: linear-gradient(135deg, #ffffff 0%, #a7f3d0 55%, #38bdf8 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
-        margin-bottom: 1rem;
     }
-    .hero-content p {
-        font-size: 1.2rem;
-        color: #94a3b8;
+    .hero-copy p {
+        font-size: 1.06rem;
+        color: #cbd5e1;
+        max-width: 540px;
         margin-bottom: 2rem;
     }
     .hero-buttons {
         display: flex;
         gap: 1rem;
-        justify-content: center;
         flex-wrap: wrap;
     }
+    .hero-visual {
+        position: relative;
+        z-index: 1;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid rgba(52, 211, 153, 0.32);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 40px rgba(16, 185, 129, 0.18);
+        aspect-ratio: 4 / 3;
+    }
+    .hero-visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .hero-visual-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 50%, rgba(4, 11, 8, 0.78) 100%);
+        display: flex;
+        align-items: flex-end;
+        padding: 1.25rem;
+    }
+    .hero-visual-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(7, 20, 15, 0.75);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        color: #e2e8f0;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
 
-    /* ============================================================
-       STATS SECTION
-    ============================================================ */
+    /* Stats */
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 1.25rem;
         margin-bottom: 3rem;
     }
     .stat-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 18px;
         padding: 1.5rem;
         text-align: center;
-        border-radius: 16px;
-        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-        border: 1px solid #e2e8f0;
-        transition: transform 0.3s;
+        box-shadow: var(--shadow-glass);
+        transition: transform 0.25s ease, border-color 0.25s ease;
     }
     .stat-card:hover {
-        transform: translateY(-5px);
-        border-bottom: 3px solid #0ea5e9;
+        transform: translateY(-4px);
+        border-color: var(--emerald-bright);
     }
     .stat-card i {
-        font-size: 2.5rem;
-        color: #0ea5e9;
-        margin-bottom: 0.75rem;
+        font-size: 2rem;
+        color: var(--emerald-bright);
+        margin-bottom: 0.6rem;
     }
     .stat-card .number {
         font-size: 2rem;
         font-weight: 800;
-        color: #0f172a;
+        color: #ffffff;
     }
     .stat-card .label {
-        color: #475569;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+        color: var(--text-light);
     }
 
-    /* ============================================================
-       SERVICES SECTION
-    ============================================================ */
+    /* Sections */
     .section {
-        margin: 3rem 0;
+        margin: 3.5rem 0;
     }
     .section-header {
-        text-align: center;
-        margin-bottom: 2.5rem;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
     }
     .section-header h2 {
-        font-size: 2rem;
+        font-size: 1.85rem;
         font-weight: 800;
-        background: linear-gradient(135deg, #0ea5e9, #0369a1, #f97316);
+        background: linear-gradient(135deg, #ffffff 0%, #34d399 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
     }
     .section-header p {
-        color: #475569;
-        max-width: 600px;
-        margin: 0 auto;
-    }
-    .services-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 1.5rem;
-    }
-    .service-card {
-        background: white;
-        padding: 2rem;
-        text-align: center;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        transition: all 0.3s;
-        position: relative;
-        overflow: hidden;
-    }
-    .service-card::before {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, #0ea5e9, #f97316);
-        transform: scaleX(0);
-        transition: transform 0.3s;
-    }
-    .service-card:hover::before {
-        transform: scaleX(1);
-    }
-    .service-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-        border-color: transparent;
-    }
-    .service-card i {
-        font-size: 2.5rem;
-        color: #0ea5e9;
-        margin-bottom: 1rem;
-    }
-    .service-card h3 {
-        font-size: 1.2rem;
-        margin-bottom: 0.5rem;
-    }
-    .service-card p {
-        color: #475569;
-        font-size: 0.9rem;
+        color: var(--text-light);
+        font-size: 0.95rem;
+        margin-top: 0.25rem;
     }
 
-    /* ============================================================
-       CATEGORIES SECTION
-    ============================================================ */
+    /* Categories */
     .categories-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1rem;
     }
-    .category-card {
-        background: white;
+    .category-tile {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 1.1rem 1.25rem;
+        background: var(--glass-bg);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--glass-border);
         border-radius: 16px;
-        overflow: hidden;
-        transition: all 0.3s;
-        border: 1px solid #e2e8f0;
-        text-decoration: none;
-        color: inherit;
-        display: block;
+        transition: all 0.25s ease;
     }
-    .category-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
-        border-color: #38bdf8;
+    .category-tile:hover {
+        transform: translateY(-3px);
+        border-color: var(--emerald-bright);
+        background: rgba(16, 185, 129, 0.12);
     }
-    .category-image {
-        height: 160px;
+    .category-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.16);
+        border: 1px solid rgba(16, 185, 129, 0.35);
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-        position: relative;
+        color: var(--emerald-bright);
+        font-size: 1.15rem;
+        flex-shrink: 0;
     }
-    .category-image i {
-        font-size: 4rem;
-        color: #0ea5e9;
-        transition: all 0.3s;
+    .category-tile h3 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #f8fafc;
     }
-    .category-card:hover .category-image i {
-        transform: scale(1.1) rotate(5deg);
-    }
-    .category-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: linear-gradient(135deg, rgba(14,165,233,0.9), rgba(3,105,161,0.9));
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transition: opacity 0.3s;
-    }
-    .category-card:hover .category-overlay {
-        opacity: 1;
-    }
-    .category-overlay span {
-        color: white;
-        font-weight: 600;
-        font-size: 0.9rem;
-    }
-    .category-info {
-        padding: 1rem;
-        text-align: center;
-    }
-    .category-info h3 {
-        font-size: 1rem;
-        font-weight: 600;
-        margin-bottom: 0.25rem;
-    }
-    .category-info p {
-        font-size: 0.75rem;
-        color: #475569;
+    .category-tile span {
+        font-size: 0.78rem;
+        color: var(--text-light);
     }
 
-    /* ============================================================
-       PRODUCTS GRID
-    ============================================================ */
-    .products-grid {
+    /* Services */
+    .services-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 1.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.35rem;
     }
-
-    /* ============================================================
-       CTA BANNER
-    ============================================================ */
-    .cta-banner {
-        background: linear-gradient(135deg, #0ea5e9, #0369a1, #f97316);
-        border-radius: 24px;
-        padding: 3rem 2rem;
-        text-align: center;
-        margin: 3rem 0;
-        position: relative;
-        overflow: hidden;
+    .service-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 1.75rem;
+        box-shadow: var(--shadow-glass);
+        transition: transform 0.25s ease, border-color 0.25s ease;
     }
-    .cta-banner::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        right: -50%;
-        width: 200%;
-        height: 200%;
-        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-        animation: rotate 20s linear infinite;
+    .service-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--emerald-bright);
     }
-    @keyframes rotate {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
-    }
-    .cta-banner h2 {
-        color: white;
-        font-size: 1.8rem;
-        position: relative;
-        z-index: 1;
-    }
-    .cta-banner p {
-        color: rgba(255,255,255,0.9);
-        margin-bottom: 1.5rem;
-        position: relative;
-        z-index: 1;
-    }
-    .btn-light {
-        display: inline-flex;
+    .service-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16));
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        display: flex;
         align-items: center;
-        gap: 0.5rem;
-        background: white;
-        color: #0369a1;
-        padding: 0.8rem 2rem;
-        border-radius: 2rem;
-        text-decoration: none;
-        font-weight: 600;
-        transition: all 0.3s;
-        position: relative;
-        z-index: 1;
+        justify-content: center;
+        color: var(--emerald-bright);
+        font-size: 1.35rem;
+        margin-bottom: 1.1rem;
     }
-    .btn-light:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    .service-card h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #f8fafc;
+    }
+    .service-card p {
+        font-size: 0.9rem;
+        color: var(--text-light);
     }
 
-    /* ============================================================
-       RESPONSIVE
-    ============================================================ */
-    @media (max-width: 768px) {
-        .hero-content h1 {
-            font-size: 2rem;
-        }
-        .hero-content p {
-            font-size: 0.9rem;
-        }
-        .stats-grid {
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-        .categories-grid {
-            grid-template-columns: 1fr 1fr;
-        }
-        .services-grid {
+    @media (max-width: 960px) {
+        .hero-glass {
             grid-template-columns: 1fr;
-        }
-        .cta-banner h2 {
-            font-size: 1.4rem;
-        }
-    }
-    @media (max-width: 480px) {
-        .stats-grid {
-            grid-template-columns: 1fr;
-        }
-        .categories-grid {
-            grid-template-columns: 1fr;
-        }
-        .hero-buttons {
-            flex-direction: column;
-            align-items: stretch;
-        }
-        .hero-buttons a {
-            justify-content: center;
-        }
-        .cta-banner {
-            padding: 2rem 1rem;
+            padding: 2rem 1.5rem;
         }
     }
 </style>
 
 <!-- Hero Section -->
-<section class="hero-section">
-    <div class="hero-content">
-        <h1>Premium IT Solutions & Hardware</h1>
-        <p>Your trusted partner for quality computers, CCTV systems, networking equipment, and professional IT services in Tanzania</p>
+<section class="hero-glass">
+    <div class="hero-copy">
+        <div class="hero-pill">
+            <i class="fas fa-bolt"></i>
+            <span>Flexible Technology • Arusha, Tanzania</span>
+        </div>
+        <h1>Enterprise IT Hardware &amp; Smart Solutions</h1>
+        <p>
+            Discover genuine laptops, servers, CCTV surveillance, networking gear, and original spare parts—backed by fast delivery, warranty protection, and expert technical support.
+        </p>
         <div class="hero-buttons">
             <a href="{{ route('products.index') }}" class="btn-primary">
-                <i class="fas fa-shopping-cart"></i> Shop Now
+                <i class="fas fa-shopping-bag"></i> Explore Catalog
             </a>
-            <a href="{{ route('about') }}" class="btn-secondary">
-                <i class="fas fa-info-circle"></i> Learn More
+            <a href="{{ route('orders.track') }}" class="btn-secondary">
+                <i class="fas fa-truck"></i> Track Your Order
             </a>
+            <a href="{{ route('contact') }}" class="btn-secondary">
+                <i class="fas fa-headset"></i> Request Quote
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <img src="{{ asset('images/hero-glass.jpg') }}" alt="Taigon Investments Glassmorphic Tech Showcase">
+        <div class="hero-visual-overlay">
+            <span class="hero-visual-tag">
+                <i class="fas fa-shield-alt" style="color: #34d399;"></i>
+                Genuine Hardware &bull; Local Warranty
+            </span>
         </div>
     </div>
 </section>
 
-<!-- Stats Section -->
-<div class="stats-grid">
+<!-- Live Storefront Stats -->
+<section class="stats-grid">
     <div class="stat-card">
-        <i class="fas fa-building"></i>
-        <div class="number">4+</div>
-        <div class="label">Branch Locations</div>
+        <i class="fas fa-layer-group"></i>
+        <div class="number">{{ $stats['categories_count'] ?? 0 }}</div>
+        <div class="label">Hardware Categories</div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-laptop-code"></i>
+        <div class="number">{{ $stats['products_count'] ?? 0 }}</div>
+        <div class="label">Active Products</div>
     </div>
     <div class="stat-card">
         <i class="fas fa-users"></i>
-        <div class="number">1000+</div>
-        <div class="label">Happy Customers</div>
+        <div class="number">{{ $stats['customers_count'] ?? 0 }}+</div>
+        <div class="label">Registered Clients</div>
     </div>
     <div class="stat-card">
-        <i class="fas fa-box"></i>
-        <div class="number">5000+</div>
-        <div class="label">Products Sold</div>
-    </div>
-    <div class="stat-card">
-        <i class="fas fa-headset"></i>
-        <div class="number">24/7</div>
-        <div class="label">Technical Support</div>
-    </div>
-</div>
-
-<!-- Services Section -->
-<section class="section">
-    <div class="section-header">
-        <h2>Our Services</h2>
-        <p>Comprehensive IT solutions tailored to your needs</p>
-    </div>
-    <div class="services-grid">
-        <div class="service-card">
-            <i class="fas fa-network-wired"></i>
-            <h3>Network Installation</h3>
-            <p>Professional network setup, cabling, and configuration</p>
-        </div>
-        <div class="service-card">
-            <i class="fas fa-video"></i>
-            <h3>CCTV Systems</h3>
-            <p>High-definition surveillance with remote access</p>
-        </div>
-        <div class="service-card">
-            <i class="fas fa-laptop"></i>
-            <h3>Computer Sales</h3>
-            <p>New & refurbished computers from top brands</p>
-        </div>
-        <div class="service-card">
-            <i class="fas fa-print"></i>
-            <h3>Printer Services</h3>
-            <p>Sales, consumables, repair & maintenance</p>
-        </div>
-        <div class="service-card">
-            <i class="fas fa-microchip"></i>
-            <h3>IT Spare Parts</h3>
-            <p>Genuine computer components</p>
-        </div>
-        <div class="service-card">
-            <i class="fas fa-tools"></i>
-            <h3>Device Repair</h3>
-            <p>Expert diagnosis and repair services</p>
-        </div>
+        <i class="fas fa-check-double"></i>
+        <div class="number">{{ $stats['orders_count'] ?? 0 }}</div>
+        <div class="label">Completed Deliveries</div>
     </div>
 </section>
 
-<!-- Categories Section -->
+<!-- Categories -->
+@if(isset($categories) && $categories->count() > 0)
 <section class="section">
     <div class="section-header">
-        <h2>Shop by Category</h2>
-        <p>Browse our extensive range of IT products</p>
+        <div>
+            <h2>Browse by Category</h2>
+            <p>Curated hardware and enterprise technology lines</p>
+        </div>
+        <a href="{{ route('products.index') }}" class="btn-secondary">
+            View All <i class="fas fa-arrow-right"></i>
+        </a>
     </div>
+
     <div class="categories-grid">
-        @if(isset($categories) && $categories->count() > 0)
-            @foreach($categories as $category)
-                <a href="{{ route('products.index', ['category' => $category->categories_name]) }}" class="category-card">
-                    <div class="category-image">
-                        <i class="fas fa-folder"></i>
-                        <div class="category-overlay">
-                            <span><i class="fas fa-arrow-right"></i> Shop Now</span>
-                        </div>
-                    </div>
-                    <div class="category-info">
-                        <h3>{{ $category->categories_name }}</h3>
-                        <p>{{ $category->products()->where('status', 'active')->count() }} products</p>
-                    </div>
-                </a>
-            @endforeach
-        @else
-            <p style="text-align:center; color: #475569; grid-column: 1 / -1;">Categories loading...</p>
-        @endif
+        @foreach($categories as $cat)
+            <a href="{{ route('products.index', ['category' => $cat->categories_name]) }}" class="category-tile">
+                <div class="category-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <div>
+                    <h3>{{ $cat->categories_name }}</h3>
+                    <span>Explore items</span>
+                </div>
+            </a>
+        @endforeach
     </div>
 </section>
+@endif
 
 <!-- Featured Products -->
 <section class="section">
     <div class="section-header">
-        <h2>Featured Products</h2>
-        <p>Shop our most popular IT equipment</p>
+        <div>
+            <h2>Featured Hardware</h2>
+            <p>Latest laptops, printers, CCTV cameras, and genuine components in stock</p>
+        </div>
+        <a href="{{ route('products.index') }}" class="btn-primary">
+            Shop All Products <i class="fas fa-arrow-right"></i>
+        </a>
     </div>
-    <div class="products-grid">
-        @if(isset($featuredProducts) && $featuredProducts->count() > 0)
+
+    @if(isset($featuredProducts) && $featuredProducts->count() > 0)
+        <div class="product-grid">
             @foreach($featuredProducts as $product)
                 @include('partials.product-card', ['product' => $product])
             @endforeach
-        @else
-            <p style="text-align:center; color: #475569; grid-column: 1 / -1;">No featured products available.</p>
-        @endif
-    </div>
+        </div>
+    @else
+        <div class="glass-panel" style="padding: 2.5rem; text-align: center;">
+            <p style="color: var(--text-light);">No featured products available yet. Check back soon!</p>
+        </div>
+    @endif
 </section>
 
-<!-- CTA Banner -->
-<div class="cta-banner">
-    <h2>Need Technical Support or Installation?</h2>
-    <p>Our certified technicians are ready to help with all your IT needs</p>
-    <a href="{{ route('contact') }}" class="btn-light">
-        <i class="fas fa-phone-alt"></i> Contact Us Today
-    </a>
-</div>
+<!-- Services -->
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>Why Choose Taigon Investments</h2>
+            <p>End-to-end IT infrastructure, supply, and maintenance across Tanzania</p>
+        </div>
+    </div>
+
+    <div class="services-grid">
+        <div class="service-card">
+            <div class="service-icon"><i class="fas fa-laptop"></i></div>
+            <h3>Genuine IT Hardware</h3>
+            <p>Official Dell, HP, Lenovo, Apple, and Canon equipment with verified serial numbers and local warranty.</p>
+        </div>
+        <div class="service-card">
+            <div class="service-icon"><i class="fas fa-video"></i></div>
+            <h3>CCTV &amp; Security Systems</h3>
+            <p>HD &amp; 4K Hikvision and Dahua surveillance installation for offices, warehouses, and homes.</p>
+        </div>
+        <div class="service-card">
+            <div class="service-icon"><i class="fas fa-network-wired"></i></div>
+            <h3>Enterprise Networking</h3>
+            <p>Structured cabling, Ubiquiti UniFi Wi-Fi, switches, and secure office router deployments.</p>
+        </div>
+        <div class="service-card">
+            <div class="service-icon"><i class="fas fa-tools"></i></div>
+            <h3>Repairs &amp; Genuine Spares</h3>
+            <p>Printer rollers, power supply boards, SSD/RAM upgrades, and fast turnaround diagnostics.</p>
+        </div>
+    </div>
+</section>
 @endsection

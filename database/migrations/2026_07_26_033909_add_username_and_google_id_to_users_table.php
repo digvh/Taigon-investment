@@ -12,7 +12,7 @@ return new class extends Migration
         // 1. Add username column if missing
         if (!Schema::hasColumn('users', 'username')) {
             Schema::table('users', function (Blueprint $table) {
-                $table->string('username')->unique()->after('id');
+                $table->string('username')->nullable()->unique()->after('id');
             });
 
             // Assign usernames to existing users
@@ -37,10 +37,11 @@ return new class extends Migration
         }
 
         // 3. Make email nullable if it's not already (only if column exists)
-        if (Schema::hasColumn('users', 'email')) {
-            // Check if the column is currently NOT nullable
-            $columnInfo = DB::select("SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'users' AND COLUMN_NAME = 'email'");
-            if (!empty($columnInfo) && $columnInfo[0]->IS_NULLABLE === 'NO') {
+        if (Schema::hasColumn('users', 'email') && DB::getDriverName() !== 'sqlite') {
+            // Check if the column is currently NOT nullable (works on MySQL & PostgreSQL)
+            $columnInfo = DB::select("SELECT is_nullable FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'email'");
+            $isNullable = $columnInfo[0]->IS_NULLABLE ?? $columnInfo[0]->is_nullable ?? null;
+            if ($isNullable !== null && strtolower($isNullable) === 'no') {
                 Schema::table('users', function (Blueprint $table) {
                     $table->string('email')->nullable()->change();
                 });

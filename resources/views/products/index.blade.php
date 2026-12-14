@@ -93,9 +93,10 @@
         gap: 1rem;
         margin-bottom: 1.5rem;
         padding: 1rem 1.25rem;
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
     }
     .filter-bar .count {
         font-size: 0.85rem;
@@ -106,10 +107,11 @@
     }
     .sort-select {
         padding: 0.5rem 1rem;
-        border: 1.5px solid var(--border);
+        border: 1.5px solid var(--glass-border);
         border-radius: 2rem;
         font-size: 0.85rem;
-        background: white;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-dark);
         cursor: pointer;
     }
     .sort-select:focus {
@@ -155,8 +157,8 @@
         height: 36px;
         padding: 0 0.6rem;
         border-radius: 6px;
-        background: white;
-        border: 1px solid var(--border);
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
         color: var(--text-mid);
         font-size: 0.85rem;
         transition: all 0.2s;
@@ -185,9 +187,10 @@
     .no-products {
         text-align: center;
         padding: 4rem 2rem;
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
     }
     .no-products i {
         font-size: 4rem;

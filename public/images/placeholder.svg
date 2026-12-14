@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07130f"/>
+      <stop offset="100%" stop-color="#0d231b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="200" cy="135" r="110" fill="url(#glow)"/>
+  <rect x="135" y="85" width="130" height="85" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(16,185,129,0.45)" stroke-width="2"/>
+  <rect x="148" y="97" width="104" height="58" rx="4" fill="rgba(16,185,129,0.12)"/>
+  <path d="M118 178 H282 L270 192 H130 Z" fill="rgba(255,255,255,0.08)" stroke="rgba(16,185,129,0.35)" stroke-width="1.5"/>
+  <text x="200" y="232" text-anchor="middle" fill="#94a3b8" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">TAIGON HARDWARE</text>
+</svg>

@@ -7,10 +7,10 @@
 
     <div class="card-image">
         <img class="lazy"
-             src="{{ asset('images/placeholder.png') }}"
+             src="{{ asset('images/placeholder.svg') }}"
              data-src="{{ $product->image_url }}"
              alt="{{ $product->name }}"
-             data-fallback="{{ asset('images/placeholder.png') }}"
+             data-fallback="{{ asset('images/placeholder.svg') }}"
              onerror="this.src = this.dataset.fallback">
     </div>
 

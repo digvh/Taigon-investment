@@ -8,41 +8,46 @@
        WEBSITE COLOR VARIABLES (same as main site)
        ============================================================ */
     :root {
-        --primary: #0ea5e9;
-        --primary-dark: #0369a1;
-        --primary-light: #38bdf8;
-        --primary-glow: rgba(14, 165, 233, 0.25);
-        --accent: #f97316;
-        --accent-glow: rgba(249, 115, 22, 0.3);
+        --primary: #10b981;
+        --primary-dark: #059669;
+        --primary-light: #34d399;
+        --primary-glow: rgba(16, 185, 129, 0.28);
+        --accent: #38bdf8;
+        --accent-glow: rgba(56, 189, 248, 0.28);
         --success: #10b981;
-        --danger: #ef4444;
-        --warning: #f59e0b;
-        --text-dark: #0f172a;
-        --text-mid: #475569;
+        --danger: #f87171;
+        --warning: #fbbf24;
+        --text-dark: #f8fafc;
+        --text-mid: #cbd5e1;
         --text-light: #94a3b8;
-        --surface: #ffffff;
-        --surface-muted: #f8fafc;
-        --border: #e2e8f0;
-        --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
-        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
-        --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1);
+        --surface: rgba(10, 26, 20, 0.86);
+        --surface-muted: rgba(255, 255, 255, 0.06);
+        --border: rgba(16, 185, 129, 0.25);
+        --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.3);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.4);
+        --shadow-xl: 0 24px 55px rgba(0,0,0,0.65);
     }
 
     /* ============================================================
-       AUTH CONTAINER – with site colors
+       AUTH CONTAINER – Emerald Glassmorphism
        ============================================================ */
     .auth-wrapper {
         min-height: 100vh;
         display: flex;
         justify-content: center;
         align-items: center;
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        background:
+            radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+            radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+            linear-gradient(135deg, #030907 0%, #071611 100%);
         padding: 1rem;
     }
 
     .auth-container {
         background-color: var(--surface);
+        backdrop-filter: blur(22px) saturate(160%);
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
         border-radius: 24px;
         box-shadow: var(--shadow-xl);
         position: relative;

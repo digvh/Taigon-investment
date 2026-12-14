@@ -2,11 +2,16 @@
     <div class="container header-container">
         <!-- Logo -->
         <a href="{{ route('home') }}" class="logo-area">
-            <img src="{{ asset('storage/log.png') }}"
-                 alt="Taigon Investments"
-                 data-fallback="{{ asset('storage/log.png') }}"
-                 onerror="this.src = this.dataset.fallback">
-            <span class="logo-text">Taigon Investments</span>
+            <span class="logo-badge">
+                <img src="{{ asset('images/taigon-logo.jpg') }}"
+                     alt="Taigon Investments"
+                     data-fallback="{{ asset('storage/log.png') }}"
+                     onerror="this.src = this.dataset.fallback">
+            </span>
+            <span class="logo-brand">
+                <span class="logo-text">Taigon Investments</span>
+                <span class="logo-sub">Flexible Technology</span>
+            </span>
         </a>
 
         <!-- Search -->

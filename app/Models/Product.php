@@ -147,16 +147,18 @@ class Product extends Model
     public function getImageUrlAttribute(): string
     {
         if (!$this->image) {
-            return asset('images/placeholder.png');
+            return asset('images/placeholder.svg');
         }
 
-        // 1. If the DB starts with 'storage/', let's use it directly
-        if (str_starts_with($this->image, 'storage/')) {
-            return asset($this->image);
+        $relativePath = str_starts_with($this->image, 'storage/')
+            ? $this->image
+            : 'storage/' . $this->image;
+
+        if (!file_exists(public_path($relativePath))) {
+            return asset('images/placeholder.svg');
         }
 
-        // 2. If the DB is 'products/abc.webp' (from your ImageService), prefix storage
-        return asset('storage/' . $this->image);
+        return asset($relativePath);
     }
 
     // ============================================================
