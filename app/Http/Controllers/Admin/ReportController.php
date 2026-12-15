@@ -63,8 +63,8 @@ class ReportController extends Controller
                 DB::raw('SUM(total_amount) as total_revenue'),
                 DB::raw('AVG(total_amount) as average_order_value')
             )
-            ->groupBy('period')
-            ->orderBy('period', 'desc')
+            ->groupByRaw($groupBy)
+            ->orderByRaw("{$groupBy} DESC")
             ->get();
 
         return view('admin.reports.sales', compact('salesData', 'period', 'label', 'startDate', 'endDate'));

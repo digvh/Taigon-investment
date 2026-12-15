@@ -18,7 +18,12 @@ class SitemapController extends Controller
             ->orderByDesc('updated_at')
             ->get(['id', 'name', 'slug', 'updated_at']);
 
-        $xml = view('sitemap.xml', compact('categories', 'products'))->render();
+        try {
+            $xml = view('sitemap.xml', compact('categories', 'products'))->render();
+        } catch (\Throwable $e) {
+            error_log('Sitemap render error: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+            throw $e;
+        }
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',

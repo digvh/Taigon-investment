@@ -1,17 +1,21 @@
 @extends('layouts.app')
 
 @php
-    $activeCatName = isset($activeCategory) ? $activeCategory->categories_name : request('category');
-    $seoTitle = $activeCatName
+    $rawCat = request('category');
+    $activeCatName = isset($activeCategory)
+        ? (string) $activeCategory->categories_name
+        : (is_scalar($rawCat) ? (string) $rawCat : '');
+    $seoTitle = $activeCatName !== ''
         ? "{$activeCatName} in Arusha & Tanzania - Taigon Investments"
         : 'IT Hardware & Electronics Catalogue - Taigon Investments';
     $seoDescription = isset($activeCategory) && !empty($activeCategory->description)
-        ? $activeCategory->description
-        : ($activeCatName
+        ? (string) $activeCategory->description
+        : ($activeCatName !== ''
             ? "Shop genuine {$activeCatName} with local warranty and fast delivery across Arusha and Tanzania."
             : 'Browse laptops, servers, CCTV systems, networking hardware, printers, and IT spares at Taigon Investments Tanzania.');
-    $canonicalHref = isset($activeCategory)
-        ? route('products.category', $activeCategory->seo_slug)
+    $activeCatSlug = isset($activeCategory) ? trim((string) ($activeCategory->seo_slug ?? '')) : '';
+    $canonicalHref = ($activeCatSlug !== '')
+        ? route('products.category', $activeCatSlug)
         : route('products.index');
 @endphp
 
@@ -27,11 +31,11 @@
         'itemListElement' => array_values(array_filter([
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Products', 'item' => route('products.index')],
-            $activeCatName ? ['@type' => 'ListItem', 'position' => 3, 'name' => $activeCatName, 'item' => $canonicalHref] : null,
+            $activeCatName !== '' ? ['@type' => 'ListItem', 'position' => 3, 'name' => $activeCatName, 'item' => $canonicalHref] : null,
         ])),
     ];
 @endphp
-<script type="application/ld+json">@json($catBreadcrumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+<script type="application/ld+json">{!! json_encode($catBreadcrumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')
@@ -416,23 +420,28 @@
                 </li>
                 @foreach($categories as $cat)
                     @php
+                        $catName = (string) ($cat->categories_name ?? '');
                         $icon = 'fa-folder';
-                        if (str_contains($cat->categories_name, 'Laptops - Dell')) $icon = 'fab fa-dell';
-                        elseif (str_contains($cat->categories_name, 'Laptops - HP')) $icon = 'fab fa-hp';
-                        elseif (str_contains($cat->categories_name, 'Laptops - Lenovo')) $icon = 'fab fa-lenovo';
-                        elseif (str_contains($cat->categories_name, 'Apple MacBook')) $icon = 'fab fa-apple';
-                        elseif (str_contains($cat->categories_name, 'Desktop')) $icon = 'fas fa-desktop';
-                        elseif (str_contains($cat->categories_name, 'Printers')) $icon = 'fas fa-print';
-                        elseif (str_contains($cat->categories_name, 'CCTV')) $icon = 'fas fa-video';
-                        elseif (str_contains($cat->categories_name, 'Network')) $icon = 'fas fa-network-wired';
-                        elseif (str_contains($cat->categories_name, 'Spare Parts')) $icon = 'fas fa-microchip';
-                        elseif (str_contains($cat->categories_name, 'Accessories')) $icon = 'fas fa-mouse';
+                        if (str_contains($catName, 'Laptops - Dell')) $icon = 'fab fa-dell';
+                        elseif (str_contains($catName, 'Laptops - HP')) $icon = 'fab fa-hp';
+                        elseif (str_contains($catName, 'Laptops - Lenovo')) $icon = 'fab fa-lenovo';
+                        elseif (str_contains($catName, 'Apple MacBook')) $icon = 'fab fa-apple';
+                        elseif (str_contains($catName, 'Desktop')) $icon = 'fas fa-desktop';
+                        elseif (str_contains($catName, 'Printers')) $icon = 'fas fa-print';
+                        elseif (str_contains($catName, 'CCTV')) $icon = 'fas fa-video';
+                        elseif (str_contains($catName, 'Network')) $icon = 'fas fa-network-wired';
+                        elseif (str_contains($catName, 'Spare Parts')) $icon = 'fas fa-microchip';
+                        elseif (str_contains($catName, 'Accessories')) $icon = 'fas fa-mouse';
+                        $catSlug = trim((string) ($cat->seo_slug ?? ''));
+                        $catHref = $catSlug !== ''
+                            ? route('products.category', $catSlug)
+                            : route('products.index', ['category' => $catName]);
                     @endphp
                     <li>
-                        <a href="{{ route('products.category', $cat->seo_slug) }}"
-                           class="category-link {{ (request('category') == $cat->categories_name || (isset($activeCategory) && $activeCategory->id === $cat->id)) ? 'active' : '' }}">
+                        <a href="{{ $catHref }}"
+                           class="category-link {{ ($activeCatName === $catName || (isset($activeCategory) && $activeCategory->id === $cat->id)) ? 'active' : '' }}">
                             <i class="{{ $icon }}"></i>
-                            {{ $cat->categories_name }}
+                            {{ $catName }}
                             <span class="badge">{{ $cat->products_count ?? 0 }}</span>
                         </a>
                     </li>
@@ -446,20 +455,28 @@
                 <i class="fas fa-sliders-h"></i> Refine Catalog
             </div>
             <div class="filter-area">
+                @php
+                    $reqCategory = is_scalar(request('category')) ? (string) request('category') : '';
+                    $reqCollection = is_scalar(request('collection')) ? (string) request('collection') : '';
+                    $reqSearch = is_scalar(request('search')) ? (string) request('search') : '';
+                    $reqBrand = is_scalar(request('brand')) ? (string) request('brand') : '';
+                    $reqMinPrice = is_scalar(request('min_price')) ? (string) request('min_price') : '';
+                    $reqMaxPrice = is_scalar(request('max_price')) ? (string) request('max_price') : '';
+                @endphp
                 <form method="GET" action="{{ route('products.index') }}">
-                    @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
-                    @if(request('collection')) <input type="hidden" name="collection" value="{{ request('collection') }}"> @endif
+                    @if($reqCategory !== '') <input type="hidden" name="category" value="{{ $reqCategory }}"> @endif
+                    @if($reqCollection !== '') <input type="hidden" name="collection" value="{{ $reqCollection }}"> @endif
 
                     <div style="margin-bottom:0.85rem;">
-                        <input type="text" name="search" placeholder="Search model, SKU, specs..." value="{{ request('search') }}">
+                        <input type="text" name="search" placeholder="Search model, SKU, specs..." value="{{ $reqSearch }}">
                     </div>
 
-                    @if(isset($brands) && $brands->count() > 0)
+                    @if(isset($brands) && count($brands) > 0)
                         <div style="margin-bottom:0.85rem;">
                             <select name="brand">
                                 <option value="">All Brands</option>
                                 @foreach($brands as $brandName)
-                                    <option value="{{ $brandName }}" {{ request('brand') == $brandName ? 'selected' : '' }}>
+                                    <option value="{{ $brandName }}" {{ $reqBrand === (string) $brandName ? 'selected' : '' }}>
                                         {{ $brandName }}
                                     </option>
                                 @endforeach
@@ -468,8 +485,8 @@
                     @endif
 
                     <div class="filter-row">
-                        <input type="number" name="min_price" placeholder="Min Price" value="{{ request('min_price') }}">
-                        <input type="number" name="max_price" placeholder="Max Price" value="{{ request('max_price') }}">
+                        <input type="number" name="min_price" placeholder="Min Price" value="{{ $reqMinPrice }}">
+                        <input type="number" name="max_price" placeholder="Max Price" value="{{ $reqMaxPrice }}">
                     </div>
 
                     <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.85rem; font-size:0.85rem; cursor:pointer;">
@@ -477,22 +494,25 @@
                         In Stock Only
                     </label>
 
-                    @if(!empty($specOptions))
+                    @if(!empty($specOptions) && is_array($specOptions))
                         <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:0.85rem; margin-bottom:0.85rem; display:grid; gap:0.65rem;">
                             @foreach($specOptions as $specKey => $specGroup)
-                                <div>
-                                    <label style="font-size:0.78rem; color:var(--text-light); display:block; margin-bottom:0.25rem;">
-                                        {{ $specGroup['label'] }}
-                                    </label>
-                                    <select name="spec[{{ $specKey }}]">
-                                        <option value="">Any {{ $specGroup['label'] }}</option>
-                                        @foreach($specGroup['values'] as $specVal)
-                                            <option value="{{ $specVal }}" {{ request("spec.{$specKey}") == $specVal ? 'selected' : '' }}>
-                                                {{ $specVal }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                                @if(is_array($specGroup))
+                                    @php $selectedSpec = request("spec.{$specKey}"); @endphp
+                                    <div>
+                                        <label style="font-size:0.78rem; color:var(--text-light); display:block; margin-bottom:0.25rem;">
+                                            {{ $specGroup['label'] ?? $specKey }}
+                                        </label>
+                                        <select name="spec[{{ $specKey }}]">
+                                            <option value="">Any {{ $specGroup['label'] ?? $specKey }}</option>
+                                            @foreach(($specGroup['values'] ?? []) as $specVal)
+                                                <option value="{{ $specVal }}" {{ (is_scalar($selectedSpec) && (string) $selectedSpec === (string) $specVal) ? 'selected' : '' }}>
+                                                    {{ $specVal }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
                             @endforeach
                         </div>
                     @endif
@@ -526,9 +546,11 @@
                     @foreach(request()->except('sort') as $key => $value)
                         @if(is_array($value))
                             @foreach($value as $subKey => $subVal)
-                                <input type="hidden" name="{{ $key }}[{{ $subKey }}]" value="{{ $subVal }}">
+                                @if(is_scalar($subVal))
+                                    <input type="hidden" name="{{ $key }}[{{ $subKey }}]" value="{{ $subVal }}">
+                                @endif
                             @endforeach
-                        @else
+                        @elseif(is_scalar($value))
                             <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                         @endif
                     @endforeach

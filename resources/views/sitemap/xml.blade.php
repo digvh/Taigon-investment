@@ -31,19 +31,49 @@
         <priority>0.6</priority>
     </url>
 @foreach($categories as $category)
+@php
+    $catSlug = trim((string) ($category->seo_slug ?? ''));
+    $catUpdated = null;
+    try {
+        if (!empty($category->updated_at)) {
+            $catUpdated = $category->updated_at instanceof \DateTimeInterface
+                ? $category->updated_at->format(DATE_ATOM)
+                : \Illuminate\Support\Carbon::parse((string) $category->updated_at)->toAtomString();
+        }
+    } catch (\Throwable $e) {
+        $catUpdated = null;
+    }
+@endphp
+@if($catSlug !== '')
     <url>
-        <loc>{{ route('products.category', $category->seo_slug) }}</loc>
-        @if($category->updated_at)<lastmod>{{ $category->updated_at->toAtomString() }}</lastmod>@endif
+        <loc>{{ route('products.category', $catSlug) }}</loc>
+        @if($catUpdated)<lastmod>{{ $catUpdated }}</lastmod>@endif
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
+@endif
 @endforeach
 @foreach($products as $product)
+@php
+    $prodKey = $product->getRouteKey();
+    $prodUpdated = null;
+    try {
+        if (!empty($product->updated_at)) {
+            $prodUpdated = $product->updated_at instanceof \DateTimeInterface
+                ? $product->updated_at->format(DATE_ATOM)
+                : \Illuminate\Support\Carbon::parse((string) $product->updated_at)->toAtomString();
+        }
+    } catch (\Throwable $e) {
+        $prodUpdated = null;
+    }
+@endphp
+@if(!empty($prodKey))
     <url>
         <loc>{{ route('products.show', $product) }}</loc>
-        @if($product->updated_at)<lastmod>{{ $product->updated_at->toAtomString() }}</lastmod>@endif
+        @if($prodUpdated)<lastmod>{{ $prodUpdated }}</lastmod>@endif
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
+@endif
 @endforeach
 </urlset>

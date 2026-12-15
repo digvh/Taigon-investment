@@ -24,32 +24,25 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $filters = $request->only([
-            'category',
-            'brand',
-            'in_stock',
-            'collection',
-            'min_price',
-            'max_price',
-            'sort',
-            'search',
-            'spec',
-        ]);
+        $filters = [
+            'category' => is_scalar($request->input('category')) ? trim((string) $request->input('category')) : null,
+            'brand' => is_scalar($request->input('brand')) ? trim((string) $request->input('brand')) : null,
+            'in_stock' => $request->boolean('in_stock') ? '1' : null,
+            'collection' => is_scalar($request->input('collection')) ? trim((string) $request->input('collection')) : null,
+            'min_price' => is_scalar($request->input('min_price')) ? $request->input('min_price') : null,
+            'max_price' => is_scalar($request->input('max_price')) ? $request->input('max_price') : null,
+            'sort' => is_scalar($request->input('sort')) ? trim((string) $request->input('sort')) : null,
+            'search' => is_scalar($request->input('search')) ? trim((string) $request->input('search')) : null,
+            'spec' => is_array($request->input('spec')) ? $request->input('spec') : null,
+        ];
         $perPage = min(48, max(6, (int) $request->get('per_page', 12)));
 
         $products = $this->productService->getActiveProducts($filters, $perPage);
-        $categories = Cache::remember('active_categories', 86400, function () {
-            return \App\Models\Category::where('status', 'active')
-                ->withCount(['products' => fn ($q) => $q->where('status', 'active')])
-                ->orderBy('display_order')
-                ->get();
-        });
-        $activeProductCount = Cache::remember('products_active_count', 3600, function () {
-            return Product::where('status', 'active')->count();
-        });
-        $filterOptions = $this->productService->getFilterOptions($filters['category'] ?? null);
-        $brands = $filterOptions['brands'];
-        $specOptions = $filterOptions['specOptions'];
+        $categories = $this->getActiveCategories();
+        $activeProductCount = $this->getActiveProductCount();
+        $filterOptions = $this->productService->getFilterOptions(is_string($filters['category'] ?? null) ? $filters['category'] : null);
+        $brands = $filterOptions['brands'] ?? collect();
+        $specOptions = $filterOptions['specOptions'] ?? [];
 
         if ($request->ajax()) {
             return response()->json([
@@ -61,7 +54,7 @@ class ProductController extends Controller
             ]);
         }
 
-        return view('products.index', compact('products', 'categories', 'activeProductCount', 'brands', 'specOptions'));
+        return $this->renderCatalogView(compact('products', 'categories', 'activeProductCount', 'brands', 'specOptions'));
     }
 
     /**
@@ -69,16 +62,12 @@ class ProductController extends Controller
      */
     public function category(Request $request, string $categorySlug)
     {
-        $categories = Cache::remember('active_categories', 86400, function () {
-            return Category::where('status', 'active')
-                ->withCount(['products' => fn ($q) => $q->where('status', 'active')])
-                ->orderBy('display_order')
-                ->get();
-        });
+        $categories = $this->getActiveCategories();
 
         $activeCategory = $categories->first(function ($cat) use ($categorySlug) {
             return Str::slug((string) $cat->categories_name) === $categorySlug
-                || Str::lower((string) $cat->categories_name) === Str::lower($categorySlug);
+                || Str::lower((string) $cat->categories_name) === Str::lower($categorySlug)
+                || (string) $cat->getKey() === $categorySlug;
         });
 
         if (!$activeCategory) {
@@ -91,12 +80,12 @@ class ProductController extends Controller
 
         $perPage = min(48, max(6, (int) $request->get('per_page', 12)));
         $products = $this->productService->getActiveProducts($filters, $perPage);
-        $activeProductCount = Cache::remember('products_active_count', 3600, fn () => Product::where('status', 'active')->count());
+        $activeProductCount = $this->getActiveProductCount();
         $filterOptions = $this->productService->getFilterOptions($activeCategory->categories_name);
-        $brands = $filterOptions['brands'];
-        $specOptions = $filterOptions['specOptions'];
+        $brands = $filterOptions['brands'] ?? collect();
+        $specOptions = $filterOptions['specOptions'] ?? [];
 
-        return view('products.index', compact(
+        return $this->renderCatalogView(compact(
             'products',
             'categories',
             'activeProductCount',
@@ -104,6 +93,59 @@ class ProductController extends Controller
             'specOptions',
             'activeCategory'
         ));
+    }
+
+    private function getActiveCategories()
+    {
+        try {
+            $cached = Cache::remember('active_categories', 86400, function () {
+                return Category::where('status', 'active')
+                    ->withCount(['products' => fn ($q) => $q->where('status', 'active')])
+                    ->orderBy('display_order')
+                    ->get();
+            });
+            if ($cached instanceof \Illuminate\Support\Collection) {
+                return $cached;
+            }
+        } catch (\Throwable $e) {
+            error_log('active_categories cache error: ' . $e->getMessage());
+            Log::warning('Failed loading cached active_categories, querying DB directly', ['error' => $e->getMessage()]);
+        }
+
+        Cache::forget('active_categories');
+
+        return Category::where('status', 'active')
+            ->withCount(['products' => fn ($q) => $q->where('status', 'active')])
+            ->orderBy('display_order')
+            ->get();
+    }
+
+    private function getActiveProductCount(): int
+    {
+        try {
+            return (int) Cache::remember('products_active_count', 3600, function () {
+                return Product::where('status', 'active')->count();
+            });
+        } catch (\Throwable $e) {
+            Cache::forget('products_active_count');
+
+            return Product::where('status', 'active')->count();
+        }
+    }
+
+    private function renderCatalogView(array $data)
+    {
+        try {
+            return response(view('products.index', $data)->render());
+        } catch (\Throwable $e) {
+            error_log('Product catalog render error: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+            Log::error('Product catalog render failed', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+            throw $e;
+        }
     }
 
     /**
@@ -137,7 +179,8 @@ class ProductController extends Controller
      */
     public function search(Request $request)
     {
-        $query = trim((string) $request->get('query'));
+        $rawQuery = $request->get('query');
+        $query = is_scalar($rawQuery) ? trim((string) $rawQuery) : '';
 
         // AJAX suggestion endpoint
         if ($request->has('suggest')) {

@@ -55,7 +55,9 @@ class Category extends Model
 
     public function getSeoSlugAttribute(): string
     {
-        return Str::slug((string) $this->categories_name) ?: (string) $this->id;
+        $slug = Str::slug((string) ($this->categories_name ?? ''));
+
+        return $slug !== '' ? $slug : (string) ($this->getKey() ?? 'all');
     }
 
     public function getStatusBadgeAttribute(): string

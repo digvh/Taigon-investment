@@ -40,5 +40,10 @@ class UiContrastAndImagesTest extends TestCase
 
         $this->assertTrue(file_exists(public_path('images/products/laptop-dell.jpg')));
         $this->assertStringEndsWith('/images/products/laptop-dell.jpg', $product->image_url);
+
+        $this->get(route('products.index'))->assertStatus(200)->assertSee('Dell XPS 15');
+        $this->get(route('products.index', ['search' => ['malformed'], 'spec' => ['ram' => ['nested']]]))->assertStatus(200);
+        $this->get(route('products.category', $cat->seo_slug))->assertStatus(200)->assertSee('Dell XPS 15');
+        $this->get(route('sitemap'))->assertStatus(200);
     }
 }

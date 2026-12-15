@@ -47,15 +47,15 @@ class ProductService
                 $maxPrice = (float) $filters['max_price'];
                 $query->whereRaw('COALESCE(NULLIF(discount_price, 0), price) <= ?', [$maxPrice]);
             }
-            if (!empty($filters['search'])) {
+            if (!empty($filters['search']) && is_scalar($filters['search'])) {
                 $query->search(trim((string) $filters['search']));
             }
             if (!empty($filters['spec']) && is_array($filters['spec'])) {
                 foreach ($filters['spec'] as $specKey => $specVal) {
-                    if ($specVal !== null && $specVal !== '') {
+                    if (is_scalar($specVal) && (string) $specVal !== '') {
                         $query->whereHas('specifications', function ($sq) use ($specKey, $specVal) {
-                            $sq->where('spec_key', $specKey)
-                                ->where('spec_value', $specVal);
+                            $sq->where('spec_key', (string) $specKey)
+                                ->where('spec_value', (string) $specVal);
                         });
                     }
                 }
