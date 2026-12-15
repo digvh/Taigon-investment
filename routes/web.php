@@ -11,9 +11,10 @@ use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\PromotionController as AdminPromotionController;
 use App\Http\Controllers\Admin\QuotationController as AdminQuotationController;
-use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\ServiceRequestController as AdminServiceRequestController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\Customer\AddressController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\WishlistController;
@@ -90,6 +92,12 @@ Route::get('/quotations/{quotation}/pdf', [QuotationController::class, 'pdf'])->
 Route::post('/quotations/{quotation}/accept', [QuotationController::class, 'accept'])->name('quotations.accept');
 Route::post('/quotations/{quotation}/reject', [QuotationController::class, 'reject'])->name('quotations.reject');
 
+// IT Services Booking & Tracking
+Route::get('/services', [ServiceRequestController::class, 'create'])->name('services.create');
+Route::post('/services', [ServiceRequestController::class, 'store'])->name('services.store');
+Route::post('/services/lookup', [ServiceRequestController::class, 'lookup'])->middleware('throttle:20,1')->name('services.lookup');
+Route::get('/services/{serviceRequest}', [ServiceRequestController::class, 'show'])->name('services.show');
+
 // Payment Provider Webhook (CSRF-exempt, HMAC signature verified)
 Route::post('/webhooks/payments/{provider}', [PaymentController::class, 'webhook'])
     ->middleware('throttle:60,1')
@@ -150,6 +158,9 @@ Route::middleware(['auth', 'customer'])->prefix('customer')->name('customer.')->
     Route::get('/returns', [ReturnController::class, 'customerIndex'])->name('returns.index');
     Route::post('/orders/{order}/returns', [ReturnController::class, 'store'])->name('orders.returns.store');
 
+    // IT Services Bookings (customer)
+    Route::get('/services', [ServiceRequestController::class, 'customerIndex'])->name('services.index');
+
     // Payments & Receipts (customer)
     Route::get('/payments', [PaymentController::class, 'history'])->name('payments.index');
     Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
@@ -192,6 +203,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Order Returns & Refunds Workflow
     Route::get('/returns', [ReturnController::class, 'adminIndex'])->name('returns.index');
     Route::put('/returns/{orderReturn}', [ReturnController::class, 'update'])->name('returns.update');
+
+    // IT Services Management
+    Route::get('/services', [AdminServiceRequestController::class, 'index'])->name('services.index');
+    Route::get('/services/{serviceRequest}', [AdminServiceRequestController::class, 'show'])->name('services.show');
+    Route::put('/services/{serviceRequest}', [AdminServiceRequestController::class, 'update'])->name('services.update');
 
     // Product Management
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');

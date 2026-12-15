@@ -472,6 +472,9 @@
             <h2>Why Choose Taigon Investments</h2>
             <p>End-to-end IT infrastructure, supply, and maintenance across Tanzania</p>
         </div>
+        <a href="{{ route('services.create') }}" class="btn-secondary">
+            Book IT Service <i class="fas fa-arrow-right"></i>
+        </a>
     </div>
 
     <div class="services-grid">

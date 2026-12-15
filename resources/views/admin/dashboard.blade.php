@@ -62,6 +62,11 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.services.index') }}">
+                        <i class="fas fa-tools"></i> IT Services
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.reports.index') }}">
                         <i class="fas fa-chart-bar"></i> Reports
                     </a>

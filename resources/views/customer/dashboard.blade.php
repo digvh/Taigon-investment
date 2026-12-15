@@ -156,6 +156,7 @@
                 <li><a href="{{ route('customer.returns.index') }}"><i class="fas fa-undo-alt"></i> Returns &amp; Refunds</a></li>
                 <li><a href="{{ route('customer.payments.index') }}"><i class="fas fa-wallet"></i> Payments &amp; Receipts</a></li>
                 <li><a href="{{ route('customer.quotations.index') }}"><i class="fas fa-file-invoice-dollar"></i> My Quotations</a></li>
+                <li><a href="{{ route('customer.services.index') }}"><i class="fas fa-tools"></i> My Service Bookings</a></li>
                 <li><a href="{{ route('customer.addresses.index') }}"><i class="fas fa-map-marker-alt"></i> Saved Addresses</a></li>
                 <li><a href="{{ route('wishlist.index') }}"><i class="fas fa-heart"></i> Saved Wishlist</a></li>
                 <li><a href="{{ route('cart.index') }}"><i class="fas fa-shopping-cart"></i> My Cart</a></li>
