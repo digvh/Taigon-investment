@@ -69,6 +69,9 @@
             <a href="{{ route('about') }}" class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}">
                 <i class="fas fa-info-circle"></i><span>About</span>
             </a>
+            <a href="{{ route('quotations.create') }}" class="nav-link {{ request()->routeIs('quotations.*', 'bulk-orders.*') ? 'active' : '' }}">
+                <i class="fas fa-file-invoice-dollar"></i><span>Request Quote</span>
+            </a>
             <a href="{{ route('contact') }}" class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}">
                 <i class="fas fa-envelope"></i><span>Contact</span>
             </a>

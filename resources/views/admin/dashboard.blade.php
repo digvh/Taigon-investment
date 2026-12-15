@@ -42,6 +42,11 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.quotations.index') }}">
+                        <i class="fas fa-file-invoice-dollar"></i> Quotations / RFQ
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.reports.index') }}">
                         <i class="fas fa-chart-bar"></i> Reports
                     </a>

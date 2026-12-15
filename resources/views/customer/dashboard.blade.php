@@ -153,6 +153,7 @@
             <ul>
                 <li><a href="{{ route('customer.profile') }}"><i class="fas fa-user"></i> My Profile</a></li>
                 <li><a href="{{ route('customer.orders.index') }}"><i class="fas fa-list"></i> My Orders</a></li>
+                <li><a href="{{ route('customer.quotations.index') }}"><i class="fas fa-file-invoice-dollar"></i> My Quotations</a></li>
                 <li><a href="{{ route('customer.addresses.index') }}"><i class="fas fa-map-marker-alt"></i> Saved Addresses</a></li>
                 <li><a href="{{ route('wishlist.index') }}"><i class="fas fa-heart"></i> Saved Wishlist</a></li>
                 <li><a href="{{ route('cart.index') }}"><i class="fas fa-shopping-cart"></i> My Cart</a></li>

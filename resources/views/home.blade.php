@@ -313,7 +313,7 @@
             <a href="{{ route('orders.track') }}" class="btn-secondary">
                 <i class="fas fa-truck"></i> Track Your Order
             </a>
-            <a href="{{ route('contact') }}" class="btn-secondary">
+            <a href="{{ route('quotations.create') }}" class="btn-secondary">
                 <i class="fas fa-headset"></i> Request Quote
             </a>
         </div>

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\PromotionController as AdminPromotionController;
+use App\Http\Controllers\Admin\QuotationController as AdminQuotationController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ContactController;
@@ -74,6 +76,16 @@ Route::post('/track', [OrderController::class, 'track'])->middleware('throttle:2
 Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->middleware('auth')->name('reviews.store');
 Route::post('/reviews/{review}/report', [ReviewController::class, 'report'])->middleware('throttle:10,1')->name('reviews.report');
 
+// Business Quotations (RFQ) & Bulk Orders
+Route::get('/quotations/request', [QuotationController::class, 'create'])->name('quotations.create');
+Route::get('/bulk-orders', [QuotationController::class, 'create'])->name('bulk-orders.create');
+Route::post('/quotations', [QuotationController::class, 'store'])->name('quotations.store');
+Route::post('/quotations/lookup', [QuotationController::class, 'lookup'])->middleware('throttle:20,1')->name('quotations.lookup');
+Route::get('/quotations/{quotation}', [QuotationController::class, 'show'])->name('quotations.show');
+Route::get('/quotations/{quotation}/pdf', [QuotationController::class, 'pdf'])->name('quotations.pdf');
+Route::post('/quotations/{quotation}/accept', [QuotationController::class, 'accept'])->name('quotations.accept');
+Route::post('/quotations/{quotation}/reject', [QuotationController::class, 'reject'])->name('quotations.reject');
+
 // ============================================
 // AUTH ROUTES (guest only)
 // ============================================
@@ -107,7 +119,8 @@ Route::middleware(['auth', 'customer'])->prefix('customer')->name('customer.')->
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
-    // Saved Delivery Addresses (customer)
+    // Saved Delivery Addresses & Quotations (customer)
+    Route::get('/quotations', [QuotationController::class, 'customerIndex'])->name('quotations.index');
     Route::get('/addresses', [AddressController::class, 'index'])->name('addresses.index');
     Route::post('/addresses', [AddressController::class, 'store'])->name('addresses.store');
     Route::put('/addresses/{address}/default', [AddressController::class, 'setDefault'])->name('addresses.default');
@@ -164,6 +177,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/users/{user}/activate', [AdminUserController::class, 'activate'])->name('users.activate');
     Route::put('/users/{user}/deactivate', [AdminUserController::class, 'deactivate'])->name('users.deactivate');
     Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+    // Quotations & Bulk RFQ Management
+    Route::get('/quotations', [AdminQuotationController::class, 'index'])->name('quotations.index');
+    Route::get('/quotations/{quotation}', [AdminQuotationController::class, 'show'])->name('quotations.show');
+    Route::put('/quotations/{quotation}', [AdminQuotationController::class, 'update'])->name('quotations.update');
+    Route::post('/quotations/{quotation}/convert', [AdminQuotationController::class, 'convertToOrder'])->name('quotations.convert');
 
     // Promotions & Coupons
     Route::get('/promotions', [AdminPromotionController::class, 'index'])->name('promotions.index');

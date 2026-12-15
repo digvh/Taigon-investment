@@ -185,6 +185,9 @@
             <a href="{{ route('compare.index') }}" class="btn-secondary" style="padding:0.55rem 1rem; font-size:0.85rem;">
                 <i class="fas fa-columns"></i> View Compare ({{ count(session('compare_products', [])) }}/4)
             </a>
+            <a href="{{ route('quotations.create', ['product_id' => $product->id, 'bulk' => 1]) }}" class="btn-secondary" style="padding:0.55rem 1rem; font-size:0.85rem;">
+                <i class="fas fa-boxes"></i> Bulk Quote
+            </a>
         </div>
 
         <div class="service-info">
