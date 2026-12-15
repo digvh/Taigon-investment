@@ -77,49 +77,216 @@
 
     <!-- Main Content -->
     <div class="admin-content">
-        <!-- Stats Cards -->
+        <!-- Date Filter & Quick Export Bar -->
+        <div class="card" style="margin-bottom: 1.25rem;">
+            <div class="card-body" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem;">
+                <form method="GET" action="{{ route('admin.dashboard') }}" style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                    <strong style="font-size:0.85rem;"><i class="fas fa-calendar-alt"></i> Filter Period:</strong>
+                    <input type="date" name="start_date" value="{{ $startDate }}" class="form-control" style="width:auto; padding:0.4rem 0.65rem; font-size:0.82rem;">
+                    <span style="color:var(--text-light);">to</span>
+                    <input type="date" name="end_date" value="{{ $endDate }}" class="form-control" style="width:auto; padding:0.4rem 0.65rem; font-size:0.82rem;">
+                    <button type="submit" class="btn-primary" style="padding:0.45rem 0.9rem; font-size:0.82rem;">Apply</button>
+                    @if($startDate || $endDate)
+                        <a href="{{ route('admin.dashboard') }}" class="btn-secondary" style="padding:0.45rem 0.85rem; font-size:0.82rem;">Reset</a>
+                    @endif
+                </form>
+
+                <form method="POST" action="{{ route('admin.reports.export') }}" style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                    @csrf
+                    <input type="hidden" name="start_date" value="{{ $startDate }}">
+                    <input type="hidden" name="end_date" value="{{ $endDate }}">
+                    <select name="type" class="form-control" style="width:auto; padding:0.4rem 0.65rem; font-size:0.82rem;">
+                        <option value="orders">Export Orders CSV</option>
+                        <option value="payments">Export Payments CSV</option>
+                        <option value="products">Export Products CSV</option>
+                        <option value="quotations">Export Quotations CSV</option>
+                        <option value="services">Export IT Services CSV</option>
+                    </select>
+                    <button type="submit" class="btn-secondary" style="padding:0.45rem 0.9rem; font-size:0.82rem;">
+                        <i class="fas fa-file-csv"></i> Download CSV
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Primary Stats Cards -->
         <div class="stats-grid">
             <div class="stat-card tg-reveal" style="--tg-stagger: 0;">
+                <div class="stat-header">
+                    <span>Revenue Today</span>
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="stat-value">TShs {{ number_format($stats['revenue_today'] ?? 0, 0) }}</div>
+            </div>
+            <div class="stat-card tg-reveal" style="--tg-stagger: 1;">
+                <div class="stat-header">
+                    <span>Revenue This Month</span>
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-value">TShs {{ number_format($stats['revenue_this_month'] ?? 0, 0) }}</div>
+            </div>
+            <div class="stat-card tg-reveal" style="--tg-stagger: 2;">
+                <div class="stat-header">
+                    <span>Total Revenue {{ ($startDate || $endDate) ? '(Filtered)' : '' }}</span>
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="stat-value">TShs {{ number_format($stats['total_revenue'] ?? 0, 0) }}</div>
+            </div>
+            <div class="stat-card tg-reveal" style="--tg-stagger: 3;">
                 <div class="stat-header">
                     <span>Total Orders</span>
                     <i class="fas fa-shopping-cart"></i>
                 </div>
                 <div class="stat-value" data-countup="{{ $stats['total_orders'] ?? 0 }}">{{ $stats['total_orders'] ?? 0 }}</div>
             </div>
-            <div class="stat-card tg-reveal" style="--tg-stagger: 1;">
+            <div class="stat-card tg-reveal" style="--tg-stagger: 4;">
                 <div class="stat-header">
-                    <span>Completed</span>
-                    <i class="fas fa-check-circle"></i>
-                </div>
-                <div class="stat-value" data-countup="{{ $stats['completed_orders'] ?? 0 }}">{{ $stats['completed_orders'] ?? 0 }}</div>
-            </div>
-            <div class="stat-card tg-reveal" style="--tg-stagger: 2;">
-                <div class="stat-header">
-                    <span>Pending</span>
+                    <span>Pending Orders</span>
                     <i class="fas fa-clock"></i>
                 </div>
                 <div class="stat-value" data-countup="{{ $stats['pending_orders'] ?? 0 }}">{{ $stats['pending_orders'] ?? 0 }}</div>
             </div>
-            <div class="stat-card tg-reveal" style="--tg-stagger: 3;">
+            <div class="stat-card tg-reveal" style="--tg-stagger: 5;">
                 <div class="stat-header">
-                    <span>Products</span>
-                    <i class="fas fa-box"></i>
+                    <span>Completed Orders</span>
+                    <i class="fas fa-check-circle"></i>
                 </div>
-                <div class="stat-value" data-countup="{{ $stats['total_products'] ?? 0 }}">{{ $stats['total_products'] ?? 0 }}</div>
+                <div class="stat-value" data-countup="{{ $stats['completed_orders'] ?? 0 }}">{{ $stats['completed_orders'] ?? 0 }}</div>
             </div>
-            <div class="stat-card tg-reveal" style="--tg-stagger: 4;">
+            <div class="stat-card tg-reveal">
                 <div class="stat-header">
-                    <span>Customers</span>
+                    <span>Low-Stock Products</span>
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-value" data-countup="{{ $stats['low_stock_products'] ?? 0 }}">{{ $stats['low_stock_products'] ?? 0 }}</div>
+            </div>
+            <div class="stat-card tg-reveal">
+                <div class="stat-header">
+                    <span>Out-of-Stock Products</span>
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="stat-value" data-countup="{{ $stats['out_of_stock_products'] ?? 0 }}">{{ $stats['out_of_stock_products'] ?? 0 }}</div>
+            </div>
+            <div class="stat-card tg-reveal">
+                <div class="stat-header">
+                    <span>Pending Quotations</span>
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div class="stat-value" data-countup="{{ $stats['pending_quotations'] ?? 0 }}">{{ $stats['pending_quotations'] ?? 0 }}</div>
+            </div>
+            <div class="stat-card tg-reveal">
+                <div class="stat-header">
+                    <span>Active Service Jobs</span>
+                    <i class="fas fa-tools"></i>
+                </div>
+                <div class="stat-value" data-countup="{{ $stats['pending_service_requests'] ?? 0 }}">{{ $stats['pending_service_requests'] ?? 0 }}</div>
+            </div>
+            <div class="stat-card tg-reveal">
+                <div class="stat-header">
+                    <span>Total Customers</span>
                     <i class="fas fa-users"></i>
                 </div>
                 <div class="stat-value" data-countup="{{ $stats['total_customers'] ?? 0 }}">{{ $stats['total_customers'] ?? 0 }}</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-header">
-                    <span>Revenue</span>
-                    <i class="fas fa-money-bill-wave"></i>
+        </div>
+
+        <!-- Payment & Delivery Summaries -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:1.25rem; margin-bottom:1.5rem;">
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-wallet"></i> Payment Summary</span>
+                    <a href="{{ route('admin.payments.index') }}" class="view-all">Manage &rarr;</a>
                 </div>
-                <div class="stat-value">TShs {{ number_format($stats['total_revenue'] ?? 0, 0) }}</div>
+                <div class="card-body" style="display:grid; gap:0.55rem; font-size:0.9rem;">
+                    <div style="display:flex; justify-content:space-between;"><span>Verified Paid:</span><strong style="color:#059669;">TShs {{ number_format($paymentSummaries['paid_total'] ?? 0, 0) }}</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span>Pending ({{ $paymentSummaries['pending_count'] ?? 0 }}):</span><strong>TShs {{ number_format($paymentSummaries['pending_total'] ?? 0, 0) }}</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span>Failed Count:</span><strong style="color:#dc2626;">{{ $paymentSummaries['failed_count'] ?? 0 }}</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span>Refunded Total:</span><strong>TShs {{ number_format($paymentSummaries['refunded_total'] ?? 0, 0) }}</strong></div>
+                    @if(isset($paymentSummaries['by_method']) && $paymentSummaries['by_method']->count() > 0)
+                        <div style="margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border); font-size:0.82rem;">
+                            @foreach($paymentSummaries['by_method'] as $m)
+                                <div style="display:flex; justify-content:space-between;">
+                                    <span>{{ ucwords(str_replace('_', ' ', $m->provider)) }} ({{ $m->tx_count }})</span>
+                                    <span>TShs {{ number_format($m->total_amount, 0) }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-truck"></i> Delivery &amp; Fulfillment Summary</span>
+                    <a href="{{ route('admin.delivery-zones.index') }}" class="view-all">Zones &rarr;</a>
+                </div>
+                <div class="card-body" style="display:grid; gap:0.55rem; font-size:0.9rem;">
+                    <div style="display:flex; justify-content:space-between;"><span>Processing:</span><strong>{{ $deliverySummaries['processing_count'] ?? 0 }}</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span>In Transit (Shipped):</span><strong>{{ $deliverySummaries['in_transit_count'] ?? 0 }}</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span>Delivered / Completed:</span><strong style="color:#059669;">{{ $deliverySummaries['delivered_count'] ?? 0 }}</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span>Cancelled:</span><strong>{{ $deliverySummaries['cancelled_count'] ?? 0 }}</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span>Open Returns:</span><strong>{{ $deliverySummaries['open_returns_count'] ?? 0 }}</strong></div>
+                    <div style="display:flex; justify-content:space-between;"><span>Delivery Fees Billed:</span><strong>TShs {{ number_format($deliverySummaries['delivery_fees_total'] ?? 0, 0) }}</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Best-Selling Products & Top Categories -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:1.25rem; margin-bottom:1.5rem;">
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-trophy"></i> Best-Selling Products</span>
+                </div>
+                <div class="card-body table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Sold</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($bestSellingProducts ?? [] as $bp)
+                                <tr>
+                                    <td>{{ $bp->name }}</td>
+                                    <td><strong>{{ $bp->units_sold }}</strong></td>
+                                    <td>TShs {{ number_format($bp->revenue, 0) }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="3" style="text-align:center;">No sales recorded in this period.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-layer-group"></i> Top Product Categories</span>
+                </div>
+                <div class="card-body table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Units</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($topCategories ?? [] as $cat)
+                                <tr>
+                                    <td>{{ $cat->category ?: 'Uncategorized' }}</td>
+                                    <td><strong>{{ $cat->units_sold }}</strong></td>
+                                    <td>TShs {{ number_format($cat->revenue, 0) }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="3" style="text-align:center;">No category sales in this period.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -169,10 +336,10 @@
             </div>
         </div>
 
-        <!-- Low Stock Products -->
+        <!-- Low Stock & Out of Stock Products -->
         <div class="card" style="margin-top: 1.5rem;">
             <div class="card-header">
-                <span><i class="fas fa-exclamation-triangle"></i> Low Stock Products</span>
+                <span><i class="fas fa-exclamation-triangle"></i> Low Stock &amp; Out-of-Stock Products</span>
                 <a href="{{ route('admin.products.low-stock') }}" class="view-all">View All →</a>
             </div>
             <div class="card-body table-responsive">
@@ -186,7 +353,19 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($lowStockProducts ?? [] as $product)
+                        @foreach($outOfStockProducts ?? [] as $product)
+                            <tr>
+                                <td>{{ $product->name }}</td>
+                                <td>{{ $product->category }}</td>
+                                <td><span style="color: #dc2626; font-weight: 700;">Out of Stock (0)</span></td>
+                                <td>
+                                    <a href="{{ route('admin.products.edit', $product) }}" class="btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i> Restock
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                        @foreach($lowStockProducts ?? [] as $product)
                             <tr>
                                 <td>{{ $product->name }}</td>
                                 <td>{{ $product->category }}</td>
@@ -201,10 +380,43 @@
                                     </a>
                                 </td>
                             </tr>
-                        @empty
+                        @endforeach
+                        @if(collect($outOfStockProducts ?? [])->isEmpty() && collect($lowStockProducts ?? [])->isEmpty())
                             <tr>
                                 <td colspan="4" style="text-align:center; color: var(--text-mid);">All products are well stocked</td>
                             </tr>
+                        @endif
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Customers -->
+        <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+                <span><i class="fas fa-user-plus"></i> Recent Customers</span>
+                <a href="{{ route('admin.users.index') }}" class="view-all">View All →</a>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Orders</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($recentCustomers ?? [] as $cust)
+                            <tr>
+                                <td>{{ $cust->full_name ?: $cust->username }}</td>
+                                <td>{{ $cust->email }}</td>
+                                <td>{{ $cust->orders_count }}</td>
+                                <td>{{ $cust->created_at->format('M j, Y') }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" style="text-align:center;">No customers found.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

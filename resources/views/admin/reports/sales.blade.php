@@ -14,9 +14,9 @@
         </a>
     </div>
 
-    <!-- Period Filter -->
+    <!-- Period & Date Filter -->
     <div class="filter-bar">
-        <form method="GET" action="{{ route('admin.reports.sales') }}" class="filter-form">
+        <form method="GET" action="{{ route('admin.reports.sales') }}" class="filter-form" style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
             <div class="filter-group">
                 <select name="period" onchange="this.form.submit()">
                     <option value="daily" {{ request('period') == 'daily' ? 'selected' : '' }}>Daily</option>
@@ -24,6 +24,9 @@
                     <option value="yearly" {{ request('period') == 'yearly' ? 'selected' : '' }}>Yearly</option>
                 </select>
             </div>
+            <input type="date" name="start_date" value="{{ $startDate ?? '' }}" style="padding:0.45rem 0.65rem; border:1px solid #cbd5e1; border-radius:8px;">
+            <input type="date" name="end_date" value="{{ $endDate ?? '' }}" style="padding:0.45rem 0.65rem; border:1px solid #cbd5e1; border-radius:8px;">
+            <button type="submit" class="btn-primary" style="padding:0.45rem 0.9rem;">Filter</button>
         </form>
     </div>
 

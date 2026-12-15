@@ -34,6 +34,34 @@
             <span class="report-arrow"><i class="fas fa-arrow-right"></i></span>
         </a>
     </div>
+
+    <div class="card" style="margin-top:2rem; padding:1.5rem; background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border);">
+        <h3 style="margin-bottom:0.85rem; color:#0f172a;"><i class="fas fa-file-csv" style="color:#059669;"></i> Export Reports (CSV)</h3>
+        <form method="POST" action="{{ route('admin.reports.export') }}" style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">
+            @csrf
+            <div>
+                <label style="display:block; font-size:0.8rem; color:#475569; margin-bottom:0.3rem;">Report Dataset</label>
+                <select name="type" style="padding:0.55rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px;">
+                    <option value="orders">Orders &amp; Revenue</option>
+                    <option value="payments">Payments &amp; Refunds</option>
+                    <option value="products">Inventory &amp; Products</option>
+                    <option value="quotations">Business Quotations (RFQ)</option>
+                    <option value="services">IT Service Bookings</option>
+                </select>
+            </div>
+            <div>
+                <label style="display:block; font-size:0.8rem; color:#475569; margin-bottom:0.3rem;">Start Date</label>
+                <input type="date" name="start_date" style="padding:0.5rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px;">
+            </div>
+            <div>
+                <label style="display:block; font-size:0.8rem; color:#475569; margin-bottom:0.3rem;">End Date</label>
+                <input type="date" name="end_date" style="padding:0.5rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px;">
+            </div>
+            <button type="submit" class="btn-primary" style="padding:0.6rem 1.2rem;">
+                <i class="fas fa-download"></i> Export CSV
+            </button>
+        </form>
+    </div>
 </div>
 
 <style>
