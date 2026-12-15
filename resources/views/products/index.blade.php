@@ -333,9 +333,11 @@
        CARDS & UTILITY
        ============================================================ */
     .card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-glass);
         overflow: hidden;
         margin-bottom: 1.5rem;
     }
@@ -361,7 +363,9 @@
     .filter-row input {
         flex: 1;
         padding: 0.5rem 1rem;
-        border: 1.5px solid var(--border);
+        background: rgba(15, 23, 42, 0.78);
+        color: #f8fafc;
+        border: 1.5px solid rgba(148, 163, 184, 0.28);
         border-radius: 12px;
         min-width: 0; /* prevent overflow */
         width: 100%;

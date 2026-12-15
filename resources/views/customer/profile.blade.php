@@ -105,12 +105,13 @@
     }
     .profile-header p { color: var(--text-mid); font-size: 0.95rem; }
     .profile-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         padding: 2rem;
         max-width: 800px;
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--shadow-glass);
     }
     .form-grid {
         display: grid;
@@ -121,7 +122,9 @@
     .form-group label { font-weight: 500; font-size: 0.85rem; color: var(--text-dark); }
     .form-group input {
         padding: 0.75rem 1rem;
-        border: 1.5px solid var(--border);
+        background: rgba(15, 23, 42, 0.78);
+        color: #f8fafc;
+        border: 1.5px solid rgba(148, 163, 184, 0.28);
         border-radius: var(--radius-md);
         font-size: 0.95rem;
         transition: all 0.2s;

@@ -26,9 +26,16 @@ class ProductImage extends Model
 
     public function getUrlAttribute(): string
     {
-        $relativePath = str_starts_with($this->image_path, 'storage/')
-            ? $this->image_path
-            : 'storage/' . $this->image_path;
+        $trimmed = ltrim((string) $this->image_path, '/');
+        if (str_starts_with($trimmed, 'images/')) {
+            return file_exists(public_path($trimmed))
+                ? asset($trimmed)
+                : asset('images/placeholder.svg');
+        }
+
+        $relativePath = str_starts_with($trimmed, 'storage/')
+            ? $trimmed
+            : 'storage/' . $trimmed;
 
         if (!file_exists(public_path($relativePath))) {
             return asset('images/placeholder.svg');

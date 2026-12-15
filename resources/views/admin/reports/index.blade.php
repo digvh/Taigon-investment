@@ -35,13 +35,13 @@
         </a>
     </div>
 
-    <div class="card" style="margin-top:2rem; padding:1.5rem; background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border);">
-        <h3 style="margin-bottom:0.85rem; color:#0f172a;"><i class="fas fa-file-csv" style="color:#059669;"></i> Export Reports (CSV)</h3>
+    <div class="card" style="margin-top:2rem; padding:1.5rem; border-radius:var(--radius-lg);">
+        <h3 style="margin-bottom:0.85rem; color:var(--emerald-bright);"><i class="fas fa-file-csv"></i> Export Reports (CSV)</h3>
         <form method="POST" action="{{ route('admin.reports.export') }}" style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">
             @csrf
             <div>
-                <label style="display:block; font-size:0.8rem; color:#475569; margin-bottom:0.3rem;">Report Dataset</label>
-                <select name="type" style="padding:0.55rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px;">
+                <label style="display:block; font-size:0.8rem; color:var(--text-mid); margin-bottom:0.3rem;">Report Dataset</label>
+                <select name="type" class="form-control">
                     <option value="orders">Orders &amp; Revenue</option>
                     <option value="payments">Payments &amp; Refunds</option>
                     <option value="products">Inventory &amp; Products</option>
@@ -83,15 +83,16 @@
         gap: 1.5rem;
     }
     .report-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         padding: 1.5rem;
         display: flex;
         align-items: center;
         gap: 1.5rem;
         text-decoration: none;
-        color: inherit;
+        color: #f8fafc;
         transition: all 0.3s;
     }
     .report-card:hover {

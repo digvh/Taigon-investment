@@ -44,7 +44,7 @@
             <p>We pride ourselves on offering high-quality products at competitive prices, backed by exceptional customer service and technical support.</p>
         </div>
         <div class="about-image">
-            <img src="{{ asset('images/about-office.jpg') }}" alt="Taigon Investments Office" onerror="this.src='{{ asset('images/placeholder.png') }}'">
+            <img src="{{ asset('images/about-office.jpg') }}" alt="Taigon Investments Office" onerror="this.src='{{ asset('images/hero-glass.jpg') }}'">
         </div>
     </div>
 
@@ -128,17 +128,18 @@
         margin-bottom: 3rem;
     }
     .stat-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
         padding: 1.5rem;
         text-align: center;
-        box-shadow: var(--shadow-md);
-        border: 1px solid var(--border);
-        transition: transform 0.3s;
+        box-shadow: var(--shadow-glass);
+        border: 1px solid var(--glass-border);
+        transition: transform 0.3s, border-color 0.3s;
     }
-    .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
-    .stat-card i { font-size: 2.5rem; color: var(--primary); margin-bottom: 0.75rem; }
-    .stat-card .number { font-size: 2rem; font-weight: 800; color: var(--text-dark); }
+    .stat-card:hover { transform: translateY(-5px); border-color: var(--emerald-bright); box-shadow: var(--shadow-glow); }
+    .stat-card i { font-size: 2.5rem; color: var(--emerald-bright); margin-bottom: 0.75rem; }
+    .stat-card .number { font-size: 2rem; font-weight: 800; color: #f8fafc; }
     .stat-card .label { color: var(--text-mid); font-size: 0.9rem; }
     .about-content {
         display: grid;
@@ -150,17 +151,18 @@
         font-size: 1.8rem;
         font-weight: 700;
         margin-bottom: 1rem;
-        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        background: linear-gradient(135deg, #ffffff, #34d399);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
     }
     .about-text p { color: var(--text-mid); margin-bottom: 1rem; line-height: 1.7; }
     .about-image {
-        background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+        background: rgba(13, 28, 22, 0.72);
+        border: 1px solid var(--glass-border);
         border-radius: var(--radius-xl);
         overflow: hidden;
-        box-shadow: var(--shadow-lg);
+        box-shadow: var(--shadow-glass);
         min-height: 300px;
         display: flex; align-items: center; justify-content: center;
     }
@@ -172,16 +174,17 @@
         margin-bottom: 3rem;
     }
     .mv-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
         padding: 2rem;
         text-align: center;
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         transition: all 0.3s;
     }
-    .mv-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: var(--primary-light); }
-    .mv-card i { font-size: 2rem; color: var(--primary); margin-bottom: 1rem; }
-    .mv-card h3 { font-size: 1.3rem; margin-bottom: 0.75rem; }
+    .mv-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-glow); border-color: var(--emerald-bright); }
+    .mv-card i { font-size: 2rem; color: var(--emerald-bright); margin-bottom: 1rem; }
+    .mv-card h3 { font-size: 1.3rem; margin-bottom: 0.75rem; color: #f8fafc; }
     .mv-card p { color: var(--text-mid); }
     .services-section { margin-bottom: 3rem; }
     .section-title {
@@ -189,7 +192,7 @@
         font-size: 1.8rem;
         font-weight: 700;
         margin-bottom: 2rem;
-        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        background: linear-gradient(135deg, #ffffff, #34d399);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -200,16 +203,17 @@
         gap: 1.5rem;
     }
     .service-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
         padding: 1.5rem;
         text-align: center;
         transition: all 0.3s;
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
     }
-    .service-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
-    .service-card i { font-size: 2rem; color: var(--primary); margin-bottom: 1rem; }
-    .service-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .service-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-glow); border-color: var(--emerald-bright); }
+    .service-card i { font-size: 2rem; color: var(--emerald-bright); margin-bottom: 1rem; }
+    .service-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: #f8fafc; }
     .service-card p { color: var(--text-mid); font-size: 0.85rem; }
     .cta-section {
         background: linear-gradient(135deg, var(--primary), var(--primary-dark));

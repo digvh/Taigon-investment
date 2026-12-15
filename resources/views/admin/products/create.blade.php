@@ -123,9 +123,10 @@
     }
     .page-header p { color: var(--text-mid); font-size: 0.95rem; }
     .card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
     }
     .card-body { padding: 2rem; }
@@ -140,7 +141,9 @@
     }
     .form-group input, .form-group select, .form-group textarea {
         padding: 0.75rem 1rem;
-        border: 1.5px solid var(--border);
+        background: rgba(15, 23, 42, 0.78);
+        color: #f8fafc;
+        border: 1.5px solid rgba(148, 163, 184, 0.28);
         border-radius: var(--radius-md);
         font-size: 0.9rem;
         font-family: inherit;

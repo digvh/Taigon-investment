@@ -18,17 +18,17 @@
 
 <div style="display: grid; grid-template-columns: 1fr 380px; gap: 2rem;">
     <!-- Delivery Form -->
-    <div style="background: white; border-radius: var(--radius-xl); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-md);">
-        <div style="padding: 1rem 1.5rem; background: var(--surface-muted); border-bottom: 1px solid var(--border); font-weight: 700;">
+    <div style="background: var(--glass-bg); backdrop-filter: blur(18px); border-radius: var(--radius-xl); border: 1px solid var(--glass-border); overflow: hidden; box-shadow: var(--shadow-glass); color: #f8fafc;">
+        <div style="padding: 1rem 1.5rem; background: rgba(255,255,255,0.05); border-bottom: 1px solid var(--glass-border); font-weight: 700; color: var(--emerald-bright);">
             <i class="fas fa-address-card"></i> Delivery Information
         </div>
         <div style="padding: 1.5rem;">
            @if(isset($savedAddresses) && $savedAddresses->count() > 0)
-               <div style="margin-bottom: 1.25rem; padding: 0.9rem 1rem; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
-                   <label style="display:block; margin-bottom:0.45rem; font-weight:700; font-size:0.85rem; color:#0f172a;">
-                       <i class="fas fa-map-marker-alt" style="color:#059669;"></i> Quick-fill from Saved Address
+               <div style="margin-bottom: 1.25rem; padding: 0.9rem 1rem; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);">
+                   <label style="display:block; margin-bottom:0.45rem; font-weight:700; font-size:0.85rem; color:#f8fafc;">
+                       <i class="fas fa-map-marker-alt" style="color:var(--emerald-bright);"></i> Quick-fill from Saved Address
                    </label>
-                   <select id="savedAddressSelector" style="width:100%; padding:0.6rem 0.85rem; border:1.5px solid #cbd5e1; border-radius:10px; color:#0f172a; background:#fff;">
+                   <select id="savedAddressSelector" class="form-control" style="width:100%; padding:0.6rem 0.85rem;">
                        <option value="">-- Choose a saved address --</option>
                        @foreach($savedAddresses as $addr)
                            <option value="{{ $addr->id }}"
@@ -89,7 +89,7 @@
                 @if(isset($deliveryZones) && $deliveryZones->count() > 0)
                     <div style="margin-bottom: 1rem;">
                         <label for="deliveryZoneSelect" style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Delivery Zone (Tanzania) *</label>
-                        <select name="delivery_zone_id" id="deliveryZoneSelect" style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px; background:#fff; color:#0f172a;">
+                        <select name="delivery_zone_id" id="deliveryZoneSelect" class="form-control" style="width:100%; padding: 0.75rem 1rem; border-radius: 12px;">
                             @foreach($deliveryZones as $zone)
                                 <option value="{{ $zone->id }}"
                                         data-fee="{{ (float) $zone->fee }}"
@@ -182,8 +182,8 @@
     </div>
 
     <!-- Order Summary -->
-    <div style="background: white; border-radius: var(--radius-xl); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-md); height: fit-content; position: sticky; top: 100px;">
-        <div style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 1rem 1.5rem; font-weight: 700;">
+    <div style="background: var(--glass-bg); backdrop-filter: blur(18px); border-radius: var(--radius-xl); border: 1px solid var(--glass-border); overflow: hidden; box-shadow: var(--shadow-glass); height: fit-content; position: sticky; top: 100px; color: #f8fafc;">
+        <div style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #03130d; padding: 1rem 1.5rem; font-weight: 800;">
             <i class="fas fa-receipt"></i> Order Summary
         </div>
         <div style="padding: 1.5rem;">
@@ -214,7 +214,7 @@
                 <span>Delivery <small id="summaryDeliveryEta" style="color:#64748b;"></small></span>
                 <span id="summaryDeliveryFee">{{ isset($deliveryZones) && $deliveryZones->first() && $deliveryZones->first()->fee > 0 ? 'TShs ' . number_format($deliveryZones->first()->fee, 0) : 'Free' }}</span>
             </div>
-            <div style="display: flex; justify-content: space-between; padding-top: 1rem; margin-top: 0.5rem; font-weight: 800; font-size: 1.2rem; color: var(--primary-dark);">
+            <div style="display: flex; justify-content: space-between; padding-top: 1rem; margin-top: 0.5rem; font-weight: 800; font-size: 1.2rem; color: var(--emerald-bright);">
                 <span>Total</span>
                 <span id="summaryGrandTotal" data-merchandise-total="{{ (float) $total }}">TShs {{ number_format($total + (isset($deliveryZones) && $deliveryZones->first() ? (float) $deliveryZones->first()->fee : 0), 0) }}</span>
             </div>

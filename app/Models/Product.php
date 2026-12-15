@@ -356,9 +356,20 @@ class Product extends Model
             return asset('images/placeholder.svg');
         }
 
-        $relativePath = str_starts_with($this->image, 'storage/')
-            ? $this->image
-            : 'storage/' . $this->image;
+        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+            return $this->image;
+        }
+
+        $trimmed = ltrim($this->image, '/');
+        if (str_starts_with($trimmed, 'images/')) {
+            return file_exists(public_path($trimmed))
+                ? asset($trimmed)
+                : asset('images/placeholder.svg');
+        }
+
+        $relativePath = str_starts_with($trimmed, 'storage/')
+            ? $trimmed
+            : 'storage/' . $trimmed;
 
         if (!file_exists(public_path($relativePath))) {
             return asset('images/placeholder.svg');

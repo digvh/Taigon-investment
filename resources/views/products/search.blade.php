@@ -103,10 +103,11 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 1rem;
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         padding: 1rem 1.25rem;
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         margin-bottom: 1.5rem;
     }
 
@@ -121,10 +122,11 @@
 
     .sort-select {
         padding: 0.5rem 1rem;
-        border: 1.5px solid var(--border);
+        border: 1.5px solid rgba(148, 163, 184, 0.28);
         border-radius: 2rem;
         font-size: 0.85rem;
-        background: white;
+        background: rgba(15, 23, 42, 0.78);
+        color: #f8fafc;
         cursor: pointer;
     }
 
@@ -149,9 +151,10 @@
     .no-results {
         text-align: center;
         padding: 4rem 2rem;
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         max-width: 600px;
         margin: 2rem auto;
     }

@@ -136,9 +136,10 @@
     }
     .page-header p { color: var(--text-mid); font-size: 0.95rem; }
     .filter-bar {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         padding: 1rem 1.25rem;
         margin-bottom: 1.5rem;
         display: flex; flex-wrap: wrap; gap: 1rem;
@@ -171,9 +172,10 @@
     .status-completed { background: #a7f3d0; color: #047857; }
     .status-cancelled { background: #fee2e2; color: #dc2626; }
     .card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
     }
     .card-body { padding: 1.5rem; }
@@ -203,11 +205,12 @@
     .actions { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; }
     .status-select {
         padding: 0.3rem 0.5rem;
-        border: 1px solid var(--border);
+        border: 1px solid rgba(148, 163, 184, 0.28);
         border-radius: var(--radius-sm);
         font-size: 0.7rem;
         cursor: pointer;
-        background: white;
+        background: rgba(15, 23, 42, 0.85);
+        color: #f8fafc;
     }
     .status-select:focus { outline: none; border-color: var(--primary); }
     .bulk-actions { display: flex; gap: 0.5rem; align-items: center; }

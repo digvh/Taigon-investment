@@ -190,11 +190,12 @@
        TRACKING FORM
        ============================================================ */
     .track-form-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(18px);
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         padding: 2rem;
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--shadow-glass);
     }
 
     .track-form .form-group {
@@ -225,7 +226,9 @@
     .track-form .input-group input {
         width: 100%;
         padding: 0.85rem 1rem 0.85rem 2.8rem;
-        border: 1.5px solid var(--border);
+        background: rgba(15, 23, 42, 0.78);
+        color: #f8fafc;
+        border: 1.5px solid rgba(148, 163, 184, 0.28);
         border-radius: 14px;
         font-size: 0.95rem;
         transition: all 0.2s;
@@ -278,11 +281,12 @@
     }
 
     .order-status-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(18px);
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         padding: 2rem;
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--shadow-glass);
     }
 
     .status-header {

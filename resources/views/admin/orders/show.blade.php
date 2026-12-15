@@ -294,9 +294,10 @@
         margin-bottom: 1.5rem;
     }
     .card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
         margin-bottom: 1.5rem;
     }
@@ -321,7 +322,7 @@
     .info-item span { font-size: 0.95rem; color: var(--text-dark); }
     .info-item .total-amount {
         font-size: 1.2rem; font-weight: 700;
-        color: var(--primary-dark);
+        color: var(--emerald-bright);
     }
     .status-badge {
         display: inline-flex; align-items: center; gap: 0.3rem;

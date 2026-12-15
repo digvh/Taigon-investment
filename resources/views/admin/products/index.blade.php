@@ -127,9 +127,10 @@
     }
     .page-header p { color: var(--text-mid); font-size: 0.95rem; }
     .filter-bar {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         padding: 1rem 1.25rem;
         margin-bottom: 1.5rem;
         display: flex; flex-wrap: wrap; gap: 1rem;
@@ -167,9 +168,10 @@
     }
     .btn-danger:hover { background: #dc2626; }
     .card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
     }
     .card-body { padding: 1.5rem; }

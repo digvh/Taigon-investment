@@ -240,11 +240,12 @@
        CART ITEMS SECTION
        ============================================================ */
     .cart-items-section {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(18px);
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--shadow-glass);
     }
 
     .cart-items-header {
@@ -287,7 +288,8 @@
     .cart-item-image {
         width: 80px;
         height: 80px;
-        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.2);
         border-radius: var(--radius-md);
         display: flex;
         align-items: center;
@@ -360,12 +362,12 @@
     .qty-btn {
         width: 32px;
         height: 32px;
-        background: white;
+        background: rgba(255, 255, 255, 0.09);
         border: none;
         border-radius: var(--radius-sm);
         cursor: pointer;
         font-size: 0.8rem;
-        color: var(--text-mid);
+        color: #f8fafc;
         transition: all 0.2s;
         display: flex;
         align-items: center;
@@ -408,7 +410,7 @@
     /* Subtotal */
     .cart-item-subtotal {
         font-weight: 700;
-        color: var(--primary-dark);
+        color: var(--emerald-bright);
         font-size: 1.05rem;
     }
 
@@ -456,11 +458,12 @@
        ORDER SUMMARY
        ============================================================ */
     .summary-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(18px);
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--shadow-glass);
         height: fit-content;
         position: sticky;
         top: 100px;
@@ -511,7 +514,7 @@
         margin-top: 0.5rem;
         font-weight: 800;
         font-size: 1.2rem;
-        color: var(--primary-dark);
+        color: var(--emerald-bright);
         border-top: 2px solid var(--border);
     }
 
@@ -555,9 +558,11 @@
     .empty-cart {
         text-align: center;
         padding: 4rem 2rem;
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(18px);
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-glass);
         max-width: 600px;
         margin: 0 auto;
     }
@@ -614,11 +619,12 @@
     }
 
     .popular-categories a {
-        color: var(--primary);
+        color: var(--emerald-bright);
         text-decoration: none;
-        padding: 0.2rem 0.8rem;
+        padding: 0.25rem 0.85rem;
         border-radius: 2rem;
-        background: rgba(14, 165, 233, 0.08);
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.3);
         transition: all 0.2s;
     }
 

@@ -114,10 +114,11 @@
         margin-bottom: 1.5rem;
     }
     .summary-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
         padding: 1.25rem;
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         display: flex; flex-direction: column;
         gap: 0.25rem;
     }
@@ -130,9 +131,10 @@
         color: var(--text-dark);
     }
     .card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
     }
     .card-header {

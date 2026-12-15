@@ -441,9 +441,10 @@
         flex-shrink: 0;
     }
     .sidebar-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
         position: sticky;
         top: 100px;
@@ -486,25 +487,27 @@
         margin-bottom: 1.5rem;
     }
     .stat-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
         padding: 1.25rem;
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         transition: all 0.3s;
     }
-    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-glow); border-color: var(--emerald-bright); }
     .stat-header {
         display: flex; justify-content: space-between;
         font-size: 0.8rem; color: var(--text-mid);
         text-transform: uppercase; font-weight: 500;
         margin-bottom: 0.5rem;
     }
-    .stat-header i { font-size: 1.5rem; opacity: 0.5; }
-    .stat-value { font-size: 1.8rem; font-weight: 700; color: var(--text-dark); }
+    .stat-header i { font-size: 1.5rem; opacity: 0.65; color: var(--emerald-bright); }
+    .stat-value { font-size: 1.8rem; font-weight: 700; color: #f8fafc; }
     .card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
     }
     .card-header {

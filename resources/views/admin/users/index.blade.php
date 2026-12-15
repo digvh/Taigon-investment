@@ -112,9 +112,10 @@
     }
     .page-header p { color: var(--text-mid); font-size: 0.95rem; }
     .filter-bar {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         padding: 1rem 1.25rem;
         margin-bottom: 1.5rem;
         display: flex; flex-wrap: wrap; gap: 1rem;
@@ -126,7 +127,9 @@
     }
     .filter-group input, .filter-group select {
         padding: 0.5rem 1rem;
-        border: 1.5px solid var(--border);
+        background: rgba(15, 23, 42, 0.78);
+        color: #f8fafc;
+        border: 1.5px solid rgba(148, 163, 184, 0.28);
         border-radius: var(--radius-md);
         font-size: 0.85rem;
     }
@@ -135,9 +138,10 @@
     }
     .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: var(--radius-sm); }
     .card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
     }
     .card-body { padding: 1.5rem; }

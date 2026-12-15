@@ -99,9 +99,10 @@
     }
     .page-header p { color: var(--text-mid); font-size: 0.95rem; }
     .filter-bar {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         padding: 1rem 1.25rem;
         margin-bottom: 1.5rem;
         display: flex; flex-wrap: wrap; gap: 1rem;
@@ -127,10 +128,11 @@
         margin-bottom: 1.5rem;
     }
     .summary-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
         padding: 1.25rem;
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         display: flex; flex-direction: column;
         gap: 0.25rem;
     }
@@ -143,9 +145,10 @@
         color: var(--text-dark);
     }
     .card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
         border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
+        border: 1px solid var(--glass-border);
         overflow: hidden;
     }
     .card-header {
