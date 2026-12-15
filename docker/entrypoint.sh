@@ -9,8 +9,14 @@ sed -ri "s/:80>/:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
 # Ensure storage symlink exists
 php artisan storage:link || true
 
-# Run database migrations when a database is configured
-if [ -n "${DB_URL:-${DATABASE_URL:-}}" ] || [ "${DB_CONNECTION:-}" = "sqlite" ]; then
+# Run database migrations when a database is configured.
+# For Neon Postgres, run migrations over the direct (unpooled) connection
+# by stripping '-pooler.' from the Neon host if present.
+RAW_DB_URL="${DB_URL:-${DATABASE_URL:-}}"
+if [ -n "${RAW_DB_URL}" ]; then
+    MIGRATION_DB_URL="${DATABASE_URL_UNPOOLED:-$(printf '%s' "${RAW_DB_URL}" | sed 's/-pooler\././')}"
+    DB_URL="${MIGRATION_DB_URL}" php artisan migrate --force
+elif [ "${DB_CONNECTION:-}" = "sqlite" ]; then
     php artisan migrate --force
 fi
 
