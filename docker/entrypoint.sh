@@ -6,6 +6,17 @@ PORT="${PORT:-80}"
 sed -ri "s/Listen 80/Listen ${PORT}/g" /etc/apache2/ports.conf
 sed -ri "s/:80>/:${PORT}>/g" /etc/apache2/sites-available/000-default.conf
 
+# Default APP_URL to Render's external URL when not explicitly configured
+if [ -z "${APP_URL:-}" ] && [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
+    export APP_URL="${RENDER_EXTERNAL_URL}"
+fi
+
+# Fail fast with a clear message if APP_KEY is missing in production
+if [ "${APP_ENV:-}" = "production" ] && [ -z "${APP_KEY:-}" ]; then
+    echo "ERROR: APP_KEY is not set. Set APP_KEY (e.g. base64:...) in Render Environment Variables." >&2
+    exit 1
+fi
+
 # Ensure storage symlink exists
 php artisan storage:link || true
 
