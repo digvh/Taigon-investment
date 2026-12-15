@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -43,6 +44,11 @@ class Product extends Model
         'sales_count'       => 'integer',
     ];
 
+    public function getRouteKey()
+    {
+        return $this->slug ?: $this->getKey();
+    }
+
     public function resolveRouteBinding($value, $field = null)
     {
         if ($field) {
@@ -54,6 +60,24 @@ class Product extends Model
         }
 
         return $this->where('slug', $value)->firstOrFail();
+    }
+
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::creating(function (self $product) {
+            if (empty($product->slug) && !empty($product->name)) {
+                $base = Str::slug($product->name) ?: 'product';
+                $candidate = $base;
+                $i = 1;
+                while (static::where('slug', $candidate)->exists()) {
+                    $candidate = "{$base}-{$i}";
+                    $i++;
+                }
+                $product->slug = $candidate;
+            }
+        });
     }
 
     // ============================================================

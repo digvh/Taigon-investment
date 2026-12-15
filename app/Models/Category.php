@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Category extends Model
 {
@@ -50,6 +51,11 @@ class Category extends Model
     public function getProductCountAttribute(): int
     {
         return $this->products()->where('status', 'active')->count();
+    }
+
+    public function getSeoSlugAttribute(): string
+    {
+        return Str::slug((string) $this->categories_name) ?: (string) $this->id;
     }
 
     public function getStatusBadgeAttribute(): string

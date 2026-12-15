@@ -36,7 +36,8 @@
             <img class="lazy"
                  src="{{ asset('images/placeholder.svg') }}"
                  data-src="{{ $product->image_url }}"
-                 alt="{{ $product->name }}"
+                 alt="{{ $product->name }}{{ $product->brand ? ' - ' . $product->brand : '' }}{{ $product->category_name ? ' (' . $product->category_name . ')' : '' }}"
+                 loading="lazy"
                  data-fallback="{{ asset('images/placeholder.svg') }}"
                  onerror="this.src = this.dataset.fallback">
         </a>

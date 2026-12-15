@@ -27,6 +27,7 @@ use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceRequestController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\WishlistController;
@@ -37,7 +38,9 @@ use App\Http\Controllers\WishlistController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/home', [HomeController::class, 'index'])->name('home.alt');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/category/{categorySlug}', [ProductController::class, 'category'])->name('products.category');
 Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/about', function () { return view('pages.about'); })->name('about');
 Route::get('/terms', function () {
     return view('pages.terms');

@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Services\ProductService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -60,6 +62,48 @@ class ProductController extends Controller
         }
 
         return view('products.index', compact('products', 'categories', 'activeProductCount', 'brands', 'specOptions'));
+    }
+
+    /**
+     * SEO-friendly category landing page (/category/{categorySlug}).
+     */
+    public function category(Request $request, string $categorySlug)
+    {
+        $categories = Cache::remember('active_categories', 86400, function () {
+            return Category::where('status', 'active')
+                ->withCount(['products' => fn ($q) => $q->where('status', 'active')])
+                ->orderBy('display_order')
+                ->get();
+        });
+
+        $activeCategory = $categories->first(function ($cat) use ($categorySlug) {
+            return Str::slug((string) $cat->categories_name) === $categorySlug
+                || Str::lower((string) $cat->categories_name) === Str::lower($categorySlug);
+        });
+
+        if (!$activeCategory) {
+            abort(404);
+        }
+
+        $filters = $request->only(['brand', 'in_stock', 'collection', 'min_price', 'max_price', 'sort', 'search', 'spec']);
+        $filters['category'] = $activeCategory->categories_name;
+        $request->merge(['category' => $activeCategory->categories_name]);
+
+        $perPage = (int) $request->get('per_page', 12);
+        $products = $this->productService->getActiveProducts($filters, $perPage);
+        $activeProductCount = Cache::remember('products_active_count', 3600, fn () => Product::where('status', 'active')->count());
+        $filterOptions = $this->productService->getFilterOptions($activeCategory->categories_name);
+        $brands = $filterOptions['brands'];
+        $specOptions = $filterOptions['specOptions'];
+
+        return view('products.index', compact(
+            'products',
+            'categories',
+            'activeProductCount',
+            'brands',
+            'specOptions',
+            'activeCategory'
+        ));
     }
 
     /**

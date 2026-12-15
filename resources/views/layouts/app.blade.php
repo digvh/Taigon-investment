@@ -6,6 +6,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('meta_description', 'Taigon Investments - Flexible Technology, IT Solutions & Hardware Store Tanzania')">
     <title>@yield('title', 'Taigon Investments')</title>
+    <link rel="canonical" href="@yield('canonical_url', url()->current())">
+    <meta property="og:site_name" content="Taigon Investments">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="@yield('og_title', trim(View::yieldContent('title', 'Taigon Investments')))">
+    <meta property="og:description" content="@yield('meta_description', 'Taigon Investments - Flexible Technology, IT Solutions & Hardware Store Tanzania')">
+    <meta property="og:url" content="@yield('canonical_url', url()->current())">
+    <meta property="og:image" content="@yield('og_image', asset('images/taigon-icon.svg'))">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('og_title', trim(View::yieldContent('title', 'Taigon Investments')))">
+    <meta name="twitter:description" content="@yield('meta_description', 'Taigon Investments - Flexible Technology, IT Solutions & Hardware Store Tanzania')">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/taigon-icon.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/taigon-icon.svg') }}">
     <script>
@@ -56,6 +66,7 @@
         });
     </script>
     @stack('styles')
+    @stack('structured_data')
 </head>
 <body>
     @include('partials.header')

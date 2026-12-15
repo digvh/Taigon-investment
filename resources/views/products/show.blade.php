@@ -1,9 +1,87 @@
 @extends('layouts.app')
 
-@section('title', $product->name . ' - Taigon Investments')
-@section('meta_description', $product->description ?? 'Premium IT products from Taigon Investments')
+@section('title', $product->name . ($product->brand ? ' (' . $product->brand . ')' : '') . ' - Taigon Investments')
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) ($product->description ?: $product->name . ' available at Taigon Investments, Arusha, Tanzania.')), 158))
+@section('canonical_url', route('products.show', $product))
+@section('og_type', 'product')
+@section('og_title', $product->name . ' - Taigon Investments Tanzania')
+@section('og_image', $product->image_url)
+
+@push('structured_data')
+@php
+    $seoPrice = $product->promotional_price;
+    $seoInStock = $product->quantity > 0 && $product->status === 'active';
+    $ratingStats = $product->rating_summary;
+    $productSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->name,
+        'description' => strip_tags((string) ($product->description ?: $product->name)),
+        'image' => $product->gallery_urls,
+        'url' => route('products.show', $product),
+        'category' => $product->category_name,
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => route('products.show', $product),
+            'priceCurrency' => 'TZS',
+            'price' => number_format((float) $seoPrice, 2, '.', ''),
+            'availability' => $seoInStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'itemCondition' => 'https://schema.org/NewCondition',
+            'seller' => [
+                '@type' => 'Organization',
+                'name' => 'Taigon Investments',
+            ],
+        ],
+    ];
+    if (!empty($product->sku)) {
+        $productSchema['sku'] = $product->sku;
+    }
+    if (!empty($product->barcode)) {
+        $productSchema['gtin'] = $product->barcode;
+    }
+    if (!empty($product->brand)) {
+        $productSchema['brand'] = [
+            '@type' => 'Brand',
+            'name' => $product->brand,
+        ];
+    }
+    if (($ratingStats['count'] ?? 0) > 0) {
+        $productSchema['aggregateRating'] = [
+            '@type' => 'AggregateRating',
+            'ratingValue' => (string) $ratingStats['average'],
+            'reviewCount' => (int) $ratingStats['count'],
+        ];
+    }
+    $categorySlug = \Illuminate\Support\Str::slug((string) $product->category_name);
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Products', 'item' => route('products.index')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $product->category_name, 'item' => $categorySlug ? route('products.category', $categorySlug) : route('products.index')],
+            ['@type' => 'ListItem', 'position' => 4, 'name' => $product->name, 'item' => route('products.show', $product)],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">@json($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+<script type="application/ld+json">@json($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@endpush
 
 @section('content')
+<nav aria-label="Breadcrumb" style="font-size:0.84rem; color:var(--text-light); margin-bottom:1.25rem; display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+    <a href="{{ route('home') }}" style="color:var(--text-light); text-decoration:none;">Home</a>
+    <span>/</span>
+    <a href="{{ route('products.index') }}" style="color:var(--text-light); text-decoration:none;">Products</a>
+    @if($product->category_name)
+        <span>/</span>
+        @php $bcSlug = \Illuminate\Support\Str::slug((string) $product->category_name); @endphp
+        <a href="{{ $bcSlug ? route('products.category', $bcSlug) : route('products.index') }}" style="color:var(--text-light); text-decoration:none;">{{ $product->category_name }}</a>
+    @endif
+    <span>/</span>
+    <span style="color:var(--emerald-bright); font-weight:600;">{{ $product->name }}</span>
+</nav>
+
 @php
     $galleryUrls = $product->gallery_urls;
     $variants = $product->activeVariants;
@@ -20,7 +98,7 @@
         <div class="product-image-container" id="mainImageZoomBox" title="Hover to zoom or click to enlarge">
             <img id="mainProductImage"
                  src="{{ $galleryUrls[0] }}"
-                 alt="{{ $product->name }}"
+                 alt="{{ $product->name }}{{ $product->brand ? ' - ' . $product->brand : '' }} ({{ $product->category_name }})"
                  data-fallback="{{ asset('images/placeholder.svg') }}"
                  onerror="this.src = this.dataset.fallback">
             <span class="zoom-hint"><i class="fas fa-search-plus"></i> Hover / Click to Zoom</span>
@@ -33,7 +111,7 @@
                             class="gallery-thumb-btn {{ $index === 0 ? 'active' : '' }}"
                             data-image="{{ $url }}"
                             aria-label="View image {{ $index + 1 }}">
-                        <img src="{{ $url }}" alt="{{ $product->name }} thumbnail {{ $index + 1 }}">
+                        <img src="{{ $url }}" alt="{{ $product->name }} image {{ $index + 1 }}" loading="lazy">
                     </button>
                 @endforeach
             </div>

@@ -1,9 +1,49 @@
 @extends('layouts.app')
 
-@section('title', 'Products - Taigon Investments')
-@section('meta_description', 'Shop premium IT products at Taigon Investments')
+@php
+    $activeCatName = isset($activeCategory) ? $activeCategory->categories_name : request('category');
+    $seoTitle = $activeCatName
+        ? "{$activeCatName} in Arusha & Tanzania - Taigon Investments"
+        : 'IT Hardware & Electronics Catalogue - Taigon Investments';
+    $seoDescription = isset($activeCategory) && !empty($activeCategory->description)
+        ? $activeCategory->description
+        : ($activeCatName
+            ? "Shop genuine {$activeCatName} with local warranty and fast delivery across Arusha and Tanzania."
+            : 'Browse laptops, servers, CCTV systems, networking hardware, printers, and IT spares at Taigon Investments Tanzania.');
+    $canonicalHref = isset($activeCategory)
+        ? route('products.category', $activeCategory->seo_slug)
+        : route('products.index');
+@endphp
+
+@section('title', $seoTitle)
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($seoDescription), 158))
+@section('canonical_url', $canonicalHref)
+
+@push('structured_data')
+@php
+    $catBreadcrumbs = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => array_values(array_filter([
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Products', 'item' => route('products.index')],
+            $activeCatName ? ['@type' => 'ListItem', 'position' => 3, 'name' => $activeCatName, 'item' => $canonicalHref] : null,
+        ])),
+    ];
+@endphp
+<script type="application/ld+json">@json($catBreadcrumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+@endpush
 
 @section('content')
+<nav aria-label="Breadcrumb" style="font-size:0.84rem; color:var(--text-light); margin-bottom:1rem; display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+    <a href="{{ route('home') }}" style="color:var(--text-light); text-decoration:none;">Home</a>
+    <span>/</span>
+    <a href="{{ route('products.index') }}" style="color:{{ $activeCatName ? 'var(--text-light)' : 'var(--emerald-bright)' }}; text-decoration:none;">Products</a>
+    @if($activeCatName)
+        <span>/</span>
+        <span style="color:var(--emerald-bright); font-weight:600;">{{ $activeCatName }}</span>
+    @endif
+</nav>
 <style>
     /* ============================================================
        LAYOUT & SIDEBAR
@@ -385,8 +425,8 @@
                         elseif (str_contains($cat->categories_name, 'Accessories')) $icon = 'fas fa-mouse';
                     @endphp
                     <li>
-                        <a href="{{ route('products.index', ['category' => $cat->categories_name]) }}"
-                           class="category-link {{ request('category') == $cat->categories_name ? 'active' : '' }}">
+                        <a href="{{ route('products.category', $cat->seo_slug) }}"
+                           class="category-link {{ (request('category') == $cat->categories_name || (isset($activeCategory) && $activeCategory->id === $cat->id)) ? 'active' : '' }}">
                             <i class="{{ $icon }}"></i>
                             {{ $cat->categories_name }}
                             <span class="badge">{{ $cat->products_count ?? 0 }}</span>
