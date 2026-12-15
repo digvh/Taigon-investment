@@ -139,7 +139,11 @@ class OrderController extends Controller
             'courier_id' => 'required|exists:users,id',
         ]);
 
-        $courier = User::findOrFail($request->courier_id);
+        $courier = User::couriers()->active()->find($request->courier_id);
+        if (!$courier) {
+            return back()->with('error', 'Selected user is not an active courier.');
+        }
+
         $order->courier_id = $courier->id;
         $order->save();
 

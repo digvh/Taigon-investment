@@ -129,6 +129,8 @@ class QuotationController extends Controller
 
                 $order = Order::create([
                     'user_id' => $quotation->user_id,
+                    'payment_method' => \App\Models\Payment::METHOD_BANK_TRANSFER,
+                    'payment_status' => 'pending',
                     'first_name' => mb_substr($firstName, 0, 50),
                     'last_name' => mb_substr($lastName, 0, 50),
                     'email' => $quotation->email,

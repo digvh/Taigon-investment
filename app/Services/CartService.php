@@ -25,6 +25,9 @@ class CartService
     public function addItem(int $userId, int $productId, int $quantity, ?int $variantId = null)
     {
         $product = Product::findOrFail($productId);
+        if ($product->status !== 'active') {
+            throw new \Exception('This product is currently unavailable.');
+        }
         $variant = null;
 
         if ($variantId !== null) {

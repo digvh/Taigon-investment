@@ -35,7 +35,7 @@ class ProductController extends Controller
             'search',
             'spec',
         ]);
-        $perPage = (int) $request->get('per_page', 12);
+        $perPage = min(48, max(6, (int) $request->get('per_page', 12)));
 
         $products = $this->productService->getActiveProducts($filters, $perPage);
         $categories = Cache::remember('active_categories', 86400, function () {
@@ -89,7 +89,7 @@ class ProductController extends Controller
         $filters['category'] = $activeCategory->categories_name;
         $request->merge(['category' => $activeCategory->categories_name]);
 
-        $perPage = (int) $request->get('per_page', 12);
+        $perPage = min(48, max(6, (int) $request->get('per_page', 12)));
         $products = $this->productService->getActiveProducts($filters, $perPage);
         $activeProductCount = Cache::remember('products_active_count', 3600, fn () => Product::where('status', 'active')->count());
         $filterOptions = $this->productService->getFilterOptions($activeCategory->categories_name);
