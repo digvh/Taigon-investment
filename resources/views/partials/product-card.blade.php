@@ -86,6 +86,16 @@
                     <i class="fas fa-times-circle"></i> Out of Stock
                 </button>
             @endif
+            <form action="{{ route('compare.add') }}" method="POST" class="compare-add-form">
+                @csrf
+                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                <button type="submit"
+                        class="btn-view btn-compare {{ in_array($product->id, session('compare_products', [])) ? 'is-compared' : '' }}"
+                        title="Compare Product"
+                        aria-label="Compare {{ $product->name }}">
+                    <i class="fas fa-balance-scale"></i>
+                </button>
+            </form>
             <a href="{{ route('products.show', $product) }}" class="btn-view" title="View Specifications">
                 <i class="fas fa-eye"></i>
             </a>

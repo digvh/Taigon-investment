@@ -488,6 +488,26 @@ html.taigon-logo-played .taigon-logo-animated .taigon-word-tag {
     border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
+.nav-pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--emerald);
+    color: #03130d;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.btn-compare.is-compared {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: var(--emerald-bright);
+    color: var(--emerald-bright);
+}
+
 /* ============================================================
    PRODUCT GRID & CARDS
    ============================================================ */

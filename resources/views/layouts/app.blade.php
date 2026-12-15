@@ -123,6 +123,35 @@
                     setTimeout(() => { el.style.display = 'none'; }, 500);
                 }, 5000);
             });
+
+            document.querySelectorAll('.compare-add-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const btn = form.querySelector('button[type="submit"]');
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: new FormData(form)
+                    })
+                    .then(async res => {
+                        const data = await res.json();
+                        if (btn) btn.classList.remove('is-loading');
+                        if (data.status === 'added' && btn) {
+                            btn.classList.add('is-compared');
+                        }
+                        const badge = document.getElementById('headerCompareCount');
+                        if (badge && typeof data.count === 'number') {
+                            badge.textContent = data.count;
+                            badge.style.display = data.count > 0 ? 'inline-flex' : 'none';
+                        }
+                        showToast(data.message || 'Updated comparison list.', res.ok ? 'success' : 'warning');
+                    })
+                    .catch(() => form.submit());
+                });
+            });
         });
     </script>
 </body>

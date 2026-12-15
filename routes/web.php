@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CompareController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -45,6 +46,12 @@ Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
 Route::put('/cart/{cartItem}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/{cartItem}', [CartController::class, 'remove'])->name('cart.remove');
 Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
+
+// Public Product Comparison (up to 4 products)
+Route::get('/compare', [CompareController::class, 'index'])->name('compare.index');
+Route::post('/compare/add', [CompareController::class, 'add'])->name('compare.add');
+Route::delete('/compare/{product}', [CompareController::class, 'remove'])->name('compare.remove');
+Route::delete('/compare', [CompareController::class, 'clear'])->name('compare.clear');
 
 // Public Order Tracking
 Route::get('/track', [OrderController::class, 'track'])->name('orders.track');

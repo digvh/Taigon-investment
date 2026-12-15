@@ -53,6 +53,12 @@
             <a href="{{ route('products.index') }}" class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}">
                 <i class="fas fa-laptop"></i><span>Products</span>
             </a>
+            <a href="{{ route('compare.index') }}" class="nav-link {{ request()->routeIs('compare.*') ? 'active' : '' }}">
+                <i class="fas fa-balance-scale"></i><span>Compare</span>
+                <span id="headerCompareCount" class="nav-pill-count" style="{{ count(session('compare_products', [])) > 0 ? '' : 'display:none;' }}">
+                    {{ count(session('compare_products', [])) }}
+                </span>
+            </a>
             <a href="{{ route('about') }}" class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}">
                 <i class="fas fa-info-circle"></i><span>About</span>
             </a>

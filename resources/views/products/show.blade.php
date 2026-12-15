@@ -161,6 +161,20 @@
             </button>
         @endif
 
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin:0.9rem 0;">
+            <form action="{{ route('compare.add') }}" method="POST" class="compare-add-form">
+                @csrf
+                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                <button type="submit" class="btn-secondary" style="padding:0.55rem 1rem; font-size:0.85rem;">
+                    <i class="fas fa-balance-scale"></i>
+                    {{ in_array($product->id, session('compare_products', [])) ? 'In Comparison' : 'Add to Compare' }}
+                </button>
+            </form>
+            <a href="{{ route('compare.index') }}" class="btn-secondary" style="padding:0.55rem 1rem; font-size:0.85rem;">
+                <i class="fas fa-columns"></i> View Compare ({{ count(session('compare_products', [])) }}/4)
+            </a>
+        </div>
+
         <div class="service-info">
             <p><i class="fas fa-truck"></i> Fast delivery in Arusha &amp; across Tanzania</p>
             <p><i class="fas fa-shield-alt"></i> {{ $product->warranty_months ?? 12 }}-month local warranty</p>
