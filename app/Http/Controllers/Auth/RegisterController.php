@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -19,8 +20,7 @@ class RegisterController extends Controller
 {
     public function showRegistrationForm()
     {
-        return view('auth.lo
-        gin', ['showSignUp' => true]);
+        return view('auth.login', ['showSignUp' => true]);
     }
 
     public function register(RegisterRequest $request)
@@ -35,12 +35,16 @@ class RegisterController extends Controller
         }
 
         try {
+            $role = in_array($request->role, ['customer', 'courier'], true) ? $request->role : 'customer';
+
             $user = User::create([
+                'full_name' => $request->full_name ?: $request->username,
+                'email' => $request->email ?: null,
                 'username' => $request->username,
                 'phone' => $request->phone,
                 'address' => $request->address,
                 'password' => Hash::make($request->password),
-                'role' => $request->role ?? 'customer',
+                'role' => $role,
                 'is_active' => false, // pending admin approval
             ]);
 
@@ -48,7 +52,7 @@ class RegisterController extends Controller
                 $user->courierProfile()->create([
                     'vehicle_type' => $request->vehicle_type ?? null,
                     'license_plate' => $request->license_plate ?? null,
-                    'status' => 'pending_approval',
+                    'status' => 'inactive',
                 ]);
             }
 
@@ -103,11 +107,13 @@ class RegisterController extends Controller
                 }
 
                 $user = User::create([
+                    'full_name' => $googleUser->getName() ?: $username,
+                    'email' => $googleUser->getEmail(),
                     'username' => $username,
                     'google_id' => $googleUser->getId(),
                     'phone' => null,
                     'address' => null,
-                    'password' => bcrypt(uniqid()),
+                    'password' => Hash::make(Str::random(32)),
                     'role' => 'customer',
                     'is_active' => true,
                 ]);

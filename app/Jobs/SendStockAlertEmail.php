@@ -27,7 +27,7 @@ class SendStockAlertEmail implements ShouldQueue
 
     public function handle(): void
     {
-        $admins = User::where('role', 'admin')->get();
+        $admins = User::where('role', 'admin')->whereNotNull('email')->get();
         foreach ($admins as $admin) {
             Mail::to($admin->email)->send(
                 new StockAlert($this->product, $this->currentQuantity)

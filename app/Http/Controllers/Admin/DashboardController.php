@@ -33,7 +33,12 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
-        return view('admin.dashboard', compact('stats', 'recentOrders'));
+        $lowStockProducts = Product::lowStock(5)
+            ->orderBy('quantity')
+            ->limit(10)
+            ->get();
+
+        return view('admin.dashboard', compact('stats', 'recentOrders', 'lowStockProducts'));
     }
 
     public function customerDashboard()
@@ -48,13 +53,30 @@ class DashboardController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $orders = Order::where('courier_id', $user->id)
-            ->orWhereNull('courier_id')
+        $orders = Order::with(['items.product', 'user'])
+            ->where(function ($q) use ($user) {
+                $q->where('courier_id', $user->id)
+                    ->orWhere(function ($unassigned) {
+                        $unassigned->whereNull('courier_id')
+                            ->whereIn('order_status', [Order::STATUS_PROCESSING, Order::STATUS_SHIPPED]);
+                    });
+            })
             ->orderBy('created_at', 'desc')
             ->limit(20)
             ->get();
 
-        return view('courier.dashboard', compact('orders'));
+        $assignedCount = Order::where('courier_id', $user->id)->count();
+        $inTransitCount = Order::where('courier_id', $user->id)->where('order_status', Order::STATUS_SHIPPED)->count();
+        $deliveredCount = Order::where('courier_id', $user->id)->whereIn('order_status', [Order::STATUS_DELIVERED, Order::STATUS_COMPLETED])->count();
+        $availableCount = Order::whereNull('courier_id')->whereIn('order_status', [Order::STATUS_PROCESSING, Order::STATUS_SHIPPED])->count();
+
+        return view('courier.dashboard', compact(
+            'orders',
+            'assignedCount',
+            'inTransitCount',
+            'deliveredCount',
+            'availableCount'
+        ));
     }
 
     public function reports()

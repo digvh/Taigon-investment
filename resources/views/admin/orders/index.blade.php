@@ -110,7 +110,7 @@
             </div>
             <form action="{{ route('admin.orders.bulk-action') }}" method="POST" class="bulk-actions">
                 @csrf
-                <input type="hidden" name="order_ids" id="selected-orders">
+                <div id="selected-orders-container"></div>
                 <select name="action" required>
                     <option value="">Bulk Action</option>
                     <option value="process">Process</option>
@@ -239,13 +239,20 @@
 
     document.querySelector('.bulk-actions')?.addEventListener('submit', function(e) {
         const selected = document.querySelectorAll('.order-checkbox:checked');
-        const ids = Array.from(selected).map(cb => cb.value);
-        if (ids.length === 0) {
+        const container = document.getElementById('selected-orders-container');
+        container.innerHTML = '';
+        if (selected.length === 0) {
             e.preventDefault();
             alert('Please select at least one order.');
             return;
         }
-        document.getElementById('selected-orders').value = JSON.stringify(ids);
+        selected.forEach(cb => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'order_ids[]';
+            input.value = cb.value;
+            container.appendChild(input);
+        });
     });
 </script>
 @endsection

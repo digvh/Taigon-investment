@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\OrderRequest;
 use App\Models\Order;
 use App\Services\OrderService;
+use App\Events\OrderStatusChanged;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class OrderController extends Controller
@@ -131,5 +133,80 @@ class OrderController extends Controller
         }
 
         return view('orders.track');
+    }
+
+    public function courierOrders()
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $orders = Order::with(['items.product', 'user'])
+            ->where(function ($q) use ($user) {
+                $q->where('courier_id', $user->id)
+                    ->orWhere(function ($unassigned) {
+                        $unassigned->whereNull('courier_id')
+                            ->whereIn('order_status', [Order::STATUS_PROCESSING, Order::STATUS_SHIPPED]);
+                    });
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+
+        return view('courier.dashboard', [
+            'orders' => $orders,
+            'assignedCount' => Order::where('courier_id', $user->id)->count(),
+            'inTransitCount' => Order::where('courier_id', $user->id)->where('order_status', Order::STATUS_SHIPPED)->count(),
+            'deliveredCount' => Order::where('courier_id', $user->id)->whereIn('order_status', [Order::STATUS_DELIVERED, Order::STATUS_COMPLETED])->count(),
+            'availableCount' => Order::whereNull('courier_id')->whereIn('order_status', [Order::STATUS_PROCESSING, Order::STATUS_SHIPPED])->count(),
+        ]);
+    }
+
+    public function updateCourierStatus(Request $request, Order $order)
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        if ($order->courier_id !== null && (int) $order->courier_id !== (int) $user->id) {
+            abort(403, 'You are not assigned to this order.');
+        }
+
+        $request->validate([
+            'status' => 'required|in:' . implode(',', [
+                Order::STATUS_SHIPPED,
+                Order::STATUS_DELIVERED,
+                Order::STATUS_COMPLETED,
+            ]),
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $oldStatus = $order->order_status;
+        $newStatus = $request->status;
+
+        if (!$order->canUpdateStatus($newStatus)) {
+            return back()->with('error', "Cannot change order status from {$oldStatus} to {$newStatus}.");
+        }
+
+        DB::transaction(function () use ($order, $user, $oldStatus, $newStatus, $request) {
+            if ($order->courier_id === null) {
+                $order->courier_id = $user->id;
+            }
+            $order->order_status = $newStatus;
+            $order->save();
+
+            $order->statusHistories()->create([
+                'old_status' => $oldStatus,
+                'new_status' => $newStatus,
+                'notes' => $request->notes ?: 'Updated by courier',
+                'changed_by' => (string) $user->id,
+            ]);
+        });
+
+        Cache::forget('admin_dashboard_stats');
+
+        try {
+            event(new OrderStatusChanged($order, $oldStatus, $newStatus));
+        } catch (\Exception $e) {
+            Log::warning('OrderStatusChanged dispatch failed: ' . $e->getMessage());
+        }
+
+        return back()->with('success', "Order #{$order->id} updated to {$newStatus}.");
     }
 }

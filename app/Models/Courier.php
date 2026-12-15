@@ -17,8 +17,9 @@ class Courier extends Model
     {
         return $this->belongsTo(User::class);
     }
-    public function courierProfile()
-{
-    return $this->hasOne(Courier::class);
-}
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class, 'courier_id', 'user_id');
+    }
 }

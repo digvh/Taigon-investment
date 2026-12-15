@@ -135,7 +135,11 @@ class Product extends Model
 
     public function getCategoryNameAttribute(): string
     {
-        return $this->category ? $this->category->categories_name : $this->category;
+        $relation = $this->relationLoaded('category') ? $this->getRelation('category') : null;
+        if ($relation instanceof Category) {
+            return $relation->categories_name;
+        }
+        return (string) ($this->attributes['category'] ?? '');
     }
 
     public function getIsInStockAttribute(): bool

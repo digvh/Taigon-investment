@@ -14,11 +14,14 @@ class ProfileUpdateRequest extends FormRequest
 
     public function rules(): array
     {
+        $userId = Auth::id();
+
         return [
             'full_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $userId,
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:500',
-            'current_password' => 'nullable|current_password',
+            'current_password' => 'nullable|required_with:password|current_password',
             'password' => 'nullable|string|min:8|confirmed',
             'password_confirmation' => 'nullable|string|min:8',
         ];

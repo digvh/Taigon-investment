@@ -46,11 +46,14 @@ class OrderStatusHistory extends Model
 
     public function getChangedByNameAttribute()
     {
-        return $this->changer ? $this->changer->full_name : $this->changed_by;
+        if (is_numeric($this->changed_by) && $this->changer) {
+            return $this->changer->full_name ?: $this->changer->username;
+        }
+        return $this->changed_by ?: 'System';
     }
 
     public function getFormattedDateAttribute()
     {
-        return $this->changed_at->format('M j, Y g:i A');
+        return $this->changed_at ? $this->changed_at->format('M j, Y g:i A') : 'N/A';
     }
 }

@@ -15,6 +15,8 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, HasRoles, Sanitizable;
 
     protected $fillable = [
+        'full_name',
+        'email',
         'username',
         'phone',
         'address',
@@ -58,6 +60,16 @@ class User extends Authenticatable
     public function courierDeliveries()
     {
         return $this->hasMany(Order::class, 'courier_id');
+    }
+
+    public function courierProfile()
+    {
+        return $this->hasOne(Courier::class);
+    }
+
+    public function serviceRequests()
+    {
+        return $this->hasMany(ServiceRequest::class);
     }
 
     // Scopes

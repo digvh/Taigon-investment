@@ -11,7 +11,8 @@ class ProductService
 {
     public function getActiveProducts(array $filters = [], int $perPage = 12)
     {
-        $cacheKey = 'products_' . md5(json_encode($filters) . $perPage);
+        $version = CacheService::getProductCacheVersion();
+        $cacheKey = 'products_v' . $version . '_' . md5(json_encode($filters) . $perPage . '_p' . request('page', 1));
         return Cache::remember($cacheKey, 3600, function () use ($filters, $perPage) {
             $query = Product::with('category')->where('status', 'active');
 
@@ -41,7 +42,10 @@ class ProductService
     {
         $cacheKey = 'related_products_' . $product->id;
         return Cache::remember($cacheKey, 3600, function () use ($product, $limit) {
-            return Product::where('category', $product->category)
+            $categoryName = $product->getAttributes()['category']
+                ?? ($product->category instanceof Category ? $product->category->categories_name : $product->category);
+
+            return Product::where('category', $categoryName)
                 ->where('id', '!=', $product->id)
                 ->where('status', 'active')
                 ->limit($limit)
@@ -51,7 +55,7 @@ class ProductService
 
     public function clearProductCache(): void
     {
-        Cache::flush(); // Simple; consider using tags if needed.
+        CacheService::clearProductCaches();
         Log::info('Product cache cleared');
     }
 }

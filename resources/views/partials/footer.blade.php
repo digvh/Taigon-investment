@@ -18,7 +18,9 @@
                 <ul>
                     @php
                         try {
-                            $categories = \App\Models\Category::where('status', 'active')->limit(5)->get();
+                            $categories = \Illuminate\Support\Facades\Cache::remember('footer_top_categories', 86400, function () {
+                                return \App\Models\Category::where('status', 'active')->orderBy('display_order')->limit(5)->get();
+                            });
                         } catch (\Exception $e) {
                             $categories = collect();
                         }

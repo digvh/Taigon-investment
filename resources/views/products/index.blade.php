@@ -367,7 +367,7 @@
                 <li>
                     <a href="{{ route('products.index') }}" class="category-link {{ !request('category') ? 'active' : '' }}">
                         <i class="fas fa-th-large"></i> All Products
-                        <span class="badge">{{ \App\Models\Product::where('status', 'active')->count() }}</span>
+                        <span class="badge">{{ $activeProductCount ?? $categories->sum('products_count') }}</span>
                     </a>
                 </li>
                 @foreach($categories as $cat)
@@ -389,7 +389,7 @@
                            class="category-link {{ request('category') == $cat->categories_name ? 'active' : '' }}">
                             <i class="{{ $icon }}"></i>
                             {{ $cat->categories_name }}
-                            <span class="badge">{{ $cat->products->where('status', 'active')->count() }}</span>
+                            <span class="badge">{{ $cat->products_count ?? 0 }}</span>
                         </a>
                     </li>
                 @endforeach

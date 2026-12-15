@@ -28,8 +28,12 @@ class ProductController extends Controller
         $products = $this->productService->getActiveProducts($filters, $perPage);
         $categories = Cache::remember('active_categories', 86400, function () {
             return \App\Models\Category::where('status', 'active')
+                ->withCount(['products' => fn ($q) => $q->where('status', 'active')])
                 ->orderBy('display_order')
                 ->get();
+        });
+        $activeProductCount = Cache::remember('products_active_count', 3600, function () {
+            return Product::where('status', 'active')->count();
         });
 
         if ($request->ajax()) {
@@ -42,7 +46,7 @@ class ProductController extends Controller
             ]);
         }
 
-        return view('products.index', compact('products', 'categories'));
+        return view('products.index', compact('products', 'categories', 'activeProductCount'));
     }
 
     /**
@@ -76,7 +80,8 @@ class ProductController extends Controller
         }
 
         // Full search results – cache the results
-        $cacheKey = 'search_' . md5($query . '_' . $request->get('page', 1));
+        $version = \App\Services\CacheService::getProductCacheVersion();
+        $cacheKey = 'search_v' . $version . '_' . md5($query . '_' . $request->get('page', 1));
         $products = Cache::remember($cacheKey, 1800, function () use ($query) {
             return Product::where(function ($q) use ($query) {
                 $q->whereLike('name', "%{$query}%")
@@ -94,7 +99,7 @@ class ProductController extends Controller
      */
     public static function clearCache(): void
     {
-        Cache::flush();
+        \App\Services\CacheService::clearProductCaches();
         Log::info('Product cache cleared');
     }
 }

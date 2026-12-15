@@ -63,6 +63,7 @@ class CartController extends Controller
                 (int)$request->product_id,
                 (int)$request->quantity
             );
+            session(['cart_count' => Cart::getTotalItems(Auth::id())]);
 
             return redirect()->route('cart.index')
                 ->with('success', 'Product added to cart!');
@@ -74,21 +75,22 @@ class CartController extends Controller
     /**
      * Update cart item quantity.
      */
-    public function update(Request $request, Cart $cart)
+    public function update(Request $request, Cart $cartItem)
     {
         if (!Auth::check()) {
             return redirect()->route('login')
                 ->with('error', 'Please login to update your cart.');
         }
 
-        $this->authorize('update', $cart);
+        $this->authorize('update', $cartItem);
 
         $request->validate([
             'quantity' => 'required|integer|min:1',
         ]);
 
         try {
-            $this->cartService->updateQuantity($cart, (int)$request->quantity);
+            $this->cartService->updateQuantity($cartItem, (int)$request->quantity);
+            session(['cart_count' => Cart::getTotalItems(Auth::id())]);
             return redirect()->route('cart.index')
                 ->with('success', 'Cart updated!');
         } catch (\Exception $e) {
@@ -99,16 +101,17 @@ class CartController extends Controller
     /**
      * Remove an item from the cart.
      */
-    public function remove(Cart $cart)
+    public function remove(Cart $cartItem)
     {
         if (!Auth::check()) {
             return redirect()->route('login')
                 ->with('error', 'Please login to remove items from your cart.');
         }
 
-        $this->authorize('delete', $cart);
+        $this->authorize('delete', $cartItem);
 
-        $this->cartService->removeItem($cart);
+        $this->cartService->removeItem($cartItem);
+        session(['cart_count' => Cart::getTotalItems(Auth::id())]);
         return redirect()->route('cart.index')
             ->with('success', 'Item removed from cart.');
     }
@@ -128,6 +131,7 @@ class CartController extends Controller
 
         if ($user) {
             $this->cartService->clearCart($user->id);
+            session(['cart_count' => 0]);
         }
 
         return redirect()->route('cart.index')

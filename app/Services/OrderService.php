@@ -24,10 +24,16 @@ class OrderService
     {
         DB::beginTransaction();
         try {
-            // Calculate total
+            // Validate stock and lock product rows before creating order items
+            $lockedProducts = [];
             $total = 0;
             foreach ($cartItems as $item) {
-                $total += $item->product->price * $item->quantity;
+                $product = Product::where('id', $item->product_id)->lockForUpdate()->firstOrFail();
+                if ($product->quantity < $item->quantity) {
+                    throw new \RuntimeException("Insufficient stock for {$product->name}. Available: {$product->quantity}");
+                }
+                $lockedProducts[$item->product_id] = $product;
+                $total += $product->price * $item->quantity;
             }
 
             // Create order
@@ -48,16 +54,17 @@ class OrderService
                 'notes' => $orderData['notes'] ?? null,
             ]);
 
-            // Create order items & update stock
+            // Create order items & update stock atomically
             foreach ($cartItems as $item) {
+                $product = $lockedProducts[$item->product_id];
+
                 OrderItem::create([
                     'order_id' => $order->id,
-                    'product_id' => $item->product_id,
+                    'product_id' => $product->id,
                     'quantity' => $item->quantity,
-                    'price' => $item->product->price,
+                    'price' => $product->price,
                 ]);
 
-                $product = Product::find($item->product_id);
                 $oldQty = $product->quantity;
                 $product->quantity -= $item->quantity;
                 $product->save();

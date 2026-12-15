@@ -1,198 +1,191 @@
 @extends('layouts.app')
 
-@section('title', 'My Account - Taigon Investments')
+@section('title', 'Courier Dashboard - Taigon Investments')
 
 @section('content')
-<div class="customer-dashboard">
-    <div class="dashboard-header">
-        <h1><i class="fas fa-user-circle"></i> My Account</h1>
-        <p>Welcome back, {{ Auth::user()->full_name }}</p>
+<div class="courier-dashboard">
+    <div class="dashboard-header tg-reveal">
+        <h1><i class="fas fa-truck"></i> Courier Portal</h1>
+        <p>Welcome back, {{ Auth::user()->full_name ?: Auth::user()->username }} &bull; Manage assigned and available deliveries</p>
     </div>
 
-    <!-- Quick Stats -->
     <div class="stats-grid">
         <div class="stat-card tg-reveal" style="--tg-stagger: 0;">
             <div class="stat-header">
-                <span>Total Orders</span>
-                <i class="fas fa-shopping-bag"></i>
+                <span>Assigned to Me</span>
+                <i class="fas fa-clipboard-list"></i>
             </div>
-            <div class="stat-value" data-countup="{{ $totalOrders ?? 0 }}">{{ $totalOrders ?? 0 }}</div>
+            <div class="stat-value" data-countup="{{ $assignedCount ?? 0 }}">{{ $assignedCount ?? 0 }}</div>
         </div>
         <div class="stat-card tg-reveal" style="--tg-stagger: 1;">
             <div class="stat-header">
-                <span>Pending Orders</span>
-                <i class="fas fa-clock"></i>
+                <span>In Transit</span>
+                <i class="fas fa-shipping-fast"></i>
             </div>
-            <div class="stat-value" data-countup="{{ $pendingOrders ?? 0 }}">{{ $pendingOrders ?? 0 }}</div>
+            <div class="stat-value" data-countup="{{ $inTransitCount ?? 0 }}">{{ $inTransitCount ?? 0 }}</div>
         </div>
         <div class="stat-card tg-reveal" style="--tg-stagger: 2;">
             <div class="stat-header">
-                <span>Completed Orders</span>
+                <span>Delivered / Completed</span>
                 <i class="fas fa-check-circle"></i>
             </div>
-            <div class="stat-value" data-countup="{{ $completedOrders ?? 0 }}">{{ $completedOrders ?? 0 }}</div>
+            <div class="stat-value" data-countup="{{ $deliveredCount ?? 0 }}">{{ $deliveredCount ?? 0 }}</div>
         </div>
         <div class="stat-card tg-reveal" style="--tg-stagger: 3;">
             <div class="stat-header">
-                <span>Total Spent</span>
-                <i class="fas fa-money-bill-wave"></i>
+                <span>Unassigned Ready</span>
+                <i class="fas fa-box-open"></i>
             </div>
-            <div class="stat-value" data-countup="{{ $totalSpent ?? 0 }}" data-prefix="TShs ">TShs {{ number_format($totalSpent ?? 0, 0) }}</div>
+            <div class="stat-value" data-countup="{{ $availableCount ?? 0 }}">{{ $availableCount ?? 0 }}</div>
         </div>
     </div>
 
-    <div class="dashboard-grid">
-        <!-- Quick Links -->
-        <div class="quick-links-card">
-            <h3><i class="fas fa-link"></i> Quick Links</h3>
-            <ul>
-                <li><a href="{{ route('customer.profile') }}"><i class="fas fa-user"></i> My Profile</a></li>
-                <li><a href="{{ route('customer.orders.index') }}"><i class="fas fa-list"></i> My Orders</a></li>
-                <li><a href="{{ route('cart.index') }}"><i class="fas fa-shopping-cart"></i> My Cart</a></li>
-                <li><a href="{{ route('orders.track') }}"><i class="fas fa-truck"></i> Track Order</a></li>
-            </ul>
+    <div class="card tg-reveal">
+        <div class="card-header">
+            <span><i class="fas fa-route"></i> Active &amp; Available Deliveries</span>
+            <a href="{{ route('courier.orders') }}" class="btn-secondary" style="padding: 0.4rem 0.9rem; font-size: 0.8rem;">
+                Refresh List
+            </a>
         </div>
+        <div class="card-body" style="overflow-x: auto;">
+            @if(isset($orders) && $orders->count() > 0)
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tracking ID</th>
+                            <th>Customer &amp; Destination</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($orders as $order)
+                            <tr>
+                                <td>
+                                    <strong>{{ $order->tracking_id }}</strong>
+                                    <div style="font-size: 0.78rem; color: var(--text-light);">#{{ $order->id }}</div>
+                                </td>
+                                <td>
+                                    <div>{{ $order->first_name }} {{ $order->last_name }}</div>
+                                    <div style="font-size: 0.82rem; color: var(--text-light);">
+                                        {{ $order->phone }} &bull; {{ $order->city }}, {{ $order->state }}
+                                    </div>
+                                    @if($order->address)
+                                        <div style="font-size: 0.78rem; color: var(--text-light);">{{ $order->address }}</div>
+                                    @endif
+                                </td>
+                                <td>TShs {{ number_format($order->total_amount, 0) }}</td>
+                                <td>
+                                    <span class="badge-inline">{{ $order->order_status }}</span>
+                                    @if(!$order->courier_id)
+                                        <div style="font-size: 0.72rem; color: var(--warning); margin-top: 0.25rem;">Unassigned</div>
+                                    @endif
+                                </td>
+                                <td>
+                                    @php
+                                        $nextStatuses = [];
+                                        if (in_array($order->order_status, ['Pending', 'Processing'])) {
+                                            $nextStatuses[] = 'Shipped';
+                                        }
+                                        if ($order->order_status === 'Shipped') {
+                                            $nextStatuses[] = 'Delivered';
+                                        }
+                                        if ($order->order_status === 'Delivered') {
+                                            $nextStatuses[] = 'Completed';
+                                        }
+                                    @endphp
 
-        <!-- Recent Orders -->
-        <div class="recent-orders-card">
-            <div class="card-header">
-                <span><i class="fas fa-clock"></i> Recent Orders</span>
-                <a href="{{ route('customer.orders.index') }}" class="view-all">View All →</a>
-            </div>
-            <div class="card-body">
-                @if(isset($recentOrders) && $recentOrders->count() > 0)
-                    @foreach($recentOrders as $order)
-                        <div class="recent-order">
-                            <div class="order-info">
-                                <span class="order-id">#{{ $order->id }}</span>
-                                <span class="order-date">{{ $order->created_at->format('M d, Y') }}</span>
-                            </div>
-                            <div class="order-info">
-                                <span class="order-total">TShs {{ number_format($order->total_amount, 0) }}</span>
-                                <span class="status-badge status-{{ strtolower($order->order_status) }}">
-                                    {{ $order->order_status }}
-                                </span>
-                            </div>
-                        </div>
-                    @endforeach
-                @else
-                    <p class="no-orders">You haven't placed any orders yet.</p>
-                    <a href="{{ route('products.index') }}" class="btn-primary">Start Shopping</a>
+                                    @if(count($nextStatuses) > 0)
+                                        <form action="{{ route('courier.orders.update-status', $order) }}" method="POST" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                                            @csrf
+                                            @method('PUT')
+                                            <select name="status" style="width:auto; padding:0.4rem 0.6rem; font-size:0.82rem;">
+                                                @foreach($nextStatuses as $statusOption)
+                                                    <option value="{{ $statusOption }}">{{ $statusOption }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="submit" class="btn-primary" style="padding:0.45rem 0.9rem; font-size:0.8rem;">
+                                                Update
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span style="color: var(--text-light); font-size: 0.82rem;">No action needed</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+                @if(method_exists($orders, 'links'))
+                    <div style="margin-top: 1.25rem;">
+                        {{ $orders->links() }}
+                    </div>
                 @endif
-            </div>
+            @else
+                <p style="text-align:center; color: var(--text-light); padding: 2rem 0;">
+                    No deliveries assigned or available at the moment.
+                </p>
+            @endif
         </div>
     </div>
 </div>
 
 <style>
-    .customer-dashboard { padding: 1rem 0; }
-    .dashboard-header { margin-bottom: 2rem; }
+    .courier-dashboard { padding: 1rem 0; }
+    .dashboard-header { margin-bottom: 1.75rem; }
     .dashboard-header h1 {
-        font-size: 1.8rem;
-        font-weight: 700;
-        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        font-size: 1.85rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ffffff 0%, #34d399 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
     }
-    .dashboard-header p { color: var(--text-mid); font-size: 0.95rem; }
+    .dashboard-header p { color: var(--text-light); font-size: 0.95rem; margin-top: 0.25rem; }
     .stats-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1.5rem;
+        gap: 1.25rem;
         margin-bottom: 2rem;
     }
     .stat-card {
-        background: white;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
         border-radius: var(--radius-lg);
-        padding: 1.25rem;
-        border: 1px solid var(--border);
-        transition: all 0.3s;
+        padding: 1.35rem;
+        box-shadow: var(--shadow-glass);
     }
-    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
     .stat-header {
-        display: flex; justify-content: space-between;
-        font-size: 0.8rem; color: var(--text-mid); text-transform: uppercase;
-        font-weight: 500; margin-bottom: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8rem;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.55rem;
     }
-    .stat-header i { font-size: 1.5rem; opacity: 0.5; }
-    .stat-value { font-size: 1.8rem; font-weight: 700; color: var(--text-dark); }
-    .dashboard-grid {
-        display: grid;
-        grid-template-columns: 1fr 2fr;
-        gap: 2rem;
-    }
-    .quick-links-card {
-        background: white;
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
-        padding: 1.5rem;
-        height: fit-content;
-    }
-    .quick-links-card h3 {
-        margin-bottom: 1rem;
-        font-size: 1.1rem;
-        color: var(--text-dark);
-    }
-    .quick-links-card ul { list-style: none; }
-    .quick-links-card ul li { margin-bottom: 0.75rem; }
-    .quick-links-card ul li a {
-        display: flex; align-items: center; gap: 0.75rem;
-        color: var(--text-mid); text-decoration: none;
-        padding: 0.5rem 0.75rem;
-        border-radius: var(--radius-sm);
-        transition: all 0.2s;
-    }
-    .quick-links-card ul li a:hover {
-        background: rgba(14,165,233,0.05);
-        color: var(--primary);
-    }
-    .quick-links-card ul li a i { width: 20px; color: var(--primary); }
-    .recent-orders-card {
-        background: white;
-        border-radius: var(--radius-lg);
-        border: 1px solid var(--border);
-        overflow: hidden;
-    }
+    .stat-header i { color: var(--emerald-bright); font-size: 1.25rem; }
+    .stat-value { font-size: 1.9rem; font-weight: 800; color: var(--text-dark); }
     .card-header {
-        padding: 1rem 1.5rem;
-        background: var(--surface-muted);
-        border-bottom: 1px solid var(--border);
-        font-weight: 600;
-        display: flex; justify-content: space-between; align-items: center;
+        padding: 1.1rem 1.35rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 700;
     }
-    .view-all { color: var(--primary); text-decoration: none; font-size: 0.85rem; }
-    .card-body { padding: 1.5rem; }
-    .recent-order {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--border);
-    }
-    .recent-order:last-child { border-bottom: none; }
-    .order-info { display: flex; align-items: center; gap: 1rem; }
-    .order-id { font-weight: 600; font-size: 0.95rem; }
-    .order-date { color: var(--text-light); font-size: 0.8rem; }
-    .order-total { font-weight: 600; color: var(--primary-dark); }
-    .status-badge {
-        display: inline-flex; align-items: center; gap: 0.3rem;
-        padding: 0.25rem 0.75rem;
-        border-radius: 2rem; font-size: 0.7rem; font-weight: 600;
-    }
-    .status-pending { background: #fef3c7; color: #d97706; }
-    .status-processing { background: #dbeafe; color: #2563eb; }
-    .status-shipped { background: #e0e7ff; color: #4f46e5; }
-    .status-delivered { background: #d1fae5; color: #059669; }
-    .status-completed { background: #a7f3d0; color: #047857; }
-    .status-cancelled { background: #fee2e2; color: #dc2626; }
-    .no-orders { text-align: center; color: var(--text-mid); padding: 1rem 0; }
-
-    @media (max-width: 768px) {
-        .dashboard-grid { grid-template-columns: 1fr; }
-        .stats-grid { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 480px) {
-        .stats-grid { grid-template-columns: 1fr; }
-        .recent-order { flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+    .badge-inline {
+        display: inline-block;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        background: rgba(16, 185, 129, 0.18);
+        border: 1px solid rgba(52, 211, 153, 0.4);
+        color: var(--emerald-bright);
     }
 </style>
 @endsection

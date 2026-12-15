@@ -14,8 +14,8 @@ class SmsService
 
     public function __construct()
     {
-        $username = env('AFRICA_TALKING_USERNAME', 'sandbox');
-        $apiKey = env('AFRICA_TALKING_API_KEY');
+        $username = config('services.africastalking.username', 'sandbox');
+        $apiKey = config('services.africastalking.api_key');
 
         if ($username && $apiKey) {
             try {
@@ -39,7 +39,7 @@ class SmsService
             $result = $sms->send([
                 'to' => $to,
                 'message' => $message,
-                'from' => env('AFRICA_TALKING_SENDER_ID', 'Taigon'),
+                'from' => config('services.africastalking.sender_id', 'Taigon'),
             ]);
 
             Log::info('SMS sent', ['to' => $to, 'response' => $result]);

@@ -14,7 +14,7 @@ class ProfileController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        return view('profile.edit', compact('user'));
+        return view('customer.profile', compact('user'));
     }
 
     public function update(ProfileUpdateRequest $request)
@@ -23,6 +23,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $user->full_name = $request->full_name;
+        $user->email = $request->email;
         $user->phone = $request->phone;
         $user->address = $request->address;
 

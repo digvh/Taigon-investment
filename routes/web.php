@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -14,19 +15,6 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ContactController;
-use Illuminate\Support\Facades\Mail;
-
-Route::get('/test-mail', function () {
-    try {
-        Mail::raw('This is a test email from Taigon Investments!', function ($message) {
-            $message->to('taigoninvestment@gmail.com')
-                    ->subject('Test Email');
-        });
-        return 'Email sent successfully!';
-    } catch (\Exception $e) {
-        return 'Error: ' . $e->getMessage();
-    }
-});
 
 // ============================================
 // PUBLIC ROUTES
@@ -60,7 +48,7 @@ Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
 
 // Public Order Tracking
 Route::get('/track', [OrderController::class, 'track'])->name('orders.track');
-Route::post('/track', [OrderController::class, 'track'])->name('orders.track.post');
+Route::post('/track', [OrderController::class, 'track'])->middleware('throttle:20,1')->name('orders.track.post');
 
 // ============================================
 // AUTH ROUTES (guest only)
@@ -70,10 +58,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login']);
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/register', [RegisterController::class, 'register']);
-    Route::get('/forgot-password', [LoginController::class, 'showForgotForm'])->name('password.request');
-    Route::post('/forgot-password', [LoginController::class, 'sendResetLink'])->name('password.email');
-    Route::get('/reset-password/{token}', [LoginController::class, 'showResetForm'])->name('password.reset');
-    Route::post('/reset-password', [LoginController::class, 'resetPassword'])->name('password.update');
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update');
 
     // Google OAuth
     Route::get('/auth/google', [RegisterController::class, 'redirectToGoogle'])->name('google.redirect');
@@ -130,11 +118,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
     Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+    Route::get('/products/low-stock', [AdminProductController::class, 'lowStock'])->name('products.low-stock');
     Route::get('/products/{product}', [AdminProductController::class, 'show'])->name('products.show');
     Route::get('/products/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
     Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
-    Route::get('/products/low-stock', [AdminProductController::class, 'lowStock'])->name('products.low-stock');
     Route::post('/products/{product}/restock', [AdminProductController::class, 'restock'])->name('products.restock');
 
     // User Management

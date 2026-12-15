@@ -9,20 +9,16 @@ class Cart extends Model
 {
     use HasFactory;
 
-    protected $table = 'cart';
+    protected $table = 'carts';
 
     protected $fillable = [
         'user_id',
         'product_id',
         'quantity',
-        'added_at',
-        'updated_at',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
-        'added_at' => 'datetime',
-        'updated_at' => 'datetime',
     ];
 
     // Relationships

@@ -24,6 +24,9 @@ class SendWelcomeEmail implements ShouldQueue
 
     public function handle(): void
     {
+        if (empty($this->user->email)) {
+            return;
+        }
         Mail::to($this->user->email)->send(new WelcomeMail($this->user));
     }
 }

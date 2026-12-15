@@ -6,10 +6,24 @@ use Illuminate\Support\Facades\Cache;
 
 class CacheService
 {
+    public static function getProductCacheVersion(): int
+    {
+        return (int) Cache::rememberForever('products_cache_version', fn () => 1);
+    }
+
     public static function clearProductCaches(): void
     {
-        Cache::flush(); // Simple approach
-        // Or use tags: Cache::tags(['products'])->flush();
+        if (!Cache::has('products_cache_version')) {
+            Cache::forever('products_cache_version', 2);
+        } else {
+            Cache::increment('products_cache_version');
+        }
+
+        Cache::forget('active_categories');
+        Cache::forget('footer_top_categories');
+        Cache::forget('products_active_count');
+        Cache::forget('admin_dashboard_stats');
+        self::clearHomeCaches();
     }
 
     public static function clearUserCaches(int $userId): void

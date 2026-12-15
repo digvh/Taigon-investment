@@ -156,15 +156,16 @@ class OrderController extends Controller
         $failed = [];
 
         foreach ($orders as $order) {
+            $oldStatus = $order->order_status;
             $newStatus = $statusMap[$request->action];
             if ($order->canUpdateStatus($newStatus)) {
                 $order->order_status = $newStatus;
                 $order->save();
                 $order->statusHistories()->create([
-                    'old_status' => $order->getOriginal('order_status'),
+                    'old_status' => $oldStatus,
                     'new_status' => $newStatus,
                     'notes' => 'Bulk action',
-                    'changed_by' => Auth::id(),
+                    'changed_by' => (string) Auth::id(),
                 ]);
                 $success++;
             } else {

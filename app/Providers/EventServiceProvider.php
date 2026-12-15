@@ -17,7 +17,7 @@ class EventServiceProvider extends ServiceProvider
             \App\Listeners\SendOrderStatusNotification::class,
         ],
         \App\Events\UserRegistered::class => [
-    // ← UPDATED
+            \App\Listeners\SendWelcomeEmail::class,
         ],
         \App\Events\LowStockAlert::class => [
             \App\Listeners\SendLowStockAlert::class,

@@ -20,11 +20,13 @@ class LoginRequest extends FormRequest
      */
     public function rules(): array
     {
-         return [
-           'username' => 'required|string|exists:users,username',
+        $requireCaptcha = app()->environment('production') && filled(config('services.recaptcha.secret_key'));
+
+        return [
+            'username' => 'required|string|max:255',
             'password' => 'required|string|min:8',
             'remember' => 'boolean',
-              'g-recaptcha-response' => ['sometimes', new ReCaptcha],
+            'g-recaptcha-response' => [$requireCaptcha ? 'required' : 'sometimes', new ReCaptcha],
         ];
     }
 
@@ -35,7 +37,6 @@ class LoginRequest extends FormRequest
     {
         return [
             'username.required' => 'Please enter your username.',
-            'username.exists' => 'This username is not registered.',
             'password.required' => 'Please enter your password.',
             'password.min' => 'Password must be at least 8 characters.',
         ];
@@ -47,7 +48,7 @@ class LoginRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'username' => strtolower(trim($this->username)),
+            'username' => strtolower(trim((string) $this->username)),
         ]);
     }
 }

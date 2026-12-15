@@ -12,15 +12,20 @@ class RegisterRequest extends FormRequest
     }
 
     public function rules(): array
-{
-    return [
-        'username' => 'required|string|max:255|unique:users|alpha_dash',
-        'phone' => 'nullable|string|max:20|regex:/^[0-9]{9}$/',
-        'address' => 'nullable|string|max:500',
-        'password' => 'required|string|min:8|confirmed',
-        'terms' => 'accepted', // ✅ Required
-    ];
-}
+    {
+        return [
+            'full_name' => 'nullable|string|max:255',
+            'email' => 'nullable|email|max:255|unique:users,email',
+            'username' => 'required|string|max:255|unique:users|alpha_dash',
+            'phone' => 'nullable|string|max:20|regex:/^[0-9]{9}$/',
+            'address' => 'nullable|string|max:500',
+            'password' => 'required|string|min:8|confirmed',
+            'role' => 'nullable|in:customer,courier',
+            'vehicle_type' => 'nullable|string|max:100',
+            'license_plate' => 'nullable|string|max:50',
+            'terms' => 'accepted',
+        ];
+    }
 
     public function messages(): array
     {
@@ -38,8 +43,8 @@ class RegisterRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'username' => strtolower(trim($this->username)),
-            'phone' => preg_replace('/[^0-9]/', '', $this->phone),
+            'username' => strtolower(trim((string) $this->username)),
+            'phone' => $this->phone !== null ? preg_replace('/[^0-9]/', '', (string) $this->phone) : null,
         ]);
     }
 }
