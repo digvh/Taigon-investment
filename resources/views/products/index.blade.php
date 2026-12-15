@@ -21,6 +21,7 @@
 
 @section('title', $seoTitle)
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags($seoDescription), 158))
+@section('meta_keywords', implode(', ', array_filter([$activeCatName ?: 'IT Hardware Catalogue', 'Taigon Investments Tanzania', 'Arusha Electronics', 'Laptops CCTV Networking Printers Spares'])))
 @section('canonical_url', $canonicalHref)
 
 @push('structured_data')
@@ -34,8 +35,30 @@
             $activeCatName !== '' ? ['@type' => 'ListItem', 'position' => 3, 'name' => $activeCatName, 'item' => $canonicalHref] : null,
         ])),
     ];
+    $collectionListItems = [];
+    foreach ($products as $idx => $prod) {
+        $collectionListItems[] = [
+            '@type' => 'ListItem',
+            'position' => $idx + 1,
+            'url' => route('products.show', $prod),
+            'name' => $prod->name,
+        ];
+    }
+    $collectionSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        'name' => $seoTitle,
+        'description' => \Illuminate\Support\Str::limit(strip_tags($seoDescription), 158),
+        'url' => $canonicalHref,
+        'mainEntity' => [
+            '@type' => 'ItemList',
+            'numberOfItems' => count($collectionListItems),
+            'itemListElement' => $collectionListItems,
+        ],
+    ];
 @endphp
 <script type="application/ld+json">{!! json_encode($catBreadcrumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+<script type="application/ld+json">{!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush
 
 @section('content')

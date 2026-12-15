@@ -29,7 +29,7 @@
                     @if($categories->count() > 0)
                         @foreach($categories as $cat)
                             <li>
-                                <a href="{{ route('products.index', ['category' => $cat->categories_name]) }}">
+                                <a href="{{ route('products.category', $cat->seo_slug) }}">
                                     {{ $cat->categories_name }}
                                 </a>
                             </li>
@@ -47,6 +47,7 @@
                 <p><i class="fas fa-phone"></i> +255 740 610 143</p>
                 <p><i class="fas fa-envelope"></i> info@taigoninvestment.co.tz</p>
                 <div class="social-links">
+                    <a href="https://wa.me/255740610143" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>
                     <a href="#"><i class="fab fa-facebook-f"></i></a>
                     <a href="#"><i class="fab fa-twitter"></i></a>
                     <a href="#"><i class="fab fa-instagram"></i></a>

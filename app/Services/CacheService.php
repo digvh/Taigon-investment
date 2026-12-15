@@ -37,6 +37,7 @@ class CacheService
     {
         Cache::forget('home_categories');
         Cache::forget('home_featured_products');
+        Cache::forget('home_showcase_products');
         Cache::forget('home_new_arrivals');
         Cache::forget('home_best_sellers');
         Cache::forget('home_stats');

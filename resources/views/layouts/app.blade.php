@@ -4,18 +4,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="@yield('meta_description', 'Taigon Investments - Flexible Technology, IT Solutions & Hardware Store Tanzania')">
-    <title>@yield('title', 'Taigon Investments')</title>
+    <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
+    <meta name="description" content="@yield('meta_description', 'Taigon Investments - Flexible Technology, IT Hardware, Laptops, CCTV Cameras, Networking Equipment, Printers & IT Repair Services in Arusha, Tanzania')">
+    <meta name="keywords" content="@yield('meta_keywords', 'Taigon Investments, IT hardware Tanzania, laptops Arusha, Dell HP Lenovo MacBook Tanzania, CCTV cameras Arusha, Ubiquiti MikroTik TP-Link routers, laser printers spares Tanzania')">
+    <meta name="geo.region" content="TZ-01">
+    <meta name="geo.placename" content="Arusha, Tanzania">
+    <title>@yield('title', 'Taigon Investments - IT Hardware & Technology Solutions Tanzania')</title>
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ route('sitemap') }}">
     <meta property="og:site_name" content="Taigon Investments">
+    <meta property="og:locale" content="en_TZ">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('og_title', trim(View::yieldContent('title', 'Taigon Investments')))">
     <meta property="og:description" content="@yield('meta_description', 'Taigon Investments - Flexible Technology, IT Solutions & Hardware Store Tanzania')">
     <meta property="og:url" content="@yield('canonical_url', url()->current())">
-    <meta property="og:image" content="@yield('og_image', asset('images/taigon-icon.svg'))">
+    <meta property="og:image" content="@yield('og_image', asset('images/hero-glass.jpg'))">
+    @stack('og_extra')
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="@yield('og_title', trim(View::yieldContent('title', 'Taigon Investments')))">
     <meta name="twitter:description" content="@yield('meta_description', 'Taigon Investments - Flexible Technology, IT Solutions & Hardware Store Tanzania')">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/hero-glass.jpg'))">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/taigon-icon.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/taigon-icon.svg') }}">
     <script>
@@ -66,6 +74,44 @@
         });
     </script>
     @stack('styles')
+    @php
+        $orgSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'ComputerStore',
+            'name' => 'Taigon Investments',
+            'description' => 'IT Hardware, Laptops, Desktops, Printers, CCTV Surveillance, Networking Equipment, Spare Parts & IT Repair Services in Arusha, Tanzania.',
+            'url' => route('home'),
+            'logo' => asset('images/taigon-logo-light.svg'),
+            'image' => asset('images/hero-glass.jpg'),
+            'telephone' => '+255740610143',
+            'email' => 'info@taigoninvestment.co.tz',
+            'priceRange' => 'TZS',
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressLocality' => 'Arusha',
+                'addressRegion' => 'Arusha',
+                'addressCountry' => 'TZ',
+            ],
+            'areaServed' => ['Arusha', 'Dar es Salaam', 'Mwanza', 'Dodoma', 'Kilimanjaro', 'Tanzania'],
+            'sameAs' => ['https://wa.me/255740610143'],
+        ];
+        $siteSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => 'Taigon Investments',
+            'url' => route('home'),
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => [
+                    '@type' => 'EntryPoint',
+                    'urlTemplate' => route('products.search') . '?query={search_term_string}',
+                ],
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    <script type="application/ld+json">{!! json_encode($siteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @stack('structured_data')
 </head>
 <body>
@@ -88,6 +134,17 @@
     </main>
 
     @include('partials.footer')
+
+    <!-- Floating Direct WhatsApp Contact Button -->
+    <a href="https://wa.me/255740610143?text={{ rawurlencode('Hello Taigon Investments, I need assistance with your IT products and services.') }}"
+       class="tg-whatsapp-fab"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Chat directly with Taigon Investments on WhatsApp"
+       title="Chat with us on WhatsApp (+255 740 610 143)">
+        <i class="fab fa-whatsapp"></i>
+        <span>WhatsApp Us</span>
+    </a>
 
     <!-- Toast Notification -->
     <div id="toast" class="toast">

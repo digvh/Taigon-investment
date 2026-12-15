@@ -41,6 +41,7 @@ Route::get('/products', [ProductController::class, 'index'])->name('products.ind
 Route::get('/category/{categorySlug}', [ProductController::class, 'category'])->name('products.category');
 Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::get('/about', function () { return view('pages.about'); })->name('about');
 Route::get('/terms', function () {
     return view('pages.terms');

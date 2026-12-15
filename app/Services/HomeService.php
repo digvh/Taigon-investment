@@ -73,8 +73,19 @@ class HomeService
             ];
         });
 
+        $showcaseProducts = Cache::remember('home_showcase_products', 3600, function () {
+            return Product::with(['category', 'images'])
+                ->where('status', 'active')
+                ->where('quantity', '>', 0)
+                ->orderByDesc('is_featured')
+                ->orderByDesc('is_new_arrival')
+                ->orderByDesc('id')
+                ->take(10)
+                ->get();
+        });
+
         $recentlyViewed = app(ProductService::class)->getRecentlyViewedProducts([], 4);
 
-        return compact('categories', 'featuredProducts', 'newArrivals', 'bestSellers', 'recentlyViewed', 'stats');
+        return compact('categories', 'featuredProducts', 'newArrivals', 'bestSellers', 'showcaseProducts', 'recentlyViewed', 'stats');
     }
 }

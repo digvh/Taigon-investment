@@ -84,6 +84,20 @@ class Phase13SeoTest extends TestCase
         $sitemap->assertStatus(200);
         $this->assertStringContainsString('application/xml', $sitemap->headers->get('Content-Type'));
         $sitemap->assertSee(route('products.show', $router), false)
-            ->assertSee($catUrl, false);
+            ->assertSee($catUrl, false)
+            ->assertSee('<image:image>', false);
+
+        // Dynamic robots.txt includes absolute Sitemap URL
+        $this->get(route('robots'))
+            ->assertStatus(200)
+            ->assertSee('Sitemap: ' . route('sitemap'), false);
+
+        // Homepage includes LocalBusiness/WebSite JSON-LD, WhatsApp CTA, and product showcase slider
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('"@type":"ComputerStore"', false)
+            ->assertSee('"@type":"SearchAction"', false)
+            ->assertSee('tgProductSlider', false)
+            ->assertSee('https://wa.me/255740610143', false);
     }
 }

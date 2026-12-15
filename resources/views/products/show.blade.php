@@ -1,11 +1,18 @@
 @extends('layouts.app')
 
-@section('title', $product->name . ($product->brand ? ' (' . $product->brand . ')' : '') . ' - Taigon Investments')
+@section('title', $product->name . ($product->brand ? ' (' . $product->brand . ')' : '') . ' - Buy in Arusha, Tanzania | Taigon Investments')
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) ($product->description ?: $product->name . ' available at Taigon Investments, Arusha, Tanzania.')), 158))
+@section('meta_keywords', implode(', ', array_filter([$product->name, $product->brand, $product->model, $product->category_name, 'Taigon Investments Tanzania', 'Arusha IT Store', $product->sku])))
 @section('canonical_url', route('products.show', $product))
 @section('og_type', 'product')
 @section('og_title', $product->name . ' - Taigon Investments Tanzania')
 @section('og_image', $product->image_url)
+
+@push('og_extra')
+<meta property="product:price:amount" content="{{ number_format((float) $product->promotional_price, 2, '.', '') }}">
+<meta property="product:price:currency" content="TZS">
+<meta property="product:availability" content="{{ ($product->quantity > 0 && $product->status === 'active') ? 'in stock' : 'out of stock' }}">
+@endpush
 
 @push('structured_data')
 @php
@@ -25,6 +32,7 @@
             'url' => route('products.show', $product),
             'priceCurrency' => 'TZS',
             'price' => number_format((float) $seoPrice, 2, '.', ''),
+            'priceValidUntil' => now()->addMonths(6)->format('Y-m-d'),
             'availability' => $seoInStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             'itemCondition' => 'https://schema.org/NewCondition',
             'seller' => [
@@ -265,6 +273,13 @@
             </a>
             <a href="{{ route('quotations.create', ['product_id' => $product->id, 'bulk' => 1]) }}" class="btn-secondary" style="padding:0.55rem 1rem; font-size:0.85rem;">
                 <i class="fas fa-boxes"></i> Bulk Quote
+            </a>
+            <a href="https://wa.me/255740610143?text={{ rawurlencode('Hello Taigon Investments, I would like to buy/inquire about: ' . $product->name . ($product->sku ? ' (SKU: ' . $product->sku . ')' : '') . ' - ' . route('products.show', $product)) }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn-secondary"
+               style="padding:0.55rem 1rem; font-size:0.85rem; background:rgba(37,211,102,0.16); border-color:rgba(37,211,102,0.45); color:#86efac;">
+                <i class="fab fa-whatsapp"></i> Ask / Order on WhatsApp
             </a>
         </div>
 

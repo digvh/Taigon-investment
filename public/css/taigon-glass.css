@@ -894,7 +894,7 @@ select option {
 
 .toast {
     position: fixed;
-    bottom: 24px;
+    bottom: 84px;
     right: 24px;
     z-index: 2000;
     display: flex;
@@ -916,6 +916,51 @@ select option {
 .toast.show {
     transform: translateY(0);
     opacity: 1;
+}
+
+/* Floating Direct WhatsApp Contact Button */
+.tg-whatsapp-fab {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 1950;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.72rem 1.15rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 12px 28px rgba(18, 140, 126, 0.45), 0 0 0 4px rgba(37, 211, 102, 0.14);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tg-whatsapp-fab i {
+    font-size: 1.35rem;
+}
+
+.tg-whatsapp-fab:hover {
+    color: #ffffff;
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 16px 34px rgba(37, 211, 102, 0.55), 0 0 0 6px rgba(37, 211, 102, 0.2);
+}
+
+@media (max-width: 640px) {
+    .tg-whatsapp-fab {
+        right: 14px;
+        bottom: 14px;
+        padding: 0.75rem 0.9rem;
+        font-size: 0.82rem;
+    }
+    .tg-whatsapp-fab span {
+        display: none;
+    }
+    .tg-whatsapp-fab i {
+        font-size: 1.5rem;
+    }
 }
 
 /* ============================================================

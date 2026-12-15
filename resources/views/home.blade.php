@@ -1,6 +1,36 @@
 @extends('layouts.app')
 
-@section('title', 'Taigon Investments - Flexible Technology & IT Hardware Tanzania')
+@section('title', 'Taigon Investments - IT Hardware, Laptops, CCTV & Networking Store Arusha, Tanzania')
+@section('meta_description', 'Shop genuine Dell, HP, Lenovo & Apple MacBook laptops, desktops, printers, Hikvision CCTV cameras, Ubiquiti/TP-Link networking gear, spare parts & IT repair services in Arusha, Tanzania.')
+@section('meta_keywords', 'Taigon Investments, IT hardware Arusha Tanzania, laptops Tanzania, Dell HP Lenovo MacBook Arusha, CCTV cameras Tanzania, MikroTik Ubiquiti TP-Link routers, printers scanners spare parts')
+@section('canonical_url', route('home'))
+
+@php
+    $sliderItems = (isset($showcaseProducts) && $showcaseProducts->count() > 0)
+        ? $showcaseProducts
+        : ($featuredProducts ?? collect());
+@endphp
+
+@push('structured_data')
+@php
+    $homeItemList = [];
+    foreach ($sliderItems as $idx => $item) {
+        $homeItemList[] = [
+            '@type' => 'ListItem',
+            'position' => $idx + 1,
+            'url' => route('products.show', $item),
+            'name' => $item->name,
+        ];
+    }
+    $homeSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'ItemList',
+        'name' => 'Taigon Investments Featured IT Hardware & Electronics',
+        'itemListElement' => $homeItemList,
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($homeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
 
 @section('content')
 <style>
@@ -348,6 +378,171 @@
             grid-template-columns: 1fr;
         }
     }
+
+    /* Product Showcase Slider */
+    .tg-slider-card {
+        position: relative;
+        background: linear-gradient(135deg, rgba(10, 26, 20, 0.88) 0%, rgba(6, 17, 13, 0.8) 100%);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .tg-slider-viewport {
+        overflow: hidden;
+        width: 100%;
+    }
+    .tg-slider-track {
+        display: flex;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+    }
+    .tg-slide {
+        flex: 0 0 100%;
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 2rem;
+        align-items: center;
+        padding: 2.25rem 3.5rem;
+    }
+    .tg-slide-media {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: radial-gradient(circle at center, rgba(16, 185, 129, 0.14), rgba(4, 11, 8, 0.9));
+        aspect-ratio: 4 / 3;
+    }
+    .tg-slide-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .tg-slide-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 0.32rem 0.8rem;
+        border-radius: 999px;
+        background: rgba(5, 15, 11, 0.82);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        color: #6ee7b7;
+        font-size: 0.76rem;
+        font-weight: 700;
+    }
+    .tg-slide-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+    .tg-slide-cat {
+        color: var(--emerald-bright);
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .tg-slide-info h3 {
+        font-size: clamp(1.35rem, 2.5vw, 2rem);
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.2;
+    }
+    .tg-slide-desc {
+        color: var(--text-mid);
+        font-size: 0.95rem;
+        line-height: 1.55;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .tg-slide-price {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #38bdf8;
+    }
+    .tg-slide-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: 0.35rem;
+    }
+    .tg-slider-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 4;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        background: rgba(5, 15, 11, 0.84);
+        color: #f8fafc;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+    .tg-slider-arrow:hover {
+        background: var(--emerald);
+        color: #03130d;
+    }
+    .tg-slider-prev { left: 12px; }
+    .tg-slider-next { right: 12px; }
+    .tg-slider-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0 1rem 1.25rem;
+    }
+    .tg-slider-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        border: none;
+        background: rgba(148, 163, 184, 0.38);
+        cursor: pointer;
+        transition: width 0.25s ease, background-color 0.25s ease;
+        padding: 0;
+    }
+    .tg-slider-dot.active {
+        width: 26px;
+        background: var(--emerald-bright);
+    }
+    @media (max-width: 820px) {
+        .tg-slide {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+            padding: 1.35rem 1.25rem;
+        }
+        .tg-slider-arrow {
+            top: 32%;
+            width: 36px;
+            height: 36px;
+        }
+        .tg-slider-prev { left: 8px; }
+        .tg-slider-next { right: 8px; }
+    }
+    @media (max-width: 480px) {
+        .tg-slide {
+            padding: 1rem;
+        }
+        .tg-slide-actions a,
+        .tg-slide-actions button {
+            flex: 1 1 100%;
+            justify-content: center;
+        }
+    }
 </style>
 
 <!-- Hero Section -->
@@ -424,7 +619,7 @@
 
     <div class="categories-grid">
         @foreach($categories as $cat)
-            <a href="{{ route('products.index', ['category' => $cat->categories_name]) }}" class="category-tile tg-reveal" style="--tg-stagger: {{ $loop->index % 4 }};">
+            <a href="{{ route('products.category', $cat->seo_slug) }}" class="category-tile tg-reveal" style="--tg-stagger: {{ $loop->index % 4 }};">
                 <div class="category-icon">
                     <i class="fas fa-microchip"></i>
                 </div>
@@ -434,6 +629,90 @@
                 </div>
             </a>
         @endforeach
+    </div>
+</section>
+@endif
+
+<!-- Product Showcase Slider -->
+@if($sliderItems->count() > 0)
+<section class="section">
+    <div class="section-header tg-reveal">
+        <div>
+            <h2>Hardware Spotlight</h2>
+            <p>Swipe or browse top IT hardware ready for delivery across Arusha &amp; Tanzania</p>
+        </div>
+        <a href="{{ route('products.index') }}" class="btn-secondary">
+            Browse Full Store <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="tg-slider-card" id="tgProductSlider" aria-roledescription="carousel" aria-label="Featured Hardware Showcase">
+        @if($sliderItems->count() > 1)
+            <button type="button" class="tg-slider-arrow tg-slider-prev" id="tgSliderPrev" aria-label="Previous product">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button type="button" class="tg-slider-arrow tg-slider-next" id="tgSliderNext" aria-label="Next product">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        @endif
+
+        <div class="tg-slider-viewport">
+            <div class="tg-slider-track" id="tgSliderTrack">
+                @foreach($sliderItems as $sProd)
+                    <article class="tg-slide">
+                        <div class="tg-slide-media">
+                            <a href="{{ route('products.show', $sProd) }}" style="display:block; width:100%; height:100%;">
+                                <img src="{{ $sProd->image_url }}"
+                                     alt="{{ $sProd->name }}{{ $sProd->brand ? ' - ' . $sProd->brand : '' }}"
+                                     loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+                            </a>
+                            <span class="tg-slide-badge">
+                                {{ $sProd->has_discount ? ('-' . $sProd->discount_percentage . '% OFF') : ($sProd->is_new_arrival ? 'New Arrival' : 'In Stock') }}
+                            </span>
+                        </div>
+                        <div class="tg-slide-info">
+                            <div class="tg-slide-cat">
+                                <i class="fas fa-tag"></i> {{ $sProd->category_name }}{{ $sProd->brand ? ' • ' . $sProd->brand : '' }}
+                            </div>
+                            <h3><a href="{{ route('products.show', $sProd) }}">{{ $sProd->name }}</a></h3>
+                            <p class="tg-slide-desc">{{ $sProd->description ?: 'Genuine enterprise-grade hardware backed by Taigon Investments warranty and Arusha workshop support.' }}</p>
+                            <div class="tg-slide-price">
+                                <span>TShs {{ number_format($sProd->promotional_price, 0) }}</span>
+                                @if($sProd->promotional_price < (float) $sProd->price)
+                                    <span style="font-size:0.98rem; color:var(--text-light); text-decoration:line-through; font-weight:500;">
+                                        TShs {{ number_format($sProd->price, 0) }}
+                                    </span>
+                                @endif
+                            </div>
+                            <div class="tg-slide-actions">
+                                <a href="{{ route('products.show', $sProd) }}" class="btn-primary">
+                                    <i class="fas fa-eye"></i> View Product
+                                </a>
+                                <a href="https://wa.me/255740610143?text={{ rawurlencode('Hello Taigon Investments, I am interested in: ' . $sProd->name . ' - ' . route('products.show', $sProd)) }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="btn-secondary"
+                                   style="background:rgba(37,211,102,0.16); border-color:rgba(37,211,102,0.45); color:#86efac;">
+                                    <i class="fab fa-whatsapp"></i> Order on WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+
+        @if($sliderItems->count() > 1)
+            <div class="tg-slider-dots" id="tgSliderDots" role="tablist" aria-label="Slide selector">
+                @foreach($sliderItems as $idx => $sProd)
+                    <button type="button"
+                            class="tg-slider-dot {{ $idx === 0 ? 'active' : '' }}"
+                            data-slide-index="{{ $idx }}"
+                            aria-label="Show {{ $sProd->name }}">
+                    </button>
+                @endforeach
+            </div>
+        @endif
     </div>
 </section>
 @endif
@@ -555,4 +834,64 @@
         </div>
     </div>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const slider = document.getElementById('tgProductSlider');
+    const track = document.getElementById('tgSliderTrack');
+    if (!slider || !track) return;
+
+    const slides = track.querySelectorAll('.tg-slide');
+    const total = slides.length;
+    if (total <= 1) return;
+
+    const dots = slider.querySelectorAll('.tg-slider-dot');
+    const prevBtn = document.getElementById('tgSliderPrev');
+    const nextBtn = document.getElementById('tgSliderNext');
+    let current = 0;
+    let timer = null;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function goTo(index) {
+        current = (index + total) % total;
+        track.style.transform = 'translateX(-' + (current * 100) + '%)';
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+    }
+
+    function startAuto() {
+        if (reducedMotion || timer) return;
+        timer = setInterval(() => goTo(current + 1), 5000);
+    }
+
+    function stopAuto() {
+        if (timer) {
+            clearInterval(timer);
+            timer = null;
+        }
+    }
+
+    prevBtn?.addEventListener('click', () => { stopAuto(); goTo(current - 1); startAuto(); });
+    nextBtn?.addEventListener('click', () => { stopAuto(); goTo(current + 1); startAuto(); });
+    dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+            stopAuto();
+            goTo(parseInt(dot.dataset.slideIndex || '0', 10));
+            startAuto();
+        });
+    });
+
+    slider.addEventListener('mouseenter', stopAuto);
+    slider.addEventListener('mouseleave', startAuto);
+
+    let touchStartX = 0;
+    slider.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; stopAuto(); }, { passive: true });
+    slider.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) goTo(dx < 0 ? current + 1 : current - 1);
+        startAuto();
+    }, { passive: true });
+
+    startAuto();
+});
+</script>
 @endsection
