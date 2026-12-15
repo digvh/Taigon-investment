@@ -3,7 +3,7 @@
 namespace App\Listeners;
 
 use App\Events\OrderStatusChanged;
-use App\Jobs\SendOrderStatusUpdateEmail;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\Log;
 
 class SendOrderStatusNotification
@@ -11,10 +11,14 @@ class SendOrderStatusNotification
     public function handle(OrderStatusChanged $event): void
     {
         try {
-            SendOrderStatusUpdateEmail::dispatch($event->order, $event->oldStatus, $event->newStatus);
-            Log::info('Order status update job dispatched', ['order_id' => $event->order->id]);
+            app(NotificationService::class)->sendOrderStatusUpdate(
+                $event->order,
+                $event->oldStatus,
+                $event->newStatus
+            );
+            Log::info('Order status update notification dispatched', ['order_id' => $event->order->id]);
         } catch (\Exception $e) {
-            Log::error('Failed to dispatch status update job', [
+            Log::error('Failed to dispatch status update notification', [
                 'order_id' => $event->order->id,
                 'error' => $e->getMessage(),
             ]);

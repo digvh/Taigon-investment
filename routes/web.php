@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeliveryZoneController as AdminDeliveryZoneController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuotationController;
+use App\Http\Controllers\ReturnController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ContactController;
@@ -139,8 +141,14 @@ Route::middleware(['auth', 'customer'])->prefix('customer')->name('customer.')->
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/reorder', [OrderController::class, 'reorder'])->name('orders.reorder');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/orders/{order}/confirm-delivery', [OrderController::class, 'confirmDelivery'])->name('orders.confirm-delivery');
     Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
     Route::get('/orders/{order}/success', [OrderController::class, 'success'])->name('orders.success');
+
+    // Returns & Refunds (customer)
+    Route::get('/returns', [ReturnController::class, 'customerIndex'])->name('returns.index');
+    Route::post('/orders/{order}/returns', [ReturnController::class, 'store'])->name('orders.returns.store');
 
     // Payments & Receipts (customer)
     Route::get('/payments', [PaymentController::class, 'history'])->name('payments.index');
@@ -171,7 +179,19 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::put('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
     Route::post('/orders/{order}/assign-courier', [AdminOrderController::class, 'assignCourier'])->name('orders.assign-courier');
+    Route::post('/orders/{order}/delivery-estimate', [AdminOrderController::class, 'updateEstimate'])->name('orders.update-estimate');
     Route::post('/orders/bulk-action', [AdminOrderController::class, 'bulkAction'])->name('orders.bulk-action');
+
+    // Delivery Zones & Location Fees
+    Route::get('/delivery-zones', [AdminDeliveryZoneController::class, 'index'])->name('delivery-zones.index');
+    Route::post('/delivery-zones', [AdminDeliveryZoneController::class, 'store'])->name('delivery-zones.store');
+    Route::put('/delivery-zones/{deliveryZone}', [AdminDeliveryZoneController::class, 'update'])->name('delivery-zones.update');
+    Route::put('/delivery-zones/{deliveryZone}/toggle', [AdminDeliveryZoneController::class, 'toggle'])->name('delivery-zones.toggle');
+    Route::delete('/delivery-zones/{deliveryZone}', [AdminDeliveryZoneController::class, 'destroy'])->name('delivery-zones.destroy');
+
+    // Order Returns & Refunds Workflow
+    Route::get('/returns', [ReturnController::class, 'adminIndex'])->name('returns.index');
+    Route::put('/returns/{orderReturn}', [ReturnController::class, 'update'])->name('returns.update');
 
     // Product Management
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');

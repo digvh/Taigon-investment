@@ -247,6 +247,14 @@
                     <div class="item-price">TShs {{ number_format($item->price, 0) }}</div>
                 </div>
                 @endforeach
+                @if(($order->delivery_fee ?? 0) > 0)
+                <div class="item-row">
+                    <div>
+                        <div class="item-name">Delivery Fee {{ $order->deliveryZone ? "({$order->deliveryZone->name})" : '' }}</div>
+                    </div>
+                    <div class="item-price">TShs {{ number_format($order->delivery_fee, 0) }}</div>
+                </div>
+                @endif
                 <div class="total-row">
                     <span>Total</span>
                     <span>TShs {{ number_format($order->total_amount, 0) }}</span>
@@ -268,7 +276,7 @@
                         <a href="{{ route('customer.payments.show', $order->latestPayment) }}" class="btn-secondary" style="padding:0.6rem 1.15rem; font-size:0.85rem; color:#059669; border-color:#10b981;">
                             <i class="fas fa-wallet"></i> Payment ({{ ucwords(str_replace('_', ' ', $order->latestPayment->status)) }})
                         </a>
-                    @elseif($order->payment_status !== 'paid')
+                    @elseif($order->payment_status !== 'paid' && !$order->isCancelled())
                         <form action="{{ route('customer.payments.initiate', $order->id) }}" method="POST" style="display:inline;">
                             @csrf
                             <input type="hidden" name="payment_method" value="{{ $order->payment_method ?: \App\Models\Payment::METHOD_MOBILE_MONEY }}">
@@ -277,7 +285,52 @@
                             </button>
                         </form>
                     @endif
+                    @if(in_array($order->order_status, [\App\Models\Order::STATUS_SHIPPED, \App\Models\Order::STATUS_DELIVERED], true))
+                        <form action="{{ route('customer.orders.confirm-delivery', $order->id) }}" method="POST" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-primary" style="padding:0.6rem 1.15rem; font-size:0.85rem; background:#059669;">
+                                <i class="fas fa-check-double"></i> Confirm Delivery Received
+                            </button>
+                        </form>
+                    @endif
                 </div>
+
+                @if($order->canBeCancelledByCustomer())
+                    <form action="{{ route('customer.orders.cancel', $order->id) }}" method="POST" style="margin-top:1.25rem; padding:1rem; background:#fef2f2; border:1px solid #fecaca; border-radius:10px;" onsubmit="return confirm('Cancel this pending order and restore inventory?')">
+                        @csrf
+                        <strong style="display:block; color:#991b1b; font-size:0.88rem; margin-bottom:0.5rem;">Need to cancel this pending order?</strong>
+                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                            <input type="text" name="cancellation_reason" placeholder="Reason for cancelling (optional)" style="flex:1; min-width:180px; padding:0.45rem 0.75rem; border:1px solid #fca5a5; border-radius:8px; font-size:0.85rem;">
+                            <button type="submit" style="padding:0.45rem 1rem; border:none; border-radius:8px; background:#dc2626; color:#fff; font-weight:600; cursor:pointer; font-size:0.85rem;">Cancel Order</button>
+                        </div>
+                    </form>
+                @endif
+
+                @if($order->canRequestReturn())
+                    @php
+                        $openReturn = $order->returns->first(fn ($r) => $r->isOpen());
+                    @endphp
+                    @if(!$openReturn)
+                        <form action="{{ route('customer.orders.returns.store', $order->id) }}" method="POST" style="margin-top:1.25rem; padding:1rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; display:grid; gap:0.6rem;">
+                            @csrf
+                            <strong style="color:#0f172a; font-size:0.9rem;"><i class="fas fa-undo-alt"></i> Request Return or Refund</strong>
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
+                                <select name="resolution_type" required style="padding:0.45rem; border:1px solid #cbd5e1; border-radius:8px;">
+                                    <option value="refund">Refund to Customer</option>
+                                    <option value="replacement">Product Replacement</option>
+                                </select>
+                                <input type="number" step="0.01" min="0" max="{{ $order->total_amount }}" name="requested_amount" value="{{ $order->total_amount }}" placeholder="Requested Amount" style="padding:0.45rem; border:1px solid #cbd5e1; border-radius:8px;">
+                            </div>
+                            <input type="text" name="reason" required placeholder="Reason (e.g. Damaged on arrival, Wrong specification)" style="padding:0.45rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px;">
+                            <textarea name="customer_notes" rows="2" placeholder="Additional details for our team..." style="padding:0.45rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px;"></textarea>
+                            <button type="submit" class="btn-secondary" style="justify-content:center; color:#0f172a; border-color:#94a3b8;">Submit Return Request</button>
+                        </form>
+                    @else
+                        <div style="margin-top:1rem; padding:0.85rem 1rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; font-size:0.86rem; color:#1e40af;">
+                            Active Return Request: <strong>{{ $openReturn->return_number }}</strong> ({{ \App\Models\OrderReturn::STATUSES[$openReturn->status] ?? $openReturn->status }})
+                        </div>
+                    @endif
+                @endif
             </div>
 
             <!-- Details -->
@@ -299,6 +352,35 @@
                     <strong>Address</strong>
                     <p>{{ $order->address }}, {{ $order->city }}, {{ $order->state }}</p>
                 </div>
+                @if($order->deliveryZone)
+                <div class="delivery-row">
+                    <strong>Delivery Zone &amp; Fee</strong>
+                    <p>{{ $order->deliveryZone->name }} ({{ ($order->delivery_fee ?? 0) > 0 ? 'TShs ' . number_format($order->delivery_fee, 0) : 'Free' }})</p>
+                </div>
+                @endif
+                @if($order->estimated_delivery_date)
+                <div class="delivery-row">
+                    <strong>Estimated Delivery</strong>
+                    <p>{{ $order->estimated_delivery_date->format('D, M j, Y') }}</p>
+                </div>
+                @endif
+                @if($order->hasProofOfDelivery() || $order->isDeliveryConfirmed())
+                <div class="delivery-row" style="padding-top:12px; border-top:1px solid #e2e8f0;">
+                    <strong>Proof of Delivery</strong>
+                    @if($order->recipient_name)<p>Received by: {{ $order->recipient_name }}</p>@endif
+                    @if($order->delivery_confirmed_at)<p style="color:#059669;">Confirmed on {{ $order->delivery_confirmed_at->format('M j, Y H:i') }}</p>@endif
+                    @if($order->proof_of_delivery_note)<p style="font-size:13px; color:#475569;">{{ $order->proof_of_delivery_note }}</p>@endif
+                    @if($order->proof_of_delivery_photo)
+                        <a href="{{ asset($order->proof_of_delivery_photo) }}" target="_blank" style="color:#2563eb; font-size:13px;">View Proof Photo</a>
+                    @endif
+                </div>
+                @endif
+                @if($order->isCancelled() && $order->cancellation_reason)
+                <div class="delivery-row" style="padding-top:12px; border-top:1px solid #fecaca;">
+                    <strong style="color:#b91c1c;">Cancellation Reason</strong>
+                    <p style="color:#991b1b;">{{ $order->cancellation_reason }}</p>
+                </div>
+                @endif
                 <div class="delivery-row" style="margin-bottom:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
                     <strong>Payment Status</strong>
                     <p>

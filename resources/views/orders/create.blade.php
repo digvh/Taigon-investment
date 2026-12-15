@@ -86,6 +86,24 @@
                     <textarea name="address" rows="2" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">{{ old('address', $user->address) }}</textarea>
                     @error('address') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                 </div>
+                @if(isset($deliveryZones) && $deliveryZones->count() > 0)
+                    <div style="margin-bottom: 1rem;">
+                        <label for="deliveryZoneSelect" style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Delivery Zone (Tanzania) *</label>
+                        <select name="delivery_zone_id" id="deliveryZoneSelect" style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px; background:#fff; color:#0f172a;">
+                            @foreach($deliveryZones as $zone)
+                                <option value="{{ $zone->id }}"
+                                        data-fee="{{ (float) $zone->fee }}"
+                                        data-eta="{{ $zone->eta_label }}"
+                                        data-region="{{ strtolower($zone->region) }}"
+                                        data-cities="{{ strtolower((string) $zone->cities) }}"
+                                        {{ (string) old('delivery_zone_id') === (string) $zone->id ? 'selected' : '' }}>
+                                    {{ $zone->name }} — {{ $zone->fee > 0 ? 'TShs ' . number_format($zone->fee, 0) : 'Free' }} ({{ $zone->eta_label }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('delivery_zone_id') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
+                    </div>
+                @endif
                 <div style="background: var(--surface-muted); border-radius: var(--radius-lg); padding: 1rem; margin: 1rem 0;">
                     <h4 style="font-size: 0.9rem; margin-bottom: 0.75rem;"><i class="fas fa-bell"></i> How would you like to receive order updates?</h4>
                     <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
@@ -193,12 +211,12 @@
                 </div>
             @endif
             <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border);">
-                <span>Delivery</span>
-                <span>Free</span>
+                <span>Delivery <small id="summaryDeliveryEta" style="color:#64748b;"></small></span>
+                <span id="summaryDeliveryFee">{{ isset($deliveryZones) && $deliveryZones->first() && $deliveryZones->first()->fee > 0 ? 'TShs ' . number_format($deliveryZones->first()->fee, 0) : 'Free' }}</span>
             </div>
             <div style="display: flex; justify-content: space-between; padding-top: 1rem; margin-top: 0.5rem; font-weight: 800; font-size: 1.2rem; color: var(--primary-dark);">
                 <span>Total</span>
-                <span>TShs {{ number_format($total, 0) }}</span>
+                <span id="summaryGrandTotal" data-merchandise-total="{{ (float) $total }}">TShs {{ number_format($total + (isset($deliveryZones) && $deliveryZones->first() ? (float) $deliveryZones->first()->fee : 0), 0) }}</span>
             </div>
         </div>
     </div>
@@ -221,6 +239,49 @@ document.getElementById('savedAddressSelector')?.addEventListener('change', func
     setVal('city', opt.dataset.city);
     setVal('state', opt.dataset.region);
     setVal('address', opt.dataset.address);
+    autoMatchZone();
 });
+
+function updateDeliverySummary() {
+    const zoneSelect = document.getElementById('deliveryZoneSelect');
+    const feeEl = document.getElementById('summaryDeliveryFee');
+    const etaEl = document.getElementById('summaryDeliveryEta');
+    const totalEl = document.getElementById('summaryGrandTotal');
+    if (!zoneSelect || !feeEl || !totalEl) return;
+    const opt = zoneSelect.options[zoneSelect.selectedIndex];
+    const fee = opt ? parseFloat(opt.dataset.fee || '0') : 0;
+    const eta = opt ? (opt.dataset.eta || '') : '';
+    const base = parseFloat(totalEl.dataset.merchandiseTotal || '0');
+    feeEl.textContent = fee > 0 ? 'TShs ' + Math.round(fee).toLocaleString() : 'Free';
+    if (etaEl) etaEl.textContent = eta ? '(' + eta + ')' : '';
+    totalEl.textContent = 'TShs ' + Math.round(base + fee).toLocaleString();
+}
+
+function autoMatchZone() {
+    const zoneSelect = document.getElementById('deliveryZoneSelect');
+    if (!zoneSelect) return;
+    const city = (document.querySelector('[name="city"]')?.value || '').trim().toLowerCase();
+    const region = (document.querySelector('[name="state"]')?.value || '').trim().toLowerCase();
+    let matchedIndex = -1;
+    Array.from(zoneSelect.options).forEach((opt, idx) => {
+        if (matchedIndex !== -1) return;
+        const cities = (opt.dataset.cities || '').split(',').map(s => s.trim()).filter(Boolean);
+        if (city && cities.includes(city)) matchedIndex = idx;
+    });
+    if (matchedIndex === -1 && region) {
+        Array.from(zoneSelect.options).forEach((opt, idx) => {
+            if (matchedIndex !== -1) return;
+            const zr = opt.dataset.region || '';
+            if (zr === region || zr.includes(region) || region.includes(zr)) matchedIndex = idx;
+        });
+    }
+    if (matchedIndex !== -1) zoneSelect.selectedIndex = matchedIndex;
+    updateDeliverySummary();
+}
+
+document.getElementById('deliveryZoneSelect')?.addEventListener('change', updateDeliverySummary);
+document.querySelector('[name="city"]')?.addEventListener('blur', autoMatchZone);
+document.querySelector('[name="state"]')?.addEventListener('blur', autoMatchZone);
+document.addEventListener('DOMContentLoaded', updateDeliverySummary);
 </script>
 @endsection

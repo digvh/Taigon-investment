@@ -74,12 +74,26 @@
                                     @if($order->address)
                                         <div style="font-size: 0.78rem; color: var(--text-light);">{{ $order->address }}</div>
                                     @endif
+                                    @if($order->deliveryZone)
+                                        <div style="font-size: 0.75rem; color: #6ee7b7; margin-top: 0.2rem;">
+                                            <i class="fas fa-map-pin"></i> {{ $order->deliveryZone->name }}
+                                            @if($order->estimated_delivery_date)
+                                                &bull; ETA: {{ $order->estimated_delivery_date->format('M d') }}
+                                            @endif
+                                        </div>
+                                    @endif
                                 </td>
-                                <td>TShs {{ number_format($order->total_amount, 0) }}</td>
+                                <td>
+                                    TShs {{ number_format($order->total_amount, 0) }}
+                                    <div style="font-size:0.74rem; color:var(--text-light);">{{ ucwords(str_replace('_', ' ', $order->payment_method ?? 'cod')) }} ({{ $order->payment_status ?? 'pending' }})</div>
+                                </td>
                                 <td>
                                     <span class="badge-inline">{{ $order->order_status }}</span>
                                     @if(!$order->courier_id)
                                         <div style="font-size: 0.72rem; color: var(--warning); margin-top: 0.25rem;">Unassigned</div>
+                                    @endif
+                                    @if($order->recipient_name || $order->proof_of_delivery_photo)
+                                        <div style="font-size:0.74rem; color:#6ee7b7; margin-top:0.25rem;">POD Recorded</div>
                                     @endif
                                 </td>
                                 <td>
@@ -97,17 +111,24 @@
                                     @endphp
 
                                     @if(count($nextStatuses) > 0)
-                                        <form action="{{ route('courier.orders.update-status', $order) }}" method="POST" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                                        <form action="{{ route('courier.orders.update-status', $order) }}" method="POST" enctype="multipart/form-data" style="display:grid; gap:0.4rem; min-width:220px;">
                                             @csrf
                                             @method('PUT')
-                                            <select name="status" style="width:auto; padding:0.4rem 0.6rem; font-size:0.82rem;">
-                                                @foreach($nextStatuses as $statusOption)
-                                                    <option value="{{ $statusOption }}">{{ $statusOption }}</option>
-                                                @endforeach
-                                            </select>
-                                            <button type="submit" class="btn-primary" style="padding:0.45rem 0.9rem; font-size:0.8rem;">
-                                                Update
-                                            </button>
+                                            <div style="display:flex; gap:0.45rem; align-items:center;">
+                                                <select name="status" style="width:auto; padding:0.4rem 0.6rem; font-size:0.82rem;">
+                                                    @foreach($nextStatuses as $statusOption)
+                                                        <option value="{{ $statusOption }}">{{ $statusOption }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <button type="submit" class="btn-primary" style="padding:0.45rem 0.9rem; font-size:0.8rem;">
+                                                    Update
+                                                </button>
+                                            </div>
+                                            @if(in_array($order->order_status, ['Shipped', 'Delivered'], true))
+                                                <input type="text" name="recipient_name" placeholder="Recipient Name (POD)" class="form-control" style="padding:0.35rem 0.55rem; font-size:0.78rem;">
+                                                <input type="text" name="proof_of_delivery_note" placeholder="Handover note / ID" class="form-control" style="padding:0.35rem 0.55rem; font-size:0.78rem;">
+                                                <input type="file" name="proof_of_delivery_photo" accept="image/*" style="font-size:0.74rem; color:var(--text-light);">
+                                            @endif
                                         </form>
                                     @else
                                         <span style="color: var(--text-light); font-size: 0.82rem;">No action needed</span>

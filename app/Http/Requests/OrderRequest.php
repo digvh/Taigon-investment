@@ -22,6 +22,7 @@ class OrderRequest extends FormRequest
             'city' => 'required|string|max:50',
             'state' => 'required|string|max:50',
             'address' => 'required|string|max:500',
+            'delivery_zone_id' => 'nullable|integer|exists:delivery_zones,id',
             'notification_method' => 'in:email,sms,whatsapp,both',
             'coupon_code' => 'nullable|string|max:64',
             'payment_method' => 'nullable|in:mobile_money,bank_transfer,card,cash_on_delivery',

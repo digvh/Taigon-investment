@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\User;
 use App\Events\OrderStatusChanged;
+use App\Services\OrderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -54,9 +56,10 @@ class OrderController extends Controller
      */
     public function show(Order $order)
     {
-        $order->load(['items.product', 'user', 'courier', 'statusHistories']);
+        $order->load(['items.product', 'user', 'courier', 'statusHistories.changer', 'deliveryZone', 'latestPayment', 'returns']);
         $couriers = User::couriers()->active()->get();
-        return view('admin.orders.show', compact('order', 'couriers'));
+        $deliveryZones = DeliveryZone::active()->orderBy('fee')->get();
+        return view('admin.orders.show', compact('order', 'couriers', 'deliveryZones'));
     }
 
     /**
@@ -84,7 +87,22 @@ class OrderController extends Controller
             return back()->with('error', 'Invalid status transition.');
         }
 
+        if ($newStatus === Order::STATUS_CANCELLED) {
+            app(OrderService::class)->cancelOrder(
+                $order,
+                $request->notes ?: 'Cancelled by administrator',
+                Auth::id(),
+                $request->boolean('send_notification')
+            );
+
+            return redirect()->route('admin.orders.show', $order)
+                ->with('success', 'Order cancelled, stock restored, and customer updated.');
+        }
+
         $order->order_status = $newStatus;
+        if (in_array($newStatus, [Order::STATUS_DELIVERED, Order::STATUS_COMPLETED], true)) {
+            $order->delivered_at = $order->delivered_at ?? now();
+        }
         $order->save();
 
         $order->statusHistories()->create([
@@ -92,6 +110,7 @@ class OrderController extends Controller
             'new_status' => $newStatus,
             'notes' => $request->notes,
             'changed_by' => Auth::id(),
+            'changed_at' => now(),
         ]);
 
         Cache::forget('admin_dashboard_stats');
@@ -120,17 +139,52 @@ class OrderController extends Controller
             'courier_id' => 'required|exists:users,id',
         ]);
 
-        $order->courier_id = $request->courier_id;
+        $courier = User::findOrFail($request->courier_id);
+        $order->courier_id = $courier->id;
         $order->save();
+
+        $order->statusHistories()->create([
+            'old_status' => $order->order_status,
+            'new_status' => $order->order_status,
+            'notes' => "Courier assigned: {$courier->full_name} ({$courier->phone})",
+            'changed_by' => Auth::id(),
+            'changed_at' => now(),
+        ]);
 
         Log::info('Courier assigned to order', [
             'admin_id' => Auth::id(),
             'order_id' => $order->id,
-            'courier_id' => $request->courier_id,
+            'courier_id' => $courier->id,
         ]);
 
         return redirect()->route('admin.orders.show', $order)
             ->with('success', 'Courier assigned successfully!');
+    }
+
+    public function updateEstimate(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'estimated_delivery_date' => 'required|date',
+            'delivery_zone_id' => 'nullable|exists:delivery_zones,id',
+            'notes' => 'nullable|string|max:300',
+        ]);
+
+        $order->estimated_delivery_date = $validated['estimated_delivery_date'];
+        if (!empty($validated['delivery_zone_id'])) {
+            $order->delivery_zone_id = $validated['delivery_zone_id'];
+        }
+        $order->save();
+
+        $order->statusHistories()->create([
+            'old_status' => $order->order_status,
+            'new_status' => $order->order_status,
+            'notes' => "Estimated delivery date updated to {$order->estimated_delivery_date->format('M j, Y')}"
+                . (!empty($validated['notes']) ? " ({$validated['notes']})" : ''),
+            'changed_by' => Auth::id(),
+            'changed_at' => now(),
+        ]);
+
+        return back()->with('success', 'Estimated delivery details updated.');
     }
 
     /**
@@ -159,14 +213,22 @@ class OrderController extends Controller
             $oldStatus = $order->order_status;
             $newStatus = $statusMap[$request->action];
             if ($order->canUpdateStatus($newStatus)) {
-                $order->order_status = $newStatus;
-                $order->save();
-                $order->statusHistories()->create([
-                    'old_status' => $oldStatus,
-                    'new_status' => $newStatus,
-                    'notes' => 'Bulk action',
-                    'changed_by' => (string) Auth::id(),
-                ]);
+                if ($newStatus === Order::STATUS_CANCELLED) {
+                    app(OrderService::class)->cancelOrder($order, 'Bulk admin cancellation', Auth::id(), false);
+                } else {
+                    $order->order_status = $newStatus;
+                    if ($newStatus === Order::STATUS_DELIVERED) {
+                        $order->delivered_at = $order->delivered_at ?? now();
+                    }
+                    $order->save();
+                    $order->statusHistories()->create([
+                        'old_status' => $oldStatus,
+                        'new_status' => $newStatus,
+                        'notes' => 'Bulk action',
+                        'changed_by' => (string) Auth::id(),
+                        'changed_at' => now(),
+                    ]);
+                }
                 $success++;
             } else {
                 $failed[] = $order->id;

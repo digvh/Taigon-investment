@@ -142,6 +142,12 @@
             <div class="party-box">
                 <h3>Order Summary</h3>
                 <strong>Tracking ID:</strong> {{ $order->tracking_id }}<br>
+                @if($order->deliveryZone)
+                    <strong>Delivery Zone:</strong> {{ $order->deliveryZone->name }}<br>
+                @endif
+                @if($order->estimated_delivery_date)
+                    <strong>Est. Delivery:</strong> {{ $order->estimated_delivery_date->format('M d, Y') }}<br>
+                @endif
                 <strong>Notification:</strong> {{ ucfirst($order->notification_method) }}<br>
                 @if($order->notes)
                     <strong>Notes:</strong> {{ $order->notes }}<br>
@@ -184,6 +190,12 @@
                 <div class="total-row" style="color:#059669;">
                     <span>Discount {{ $order->coupon_code ? "({$order->coupon_code})" : '' }}</span>
                     <span>-TShs {{ number_format($order->discount_amount, 0) }}</span>
+                </div>
+            @endif
+            @if(($order->delivery_fee ?? 0) > 0)
+                <div class="total-row">
+                    <span>Delivery Fee</span>
+                    <span>TShs {{ number_format($order->delivery_fee, 0) }}</span>
                 </div>
             @endif
             <div class="total-row grand-total">

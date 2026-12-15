@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\OrderRequest;
 use App\Models\Cart;
+use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\UserAddress;
 use App\Services\CartService;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class OrderController extends Controller
 {
@@ -63,14 +65,16 @@ class OrderController extends Controller
             ->latest()
             ->get();
 
-        return view('orders.create', compact('cartItems', 'total', 'summary', 'user', 'savedAddresses'));
+        $deliveryZones = DeliveryZone::active()->orderBy('fee')->orderBy('name')->get();
+
+        return view('orders.create', compact('cartItems', 'total', 'summary', 'user', 'savedAddresses', 'deliveryZones'));
     }
 
     public function show(int $orderId)
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $order = Order::with(['items.product', 'statusHistories'])
+        $order = Order::with(['items.product', 'statusHistories.changer', 'deliveryZone', 'latestPayment', 'returns'])
             ->where('user_id', $user->id)
             ->findOrFail($orderId);
 
@@ -182,6 +186,95 @@ class OrderController extends Controller
         }
     }
 
+    public function cancel(Request $request, Order $order)
+    {
+        if ((int) $order->user_id !== (int) Auth::id()) {
+            abort(403);
+        }
+
+        if (!$order->canBeCancelledByCustomer()) {
+            return back()->with('error', 'Only pending orders can be cancelled directly. Please contact support for orders already being processed.');
+        }
+
+        $validated = $request->validate([
+            'cancellation_reason' => 'nullable|string|max:500',
+        ]);
+
+        try {
+            $this->orderService->cancelOrder(
+                $order,
+                $validated['cancellation_reason'] ?? 'Cancelled by customer',
+                Auth::id(),
+                true
+            );
+
+            return back()->with('success', "Order #{$order->id} has been cancelled and stock has been restored.");
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function confirmDelivery(Request $request, Order $order)
+    {
+        if ((int) $order->user_id !== (int) Auth::id()) {
+            abort(403);
+        }
+
+        if (!in_array($order->order_status, [Order::STATUS_SHIPPED, Order::STATUS_DELIVERED], true)) {
+            return back()->with('error', 'Delivery can only be confirmed once your order is shipped or delivered.');
+        }
+
+        $validated = $request->validate([
+            'proof_of_delivery_note' => 'nullable|string|max:500',
+        ]);
+
+        $oldStatus = $order->order_status;
+
+        DB::transaction(function () use ($order, $validated, $oldStatus) {
+            $locked = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->order_status === Order::STATUS_SHIPPED) {
+                $locked->delivered_at = $locked->delivered_at ?? now();
+                $locked->statusHistories()->create([
+                    'old_status' => Order::STATUS_SHIPPED,
+                    'new_status' => Order::STATUS_DELIVERED,
+                    'notes' => 'Delivery marked as received by customer',
+                    'changed_by' => (string) Auth::id(),
+                    'changed_at' => now(),
+                ]);
+            }
+
+            $locked->order_status = Order::STATUS_COMPLETED;
+            $locked->delivered_at = $locked->delivered_at ?? now();
+            $locked->delivery_confirmed_at = now();
+            $locked->delivery_confirmed_by = 'customer:' . Auth::id();
+            if (!empty($validated['proof_of_delivery_note'])) {
+                $locked->proof_of_delivery_note = trim(
+                    ($locked->proof_of_delivery_note ? $locked->proof_of_delivery_note . ' | ' : '') . $validated['proof_of_delivery_note']
+                );
+            }
+            $locked->save();
+
+            $locked->statusHistories()->create([
+                'old_status' => $oldStatus === Order::STATUS_SHIPPED ? Order::STATUS_DELIVERED : $oldStatus,
+                'new_status' => Order::STATUS_COMPLETED,
+                'notes' => 'Customer confirmed delivery received',
+                'changed_by' => (string) Auth::id(),
+                'changed_at' => now(),
+            ]);
+        });
+
+        Cache::forget('admin_dashboard_stats');
+
+        try {
+            event(new OrderStatusChanged($order->fresh(), $oldStatus, Order::STATUS_COMPLETED));
+        } catch (\Exception $e) {
+            Log::warning('OrderStatusChanged dispatch failed: ' . $e->getMessage());
+        }
+
+        return back()->with('success', 'Thank you! Delivery has been confirmed and your order is now completed.');
+    }
+
     public function success(Order $order)
     {
         if ($order->user_id !== Auth::id()) {
@@ -200,8 +293,9 @@ class OrderController extends Controller
             ]);
 
             $cacheKey = 'order_track_' . md5($request->tracking_id . $request->email);
-            $order = Cache::remember($cacheKey, 300, function () use ($request) {
-                return Order::where('tracking_id', $request->tracking_id)
+            $order = Cache::remember($cacheKey, 60, function () use ($request) {
+                return Order::with(['items.product', 'deliveryZone', 'statusHistories'])
+                    ->where('tracking_id', $request->tracking_id)
                     ->where('email', $request->email)
                     ->first();
             });
@@ -220,7 +314,7 @@ class OrderController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $orders = Order::with(['items.product', 'user'])
+        $orders = Order::with(['items.product', 'user', 'deliveryZone'])
             ->where(function ($q) use ($user) {
                 $q->where('courier_id', $user->id)
                     ->orWhere(function ($unassigned) {
@@ -256,6 +350,9 @@ class OrderController extends Controller
                 Order::STATUS_COMPLETED,
             ]),
             'notes' => 'nullable|string|max:500',
+            'recipient_name' => 'nullable|string|max:120',
+            'proof_of_delivery_note' => 'nullable|string|max:500',
+            'proof_of_delivery_photo' => 'nullable|image|max:3072',
         ]);
 
         $oldStatus = $order->order_status;
@@ -265,18 +362,42 @@ class OrderController extends Controller
             return back()->with('error', "Cannot change order status from {$oldStatus} to {$newStatus}.");
         }
 
-        DB::transaction(function () use ($order, $user, $oldStatus, $newStatus, $request) {
+        $podPath = null;
+        if ($request->hasFile('proof_of_delivery_photo')) {
+            $stored = Storage::disk('public')->putFile('pod', $request->file('proof_of_delivery_photo'));
+            $podPath = 'storage/' . $stored;
+        }
+
+        DB::transaction(function () use ($order, $user, $oldStatus, $newStatus, $request, $podPath) {
             if ($order->courier_id === null) {
                 $order->courier_id = $user->id;
             }
             $order->order_status = $newStatus;
+            if (in_array($newStatus, [Order::STATUS_DELIVERED, Order::STATUS_COMPLETED], true)) {
+                $order->delivered_at = $order->delivered_at ?? now();
+            }
+            if ($request->filled('recipient_name')) {
+                $order->recipient_name = $request->recipient_name;
+            }
+            if ($request->filled('proof_of_delivery_note')) {
+                $order->proof_of_delivery_note = $request->proof_of_delivery_note;
+            }
+            if ($podPath) {
+                $order->proof_of_delivery_photo = $podPath;
+            }
             $order->save();
+
+            $historyNote = $request->notes ?: 'Updated by courier';
+            if ($request->filled('recipient_name')) {
+                $historyNote .= " (Received by: {$request->recipient_name})";
+            }
 
             $order->statusHistories()->create([
                 'old_status' => $oldStatus,
                 'new_status' => $newStatus,
-                'notes' => $request->notes ?: 'Updated by courier',
+                'notes' => $historyNote,
                 'changed_by' => (string) $user->id,
+                'changed_at' => now(),
             ]);
         });
 

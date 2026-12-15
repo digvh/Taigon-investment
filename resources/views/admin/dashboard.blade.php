@@ -52,6 +52,16 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.delivery-zones.index') }}">
+                        <i class="fas fa-map-marked-alt"></i> Delivery Zones
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.returns.index') }}">
+                        <i class="fas fa-undo-alt"></i> Returns &amp; Refunds
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.reports.index') }}">
                         <i class="fas fa-chart-bar"></i> Reports
                     </a>

@@ -27,6 +27,8 @@ class Order extends Model
         'payment_method',
         'payment_status',
         'paid_at',
+        'delivery_zone_id',
+        'delivery_fee',
         'first_name',
         'last_name',
         'email',
@@ -36,6 +38,15 @@ class Order extends Model
         'address',
         'order_status',
         'order_date',
+        'estimated_delivery_date',
+        'delivered_at',
+        'delivery_confirmed_at',
+        'delivery_confirmed_by',
+        'recipient_name',
+        'proof_of_delivery_note',
+        'proof_of_delivery_photo',
+        'cancelled_at',
+        'cancellation_reason',
         'subtotal_amount',
         'discount_amount',
         'total_amount',
@@ -46,9 +57,14 @@ class Order extends Model
 
     protected $casts = [
         'order_date' => 'datetime',
+        'estimated_delivery_date' => 'date',
+        'delivered_at' => 'datetime',
+        'delivery_confirmed_at' => 'datetime',
+        'cancelled_at' => 'datetime',
         'paid_at' => 'datetime',
         'subtotal_amount' => 'decimal:2',
         'discount_amount' => 'decimal:2',
+        'delivery_fee' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
@@ -115,6 +131,16 @@ class Order extends Model
     public function latestPayment()
     {
         return $this->hasOne(Payment::class)->latestOfMany();
+    }
+
+    public function deliveryZone()
+    {
+        return $this->belongsTo(DeliveryZone::class);
+    }
+
+    public function returns()
+    {
+        return $this->hasMany(OrderReturn::class)->latest();
     }
 
     // ============================================================
@@ -311,5 +337,25 @@ class Order extends Model
     public function hasUser(): bool
     {
         return !empty($this->user_id);
+    }
+
+    public function hasProofOfDelivery(): bool
+    {
+        return !empty($this->proof_of_delivery_photo) || !empty($this->proof_of_delivery_note) || !empty($this->recipient_name);
+    }
+
+    public function isDeliveryConfirmed(): bool
+    {
+        return !empty($this->delivery_confirmed_at);
+    }
+
+    public function canBeCancelledByCustomer(): bool
+    {
+        return $this->order_status === self::STATUS_PENDING;
+    }
+
+    public function canRequestReturn(): bool
+    {
+        return in_array($this->order_status, [self::STATUS_DELIVERED, self::STATUS_COMPLETED], true);
     }
 }

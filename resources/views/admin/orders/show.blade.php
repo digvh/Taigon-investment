@@ -44,11 +44,20 @@
                     </div>
                     <div class="info-item">
                         <label>Total Amount</label>
-                        <span class="total-amount">TShs {{ number_format($order->total_amount, 0) }}</span>
+                        <span class="total-amount">TShs {{ number_format($order->total_amount, 0) }} (Fee: TShs {{ number_format($order->delivery_fee ?? 0, 0) }})</span>
                     </div>
                     <div class="info-item">
-                        <label>Payment Method</label>
-                        <span>Cash on Delivery</span>
+                        <label>Payment</label>
+                        <span>{{ \App\Models\Payment::METHODS[$order->payment_method] ?? ucwords(str_replace('_', ' ', $order->payment_method ?? 'cash_on_delivery')) }} ({{ ucwords(str_replace('_', ' ', $order->payment_status ?? 'pending')) }})</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Delivery Zone &amp; ETA</label>
+                        <span>
+                            {{ $order->deliveryZone->name ?? 'Standard' }}
+                            @if($order->estimated_delivery_date)
+                                &bull; Est: {{ $order->estimated_delivery_date->format('M j, Y') }}
+                            @endif
+                        </span>
                     </div>
                 </div>
             </div>
@@ -189,6 +198,48 @@
                     </div>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Delivery Estimate & Proof of Delivery -->
+    <div class="card">
+        <div class="card-header">
+            <span><i class="fas fa-calendar-check"></i> Delivery Estimate &amp; Proof of Delivery</span>
+        </div>
+        <div class="card-body">
+            <form action="{{ route('admin.orders.update-estimate', $order) }}" method="POST" class="courier-form" style="margin-bottom:1rem;">
+                @csrf
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Estimated Delivery Date</label>
+                        <input type="date" name="estimated_delivery_date" value="{{ $order->estimated_delivery_date ? $order->estimated_delivery_date->format('Y-m-d') : now()->addWeekdays(2)->format('Y-m-d') }}" required>
+                    </div>
+                    @if(isset($deliveryZones))
+                        <div class="form-group">
+                            <label>Delivery Zone</label>
+                            <select name="delivery_zone_id">
+                                @foreach($deliveryZones as $zone)
+                                    <option value="{{ $zone->id }}" {{ (int) $order->delivery_zone_id === (int) $zone->id ? 'selected' : '' }}>{{ $zone->name }} (TShs {{ number_format($zone->fee, 0) }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                    <div class="form-group">
+                        <button type="submit" class="btn-primary">Update ETA</button>
+                    </div>
+                </div>
+            </form>
+            @if($order->hasProofOfDelivery() || $order->isDeliveryConfirmed())
+                <div style="padding:0.9rem; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; color:#065f46; font-size:0.9rem;">
+                    <strong>Proof of Delivery:</strong>
+                    @if($order->recipient_name) Recipient: {{ $order->recipient_name }}. @endif
+                    @if($order->delivery_confirmed_at) Confirmed: {{ $order->delivery_confirmed_at->format('M j, Y H:i') }}. @endif
+                    @if($order->proof_of_delivery_note) Note: {{ $order->proof_of_delivery_note }}. @endif
+                    @if($order->proof_of_delivery_photo)
+                        <a href="{{ asset($order->proof_of_delivery_photo) }}" target="_blank" style="text-decoration:underline; margin-left:0.5rem;">View POD Photo</a>
+                    @endif
+                </div>
+            @endif
         </div>
     </div>
 

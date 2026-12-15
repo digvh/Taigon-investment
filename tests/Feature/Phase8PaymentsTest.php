@@ -35,7 +35,7 @@ class Phase8PaymentsTest extends TestCase
         ]);
 
         // COD over default max_amount (2,000,000) is rejected cleanly
-        $this->actingAs($customer)->post(route('orders.store'), [
+        $this->actingAs($customer)->post(route('customer.orders.store'), [
             'first_name' => 'Asha',
             'last_name' => 'Mwangi',
             'email' => 'asha@example.com',
@@ -50,7 +50,7 @@ class Phase8PaymentsTest extends TestCase
         $this->assertEquals(0, Order::count());
 
         // Mobile money initiates order + pending payment (never pre-marked paid)
-        $response = $this->actingAs($customer)->post(route('orders.store'), [
+        $response = $this->actingAs($customer)->post(route('customer.orders.store'), [
             'first_name' => 'Asha',
             'last_name' => 'Mwangi',
             'email' => 'asha@example.com',

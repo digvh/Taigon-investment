@@ -69,7 +69,33 @@
                         <span class="info-label">Delivery Address</span>
                         <span class="info-value">{{ $order->address }}, {{ $order->city }}, {{ $order->state }}</span>
                     </div>
+                    @if($order->deliveryZone)
+                        <div class="info-item">
+                            <span class="info-label">Delivery Zone</span>
+                            <span class="info-value">{{ $order->deliveryZone->name }} ({{ ($order->delivery_fee ?? 0) > 0 ? 'TShs ' . number_format($order->delivery_fee, 0) : 'Free' }})</span>
+                        </div>
+                    @endif
+                    @if($order->estimated_delivery_date)
+                        <div class="info-item">
+                            <span class="info-label">Estimated Delivery</span>
+                            <span class="info-value">{{ $order->estimated_delivery_date->format('D, M d, Y') }}</span>
+                        </div>
+                    @endif
                 </div>
+
+                @if($order->statusHistories && $order->statusHistories->count())
+                    <div class="order-items" style="margin-top:1.25rem;">
+                        <h3>Shipment History</h3>
+                        <div class="items-table">
+                            @foreach($order->statusHistories->sortByDesc('created_at') as $hist)
+                                <div class="item-row">
+                                    <span class="item-name"><strong>{{ $hist->new_status }}</strong>@if($hist->notes) &mdash; {{ $hist->notes }}@endif</span>
+                                    <span class="item-qty">{{ ($hist->changed_at ?? $hist->created_at)->format('M d, Y H:i') }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 @if($order->items->count() > 0)
                     <div class="order-items">
