@@ -26,6 +26,9 @@ class ProfileController extends Controller
         $user->email = $request->email;
         $user->phone = $request->phone;
         $user->address = $request->address;
+        $user->notify_email = $request->boolean('notify_email');
+        $user->notify_sms = $request->boolean('notify_sms');
+        $user->notify_whatsapp = $request->boolean('notify_whatsapp');
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);

@@ -98,6 +98,16 @@ class ServiceRequestController extends Controller
             ]);
         });
 
+        $freshSr = $serviceRequest->fresh('user');
+        if ($freshSr) {
+            $notif = app(\App\Services\NotificationService::class);
+            if ($freshSr->status === 'completed') {
+                $notif->sendServiceCompletion($freshSr);
+            } elseif (in_array($freshSr->status, ['scheduled', 'in_progress'], true)) {
+                $notif->sendServiceAppointment($freshSr);
+            }
+        }
+
         return back()->with('success', "Service booking {$serviceRequest->reference_number} updated.");
     }
 }

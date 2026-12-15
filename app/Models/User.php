@@ -23,6 +23,9 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'notify_email',
+        'notify_sms',
+        'notify_whatsapp',
         'google_id',
         'reset_token',
         'reset_expiry',
@@ -36,6 +39,9 @@ class User extends Authenticatable
 
     protected $casts = [
         'is_active' => 'boolean',
+        'notify_email' => 'boolean',
+        'notify_sms' => 'boolean',
+        'notify_whatsapp' => 'boolean',
         'reset_expiry' => 'datetime',
     ];
 

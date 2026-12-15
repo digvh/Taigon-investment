@@ -67,6 +67,11 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.notifications.index') }}">
+                        <i class="fas fa-bell"></i> Notifications
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.reports.index') }}">
                         <i class="fas fa-chart-bar"></i> Reports
                     </a>

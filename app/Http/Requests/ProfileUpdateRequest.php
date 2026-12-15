@@ -24,6 +24,9 @@ class ProfileUpdateRequest extends FormRequest
             'current_password' => 'nullable|required_with:password|current_password',
             'password' => 'nullable|string|min:8|confirmed',
             'password_confirmation' => 'nullable|string|min:8',
+            'notify_email' => 'nullable|boolean',
+            'notify_sms' => 'nullable|boolean',
+            'notify_whatsapp' => 'nullable|boolean',
         ];
     }
 

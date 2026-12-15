@@ -151,7 +151,7 @@ class PaymentService
         $eventId = (string) ($payload['event_id'] ?? ($txRef . ':' . ($payload['status'] ?? '')));
         $eventKey = $provider . ':' . $eventId;
 
-        return DB::transaction(function () use ($provider, $eventKey, $txRef, $payload) {
+        $txResult = DB::transaction(function () use ($provider, $eventKey, $txRef, $payload) {
             if (PaymentWebhookLog::where('event_key', $eventKey)->where('processed', true)->exists()) {
                 return ['http_status' => 200, 'body' => ['status' => 'duplicate_ignored']];
             }
@@ -240,8 +240,23 @@ class PaymentService
                 ]
             );
 
-            return ['http_status' => 200, 'body' => ['status' => 'processed', 'payment_status' => $payment->fresh()->status]];
+            $result = ['http_status' => 200, 'body' => ['status' => 'processed', 'payment_status' => $payment->fresh()->status]];
+            return $result;
         });
+
+        if (($txResult['body']['status'] ?? '') === 'processed') {
+            $freshPayment = Payment::with('order.user')->where('transaction_reference', $txRef)->first();
+            if ($freshPayment && $freshPayment->order) {
+                $notif = app(NotificationService::class);
+                if ($freshPayment->status === Payment::STATUS_PAID) {
+                    $notif->sendPaymentConfirmation($freshPayment->order, $freshPayment);
+                } elseif (in_array($freshPayment->status, [Payment::STATUS_FAILED, Payment::STATUS_CANCELLED], true)) {
+                    $notif->sendPaymentFailure($freshPayment->order, $freshPayment);
+                }
+            }
+        }
+
+        return $txResult;
     }
 
     public function confirmManuallyByAdmin(Payment $payment, ?string $providerRef = null): void
@@ -262,6 +277,11 @@ class PaymentService
                 'paid_at' => $now,
             ]);
         });
+
+        $freshPayment = $payment->fresh(['order.user']);
+        if ($freshPayment && $freshPayment->order && $freshPayment->status === Payment::STATUS_PAID) {
+            app(NotificationService::class)->sendPaymentConfirmation($freshPayment->order, $freshPayment);
+        }
     }
 
     public function markFailed(Payment $payment, ?string $reason = null): void
@@ -277,6 +297,11 @@ class PaymentService
             ]);
             $locked->order()->update(['payment_status' => 'failed']);
         });
+
+        $freshPayment = $payment->fresh(['order.user']);
+        if ($freshPayment && $freshPayment->order && $freshPayment->status === Payment::STATUS_FAILED) {
+            app(NotificationService::class)->sendPaymentFailure($freshPayment->order, $freshPayment);
+        }
     }
 
     public function updateRefund(Payment $payment, string $refundStatus, ?float $amount = null, ?string $reason = null): void

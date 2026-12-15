@@ -92,6 +92,10 @@ class QuotationController extends Controller
             $quotation->recalculateTotals();
         });
 
+        if ($request->boolean('send_to_customer')) {
+            app(\App\Services\NotificationService::class)->sendQuotationSent($quotation->fresh('user'));
+        }
+
         $msg = $request->boolean('send_to_customer')
             ? "Quotation {$quotation->reference_number} updated and sent to customer!"
             : "Quotation {$quotation->reference_number} pricing saved.";

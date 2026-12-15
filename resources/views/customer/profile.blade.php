@@ -62,6 +62,24 @@
                 </div>
             </div>
 
+            <div class="password-section">
+                <h3>Notification Preferences</h3>
+                <div style="display:flex; gap:1.25rem; flex-wrap:wrap; font-size:0.9rem; color:var(--text-dark);">
+                    <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
+                        <input type="checkbox" name="notify_email" value="1" {{ old('notify_email', $user->notify_email ?? true) ? 'checked' : '' }}>
+                        Email Updates
+                    </label>
+                    <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
+                        <input type="checkbox" name="notify_sms" value="1" {{ old('notify_sms', $user->notify_sms ?? true) ? 'checked' : '' }}>
+                        SMS Alerts
+                    </label>
+                    <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
+                        <input type="checkbox" name="notify_whatsapp" value="1" {{ old('notify_whatsapp', $user->notify_whatsapp ?? true) ? 'checked' : '' }}>
+                        WhatsApp Alerts
+                    </label>
+                </div>
+            </div>
+
             <div class="form-actions">
                 <button type="submit" class="btn-primary">
                     <i class="fas fa-save"></i> Update Profile

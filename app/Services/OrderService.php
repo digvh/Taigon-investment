@@ -208,15 +208,12 @@ class OrderService
 
             DB::commit();
 
-            // Fire event for email notification (async)
+            // Fire event for deduplicated Email/SMS/WhatsApp confirmation
             try {
                 event(new OrderCreated($order));
             } catch (\Exception $e) {
                 Log::warning('OrderCreated event failed, skipping: ' . $e->getMessage());
             }
-
-            // Send WhatsApp/SMS notifications if requested
-            $this->sendOrderNotifications($order);
 
             Log::info('Order created successfully', ['order_id' => $order->id, 'user_id' => $userId]);
 

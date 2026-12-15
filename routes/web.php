@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeliveryZoneController as AdminDeliveryZoneController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -208,6 +209,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/services', [AdminServiceRequestController::class, 'index'])->name('services.index');
     Route::get('/services/{serviceRequest}', [AdminServiceRequestController::class, 'show'])->name('services.show');
     Route::put('/services/{serviceRequest}', [AdminServiceRequestController::class, 'update'])->name('services.update');
+
+    // Notifications & Communication Channels
+    Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+    Route::put('/notifications', [AdminNotificationController::class, 'update'])->name('notifications.update');
 
     // Product Management
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');

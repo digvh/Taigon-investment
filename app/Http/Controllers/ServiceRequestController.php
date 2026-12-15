@@ -73,6 +73,8 @@ class ServiceRequestController extends Controller
             return $sr;
         });
 
+        app(\App\Services\NotificationService::class)->sendServiceAppointment($serviceRequest);
+
         return redirect()->route('services.show', [
             'serviceRequest' => $serviceRequest->id,
             'token' => $serviceRequest->access_token,
