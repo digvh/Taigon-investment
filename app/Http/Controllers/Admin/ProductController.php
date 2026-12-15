@@ -26,7 +26,7 @@ class ProductController extends Controller
         $query = Product::with('category');
 
         if ($request->has('search')) {
-            $query->where('name', 'LIKE', "%{$request->search}%");
+            $query->whereLike('name', "%{$request->search}%");
         }
 
         if ($request->has('category') && $request->category != 'all') {

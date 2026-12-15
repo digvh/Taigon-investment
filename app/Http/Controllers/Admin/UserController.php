@@ -23,8 +23,8 @@ class UserController extends Controller
         if ($request->has('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('username', 'LIKE', "%{$search}%")
-                  ->orWhere('phone', 'LIKE', "%{$search}%");
+                $q->whereLike('username', "%{$search}%")
+                  ->orWhereLike('phone', "%{$search}%");
             });
         }
 

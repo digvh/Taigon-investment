@@ -13,8 +13,8 @@ class ForceHttps
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Skip HTTPS redirect in local environment
-        if (app()->environment('local')) {
+        // Skip HTTPS redirect in local environment or Render health checks
+        if (app()->environment('local') || $request->is('up')) {
             return $next($request);
         }
 

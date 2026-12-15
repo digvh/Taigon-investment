@@ -20,11 +20,24 @@ class ReportController extends Controller
     public function sales(Request $request)
     {
         $period = $request->get('period', 'monthly');
+        $driver = DB::getDriverName();
 
-        $groupBy = match ($period) {
-            'daily'   => 'DATE(order_date)',
-            'yearly'  => 'YEAR(order_date)',
-            default   => 'DATE_FORMAT(order_date, "%Y-%m")',
+        $groupBy = match ($driver) {
+            'pgsql' => match ($period) {
+                'daily'  => "TO_CHAR(order_date, 'YYYY-MM-DD')",
+                'yearly' => "TO_CHAR(order_date, 'YYYY')",
+                default  => "TO_CHAR(order_date, 'YYYY-MM')",
+            },
+            'sqlite' => match ($period) {
+                'daily'  => "strftime('%Y-%m-%d', order_date)",
+                'yearly' => "strftime('%Y', order_date)",
+                default  => "strftime('%Y-%m', order_date)",
+            },
+            default => match ($period) {
+                'daily'  => 'DATE(order_date)',
+                'yearly' => 'YEAR(order_date)',
+                default  => "DATE_FORMAT(order_date, '%Y-%m')",
+            },
         };
 
         $label = match ($period) {

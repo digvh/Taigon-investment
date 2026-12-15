@@ -97,8 +97,10 @@ class Product extends Model
 
     public function scopeSearch(Builder $query, string $searchTerm): Builder
     {
-        return $query->where('name', 'LIKE', "%{$searchTerm}%")
-            ->orWhere('description', 'LIKE', "%{$searchTerm}%");
+        return $query->where(function (Builder $q) use ($searchTerm) {
+            $q->whereLike('name', "%{$searchTerm}%")
+                ->orWhereLike('description', "%{$searchTerm}%");
+        });
     }
 
     // ============================================================

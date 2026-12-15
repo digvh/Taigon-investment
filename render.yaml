@@ -3,7 +3,7 @@ services:
     name: taigon-investment
     runtime: docker
     plan: free
-    healthCheckPath: /
+    healthCheckPath: /up
     envVars:
       - key: APP_NAME
         value: Taigon Investments

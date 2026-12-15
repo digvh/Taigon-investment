@@ -27,9 +27,9 @@ class OrderController extends Controller
         if ($request->has('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('tracking_id', 'LIKE', "%{$search}%")
-                  ->orWhere('first_name', 'LIKE', "%{$search}%")
-                  ->orWhere('last_name', 'LIKE', "%{$search}%");
+                $q->whereLike('tracking_id', "%{$search}%")
+                  ->orWhereLike('first_name', "%{$search}%")
+                  ->orWhereLike('last_name', "%{$search}%");
             });
         }
 

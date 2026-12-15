@@ -68,7 +68,7 @@ class ProductController extends Controller
             if (strlen($query) < 2) {
                 return response()->json([]);
             }
-            $products = Product::where('name', 'LIKE', "%{$query}%")
+            $products = Product::whereLike('name', "%{$query}%")
                 ->where('status', 'active')
                 ->limit(10)
                 ->get(['id', 'name']);
@@ -79,8 +79,8 @@ class ProductController extends Controller
         $cacheKey = 'search_' . md5($query . '_' . $request->get('page', 1));
         $products = Cache::remember($cacheKey, 1800, function () use ($query) {
             return Product::where(function ($q) use ($query) {
-                $q->where('name', 'LIKE', "%{$query}%")
-                  ->orWhere('description', 'LIKE', "%{$query}%");
+                $q->whereLike('name', "%{$query}%")
+                  ->orWhereLike('description', "%{$query}%");
             })
             ->where('status', 'active')
             ->paginate(12);

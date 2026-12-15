@@ -6,7 +6,7 @@ COPY resources ./resources
 COPY vite.config.js ./
 RUN npm run build
 
-FROM php:8.2-apache
+FROM php:8.4-apache
 
 # Enable Apache rewrite module for Laravel routing
 RUN a2enmod rewrite
