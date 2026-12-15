@@ -47,6 +47,11 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.payments.index') }}">
+                        <i class="fas fa-money-check-alt"></i> Payments
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.reports.index') }}">
                         <i class="fas fa-chart-bar"></i> Reports
                     </a>

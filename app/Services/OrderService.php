@@ -74,11 +74,26 @@ class OrderService
 
             $total = round(max(0.0, $subtotal - $discountAmount), 2);
 
+            $paymentMethod = $orderData['payment_method'] ?? \App\Models\Payment::METHOD_COD;
+            if ($paymentMethod === \App\Models\Payment::METHOD_COD) {
+                if (!config('payments.cod.enabled', true)) {
+                    throw new \RuntimeException('Cash on Delivery is currently disabled.');
+                }
+                $maxCod = config('payments.cod.max_amount');
+                if ($maxCod !== null && $total > (float) $maxCod) {
+                    throw new \RuntimeException(
+                        'Cash on Delivery is only permitted for orders up to TShs ' . number_format((float) $maxCod, 0) . '.'
+                    );
+                }
+            }
+
             // Create order
             $order = Order::create([
                 'user_id' => $userId,
                 'promotion_id' => $promotion?->id,
                 'coupon_code' => $couponCode,
+                'payment_method' => $paymentMethod,
+                'payment_status' => 'pending',
                 'tracking_id' => $this->generateTrackingId(),
                 'first_name' => $orderData['first_name'],
                 'last_name' => $orderData['last_name'],
@@ -147,6 +162,14 @@ class OrderService
             // Clear cart
             $cartService = app(CartService::class);
             $cartService->clearCart($userId);
+
+            // Initiate pending payment transaction (never auto-marked paid)
+            app(PaymentService::class)->initiatePayment(
+                $order,
+                $paymentMethod,
+                $orderData['payment_channel'] ?? null,
+                $orderData['payer_phone'] ?? $order->phone
+            );
 
             DB::commit();
 

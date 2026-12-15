@@ -92,6 +92,11 @@ class User extends Authenticatable
         return $this->hasMany(Quotation::class);
     }
 
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function firstUnreviewedVerifiedOrderId(int $productId): ?int
     {
         $verifiedOrderIds = Order::where('user_id', $this->id)

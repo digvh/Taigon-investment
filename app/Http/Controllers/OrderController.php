@@ -165,6 +165,11 @@ class OrderController extends Controller
             session(['cart_count' => 0]);
             Cache::forget('cart_' . $user->id);
 
+            if ($order->latestPayment && $order->payment_method !== \App\Models\Payment::METHOD_COD) {
+                return redirect()->route('customer.payments.show', $order->latestPayment)
+                    ->with('success', 'Order placed! Complete or verify your payment below.');
+            }
+
             return redirect()->route('customer.orders.success', $order)
                 ->with('success', 'Order placed successfully!');
 
@@ -173,7 +178,7 @@ class OrderController extends Controller
                 'user_id' => $user->id,
                 'trace' => $e->getTraceAsString(),
             ]);
-            return back()->with('error', 'Failed to place order. Please try again.');
+            return back()->with('error', $e->getMessage() ?: 'Failed to place order. Please try again.')->withInput();
         }
     }
 

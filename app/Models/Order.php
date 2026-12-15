@@ -24,6 +24,9 @@ class Order extends Model
         'user_id',
         'promotion_id',
         'coupon_code',
+        'payment_method',
+        'payment_status',
+        'paid_at',
         'first_name',
         'last_name',
         'email',
@@ -43,6 +46,7 @@ class Order extends Model
 
     protected $casts = [
         'order_date' => 'datetime',
+        'paid_at' => 'datetime',
         'subtotal_amount' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'total_amount' => 'decimal:2',
@@ -101,6 +105,16 @@ class Order extends Model
     public function promotion()
     {
         return $this->belongsTo(Promotion::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class)->latest();
+    }
+
+    public function latestPayment()
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
     }
 
     // ============================================================

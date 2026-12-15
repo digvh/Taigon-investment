@@ -24,6 +24,9 @@ class OrderRequest extends FormRequest
             'address' => 'required|string|max:500',
             'notification_method' => 'in:email,sms,whatsapp,both',
             'coupon_code' => 'nullable|string|max:64',
+            'payment_method' => 'nullable|in:mobile_money,bank_transfer,card,cash_on_delivery',
+            'payment_channel' => 'nullable|in:mpesa,tigopesa,airtel_money,halopesa,visa_mastercard,crdb_nmb',
+            'payer_phone' => 'nullable|string|max:30',
         ];
     }
 

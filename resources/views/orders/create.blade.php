@@ -103,6 +103,59 @@
                         </label>
                     </div>
                 </div>
+
+                @php
+                    $codEnabled = config('payments.cod.enabled', true);
+                    $codMaxAmount = config('payments.cod.max_amount');
+                @endphp
+                <div class="form-group" style="margin-bottom: 1.5rem; padding: 1.15rem; border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 0.85rem; background: rgba(16, 185, 129, 0.04);">
+                    <label class="form-label" style="margin-bottom: 0.75rem; display:block;"><i class="fas fa-credit-card"></i> Payment Method (Tanzania)</label>
+                    <div style="display:grid; gap:0.6rem; margin-bottom:0.85rem;">
+                        @foreach(\App\Models\Payment::METHODS as $methodKey => $methodLabel)
+                            @php
+                                $isCodDisabled = $methodKey === \App\Models\Payment::METHOD_COD && (!$codEnabled || ($codMaxAmount !== null && ($finalTotal ?? $total) > (float) $codMaxAmount));
+                            @endphp
+                            <label style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.7rem 0.95rem; border:1.5px solid var(--border); border-radius:0.65rem; cursor:{{ $isCodDisabled ? 'not-allowed' : 'pointer' }}; opacity:{{ $isCodDisabled ? '0.55' : '1' }};">
+                                <span style="display:flex; align-items:center; gap:0.6rem;">
+                                    <input type="radio" name="payment_method" value="{{ $methodKey }}"
+                                           {{ old('payment_method', \App\Models\Payment::METHOD_MOBILE_MONEY) === $methodKey && !$isCodDisabled ? 'checked' : '' }}
+                                           {{ $isCodDisabled ? 'disabled' : '' }}
+                                           onchange="toggleTanzaniaPaymentFields()">
+                                    <span>{{ $methodLabel }}</span>
+                                </span>
+                                @if($isCodDisabled && $codMaxAmount !== null)
+                                    <span style="font-size:0.75rem; color:#fca5a5;">Max TShs {{ number_format((float) $codMaxAmount, 0) }}</span>
+                                @endif
+                            </label>
+                        @endforeach
+                    </div>
+
+                    <div id="mobileMoneyExtraFields" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem;">
+                        <div>
+                            <label class="form-label" for="payment_channel" style="font-size:0.85rem;">Mobile Money Network</label>
+                            <select name="payment_channel" id="payment_channel" class="form-control">
+                                <option value="">Select Network</option>
+                                @foreach(\App\Models\Payment::MOBILE_CHANNELS as $channelKey => $channelLabel)
+                                    <option value="{{ $channelKey }}" {{ old('payment_channel') === $channelKey ? 'selected' : '' }}>{{ $channelLabel }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="payer_phone" style="font-size:0.85rem;">Mobile Money Number</label>
+                            <input type="text" name="payer_phone" id="payer_phone" value="{{ old('payer_phone', Auth::user()->phone ?? '') }}" placeholder="e.g. 2557XXXXXXXX" class="form-control">
+                        </div>
+                    </div>
+                    <script>
+                        function toggleTanzaniaPaymentFields() {
+                            const selected = document.querySelector('input[name="payment_method"]:checked');
+                            const box = document.getElementById('mobileMoneyExtraFields');
+                            if (!box) return;
+                            box.style.display = (!selected || selected.value === 'mobile_money') ? 'grid' : 'none';
+                        }
+                        document.addEventListener('DOMContentLoaded', toggleTanzaniaPaymentFields);
+                    </script>
+                </div>
+
                 <button type="submit" class="btn-primary" style="width:100%; justify-content:center; background: linear-gradient(135deg, var(--success), #059669);">
                     <i class="fas fa-check-circle"></i> Place Order
                 </button>

@@ -264,6 +264,19 @@
                     <a href="{{ route('customer.orders.invoice', ['order' => $order->id, 'download' => 1]) }}" class="btn-secondary" style="padding:0.6rem 1.15rem; font-size:0.85rem; color:#0f172a; border-color:#cbd5e1;">
                         <i class="fas fa-download"></i> Download Receipt
                     </a>
+                    @if($order->latestPayment)
+                        <a href="{{ route('customer.payments.show', $order->latestPayment) }}" class="btn-secondary" style="padding:0.6rem 1.15rem; font-size:0.85rem; color:#059669; border-color:#10b981;">
+                            <i class="fas fa-wallet"></i> Payment ({{ ucwords(str_replace('_', ' ', $order->latestPayment->status)) }})
+                        </a>
+                    @elseif($order->payment_status !== 'paid')
+                        <form action="{{ route('customer.payments.initiate', $order->id) }}" method="POST" style="display:inline;">
+                            @csrf
+                            <input type="hidden" name="payment_method" value="{{ $order->payment_method ?: \App\Models\Payment::METHOD_MOBILE_MONEY }}">
+                            <button type="submit" class="btn-primary" style="padding:0.6rem 1.15rem; font-size:0.85rem;">
+                                <i class="fas fa-credit-card"></i> Pay Now
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
 
@@ -285,6 +298,15 @@
                 <div class="delivery-row">
                     <strong>Address</strong>
                     <p>{{ $order->address }}, {{ $order->city }}, {{ $order->state }}</p>
+                </div>
+                <div class="delivery-row" style="margin-bottom:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+                    <strong>Payment Status</strong>
+                    <p>
+                        <span style="background:#ecfdf5; color:#065f46; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:600;">
+                            {{ ucwords(str_replace('_', ' ', $order->payment_status ?? 'pending')) }}
+                        </span>
+                        &bull; {{ \App\Models\Payment::METHODS[$order->payment_method] ?? ucwords(str_replace('_', ' ', $order->payment_method ?? 'cash_on_delivery')) }}
+                    </p>
                 </div>
                 <div class="delivery-row" style="margin-bottom:0; padding-top:12px; border-top:1px solid #e2e8f0;">
                     <strong>Notification Method</strong>
