@@ -4,85 +4,156 @@
 @section('meta_description', $product->description ?? 'Premium IT products from Taigon Investments')
 
 @section('content')
+@php
+    $galleryUrls = $product->gallery_urls;
+    $variants = $product->activeVariants;
+    $defaultVariant = $variants->first();
+    $initialPrice = $defaultVariant ? (float) $defaultVariant->price : $product->effective_price;
+    $initialMaxQty = $defaultVariant ? (int) $defaultVariant->stock_quantity : (int) $product->quantity;
+    $initialSku = $defaultVariant && $defaultVariant->sku ? $defaultVariant->sku : $product->sku;
+@endphp
+
 <div class="product-detail-grid">
-    <!-- Image -->
-    <div class="product-image-container tg-reveal">
-        <img class="lazy"
-             src="{{ asset('images/placeholder.svg') }}"
-             data-src="{{ $product->image_url }}"
-             alt="{{ $product->name }}"
-             data-fallback="{{ asset('images/placeholder.svg') }}"
-             onerror="this.src = this.dataset.fallback">
+    <!-- Image Gallery with Zoom -->
+    <div class="tg-reveal">
+        <div class="product-image-container" id="mainImageZoomBox" title="Hover to zoom or click to enlarge">
+            <img id="mainProductImage"
+                 src="{{ $galleryUrls[0] }}"
+                 alt="{{ $product->name }}"
+                 data-fallback="{{ asset('images/placeholder.svg') }}"
+                 onerror="this.src = this.dataset.fallback">
+            <span class="zoom-hint"><i class="fas fa-search-plus"></i> Hover / Click to Zoom</span>
+        </div>
+
+        @if(count($galleryUrls) > 1)
+            <div class="gallery-thumbs">
+                @foreach($galleryUrls as $index => $url)
+                    <button type="button"
+                            class="gallery-thumb-btn {{ $index === 0 ? 'active' : '' }}"
+                            data-image="{{ $url }}"
+                            aria-label="View image {{ $index + 1 }}">
+                        <img src="{{ $url }}" alt="{{ $product->name }} thumbnail {{ $index + 1 }}">
+                    </button>
+                @endforeach
+            </div>
+        @endif
     </div>
 
     <!-- Info -->
     <div class="product-info-section tg-reveal" style="--tg-stagger: 1;">
-        <div class="product-category-badge">
-            <i class="fas fa-folder"></i> {{ $product->category }}
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; margin-bottom:0.75rem;">
+            <span class="product-category-badge">
+                <i class="fas fa-folder"></i> {{ $product->category_name }}
+            </span>
+            @if($product->has_discount)
+                <span class="product-category-badge" style="background:rgba(16,185,129,0.22); color:#6ee7b7;">
+                    Save {{ $product->discount_percentage }}%
+                </span>
+            @endif
+            @if($product->is_featured)
+                <span class="product-category-badge" style="background:rgba(56,189,248,0.18); color:#bae6fd;">
+                    Featured
+                </span>
+            @endif
         </div>
+
         <h1 class="product-title">{{ $product->name }}</h1>
-        <div class="product-price">TShs {{ number_format($product->price, 0) }}</div>
+
+        <div class="product-price" style="display:flex; align-items:baseline; gap:0.75rem; flex-wrap:wrap;">
+            <span id="displayPrice">TShs {{ number_format($initialPrice, 0) }}</span>
+            @if($product->has_discount && !$defaultVariant)
+                <span style="font-size:1.1rem; color:var(--text-light); text-decoration:line-through; font-weight:500;">
+                    TShs {{ number_format($product->price, 0) }}
+                </span>
+            @endif
+        </div>
 
         <div class="product-description">
             {{ $product->description ?? 'No description available.' }}
         </div>
 
+        @if($variants->count() > 0)
+            <div style="margin-bottom:1.5rem;">
+                <div style="font-size:0.86rem; font-weight:700; color:var(--text-mid); margin-bottom:0.55rem;">
+                    Select Configuration:
+                </div>
+                <div class="variant-pills">
+                    @foreach($variants as $vIdx => $variant)
+                        <button type="button"
+                                class="variant-pill {{ $vIdx === 0 ? 'active' : '' }}"
+                                data-variant-id="{{ $variant->id }}"
+                                data-price="{{ (float) $variant->price }}"
+                                data-stock="{{ (int) $variant->stock_quantity }}"
+                                data-sku="{{ $variant->sku ?: $product->sku }}">
+                            <span>{{ $variant->name }}</span>
+                            <small>TShs {{ number_format($variant->price, 0) }}</small>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         <!-- Meta Information -->
-        <div style="margin-bottom: 1.5rem;">
+        <div class="meta-box">
             <div class="meta-row">
                 <span class="meta-label">Availability:</span>
-                <span>
+                <span id="stockStatusWrap">
                     @php
-                        $stockClass = $product->quantity > 10 ? 'in-stock' : ($product->quantity > 0 ? 'low-stock' : 'out-of-stock');
-                        $stockIcon = $product->quantity > 0 ? 'fa-check-circle' : 'fa-times-circle';
-                        $stockText = $product->quantity > 10 ? 'In Stock' : ($product->quantity > 0 ? "Only {$product->quantity} left" : 'Out of Stock');
+                        $stockClass = $initialMaxQty > 10 ? 'in-stock' : ($initialMaxQty > 0 ? 'low-stock' : 'out-of-stock');
+                        $stockIcon = $initialMaxQty > 0 ? 'fa-check-circle' : 'fa-times-circle';
+                        $stockText = $initialMaxQty > 10 ? 'In Stock' : ($initialMaxQty > 0 ? "Only {$initialMaxQty} left" : 'Out of Stock');
                     @endphp
                     <span class="stock-badge {{ $stockClass }}">
                         <i class="fas {{ $stockIcon }}"></i> {{ $stockText }}
                     </span>
                 </span>
             </div>
+            @if($initialSku)
+                <div class="meta-row">
+                    <span class="meta-label">SKU:</span>
+                    <span id="displaySku">{{ $initialSku }}</span>
+                </div>
+            @endif
+            @if($product->barcode)
+                <div class="meta-row">
+                    <span class="meta-label">Barcode:</span>
+                    <span style="font-family:monospace;">{{ $product->barcode }}</span>
+                </div>
+            @endif
             @if($product->brand)
-            <div class="meta-row">
-                <span class="meta-label">Brand:</span>
-                <span>{{ $product->brand }}</span>
-            </div>
+                <div class="meta-row">
+                    <span class="meta-label">Brand:</span>
+                    <span>{{ $product->brand }}</span>
+                </div>
             @endif
             @if($product->model)
-            <div class="meta-row">
-                <span class="meta-label">Model:</span>
-                <span>{{ $product->model }}</span>
-            </div>
+                <div class="meta-row">
+                    <span class="meta-label">Model:</span>
+                    <span>{{ $product->model }}</span>
+                </div>
             @endif
             @if($product->warranty_months)
-            <div class="meta-row">
-                <span class="meta-label">Warranty:</span>
-                <span>{{ $product->warranty_months }} months</span>
-            </div>
+                <div class="meta-row">
+                    <span class="meta-label">Warranty:</span>
+                    <span>{{ $product->warranty_months }} months</span>
+                </div>
             @endif
         </div>
 
-        @if($product->quantity > 0)
-            <form action="{{ route('cart.add') }}" method="POST" style="margin-bottom: 1.5rem;">
+        @if($initialMaxQty > 0)
+            <form action="{{ route('cart.add') }}" method="POST" style="margin-bottom: 1rem;">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
+                <input type="hidden" name="variant_id" id="selectedVariantId" value="{{ $defaultVariant?->id }}">
                 <div class="quantity-section">
                     <label>Quantity:</label>
-                    <button type="button" class="qty-btn" data-delta="-1" data-max="{{ $product->quantity }}">-</button>
-                    <input type="number" name="quantity" id="qty" value="1" min="1" max="{{ $product->quantity }}" class="qty-input">
-                    <button type="button" class="qty-btn" data-delta="1" data-max="{{ $product->quantity }}">+</button>
-                    <button type="submit" class="btn-primary" style="flex:1; justify-content:center; min-width:120px;">
+                    <button type="button" class="qty-btn" data-delta="-1">-</button>
+                    <input type="number" name="quantity" id="qty" value="1" min="1" max="{{ $initialMaxQty }}" class="qty-input">
+                    <button type="button" class="qty-btn" data-delta="1">+</button>
+                    <button type="submit" class="btn-primary" style="flex:1; justify-content:center; min-width:140px;">
                         <i class="fas fa-cart-plus"></i> Add to Cart
                     </button>
                 </div>
-            </form>
-            <form action="{{ route('cart.add') }}" method="POST">
-                @csrf
-                <input type="hidden" name="product_id" value="{{ $product->id }}">
-                <input type="hidden" name="quantity" value="1">
-                <button type="submit" class="btn-primary btn-buy-now">
-                    <i class="fas fa-bolt"></i> Buy Now
-                </button>
             </form>
         @else
             <button class="btn-primary out-of-stock-btn" disabled>
@@ -91,45 +162,311 @@
         @endif
 
         <div class="service-info">
-            <p><i class="fas fa-truck"></i> Free delivery on orders over TShs 500,000</p>
-            <p><i class="fas fa-shield-alt"></i> 1 year warranty on all products</p>
-            <p><i class="fas fa-headset"></i> 24/7 technical support available</p>
+            <p><i class="fas fa-truck"></i> Fast delivery in Arusha &amp; across Tanzania</p>
+            <p><i class="fas fa-shield-alt"></i> {{ $product->warranty_months ?? 12 }}-month local warranty</p>
+            <p><i class="fas fa-headset"></i> Technical support &amp; installation available</p>
             <p style="margin-bottom:0;"><i class="fas fa-undo-alt"></i> 7-day return policy for defective items</p>
         </div>
     </div>
 </div>
 
-<!-- Related Products -->
-@if(isset($related) && $related->count() > 0)
-    <h2 class="related-title">You Might Also Like</h2>
-    <div class="related-grid">
-        @foreach($related as $item)
-            @include('partials.product-card', ['product' => $item])
-        @endforeach
-    </div>
+<!-- Technical Specifications -->
+@if($product->specifications->count() > 0)
+    <section class="glass-panel tg-reveal" style="padding: 1.75rem; margin-top: 2.5rem;">
+        <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 1.15rem; color: var(--emerald-bright);">
+            <i class="fas fa-microchip"></i> Technical Specifications
+        </h2>
+        <div class="specs-table-grid">
+            @foreach($product->specifications as $spec)
+                <div class="spec-item">
+                    <span class="spec-item-label">{{ $spec->spec_label }}</span>
+                    <span class="spec-item-value">{{ $spec->spec_value }}</span>
+                </div>
+            @endforeach
+        </div>
+    </section>
 @endif
 
+<!-- Related Products -->
+@if(isset($related) && $related->count() > 0)
+    <section style="margin-top: 3rem;">
+        <h2 class="related-title">Related Products</h2>
+        <div class="product-grid">
+            @foreach($related as $item)
+                @include('partials.product-card', ['product' => $item, 'staggerIndex' => $loop->index % 4])
+            @endforeach
+        </div>
+    </section>
+@endif
+
+<!-- Recently Viewed Products -->
+@if(isset($recentlyViewed) && $recentlyViewed->count() > 0)
+    <section style="margin-top: 3rem;">
+        <h2 class="related-title">Recently Viewed</h2>
+        <div class="product-grid">
+            @foreach($recentlyViewed as $item)
+                @include('partials.product-card', ['product' => $item, 'staggerIndex' => $loop->index % 4])
+            @endforeach
+        </div>
+    </section>
+@endif
+
+<!-- Image Lightbox Modal -->
+<div id="imageLightbox" class="lightbox-modal" aria-hidden="true">
+    <button type="button" id="closeLightbox" class="lightbox-close" aria-label="Close zoom">&times;</button>
+    <img id="lightboxImage" src="{{ $galleryUrls[0] }}" alt="{{ $product->name }}">
+</div>
+
+<style>
+    .product-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: 2.25rem;
+        align-items: start;
+    }
+    .product-image-container {
+        position: relative;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        aspect-ratio: 4 / 3;
+        cursor: zoom-in;
+    }
+    .product-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.25s ease;
+    }
+    .product-image-container.zooming img {
+        transform: scale(1.75);
+    }
+    .zoom-hint {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(4, 11, 8, 0.78);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        font-size: 0.75rem;
+        color: var(--text-mid);
+        pointer-events: none;
+    }
+    .gallery-thumbs {
+        display: flex;
+        gap: 0.65rem;
+        margin-top: 0.85rem;
+        flex-wrap: wrap;
+    }
+    .gallery-thumb-btn {
+        width: 72px;
+        height: 58px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .gallery-thumb-btn.active,
+    .gallery-thumb-btn:hover {
+        border-color: var(--emerald-bright);
+        transform: translateY(-2px);
+    }
+    .gallery-thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .product-info-section {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+    }
+    .product-category-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        color: var(--emerald-bright);
+    }
+    .product-title { font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; margin-bottom: 0.65rem; }
+    .product-price { font-size: 1.75rem; font-weight: 800; color: #38bdf8; margin-bottom: 1rem; }
+    .product-description { color: var(--text-mid); margin-bottom: 1.35rem; line-height: 1.7; }
+    .variant-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .variant-pill {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.55rem 0.95rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: var(--text-dark);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .variant-pill small { color: var(--emerald-bright); font-weight: 700; }
+    .variant-pill.active,
+    .variant-pill:hover {
+        background: rgba(16, 185, 129, 0.16);
+        border-color: var(--emerald-bright);
+    }
+    .meta-box {
+        padding: 1rem 1.25rem;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        margin-bottom: 1.35rem;
+        display: grid;
+        gap: 0.5rem;
+    }
+    .meta-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; }
+    .meta-label { color: var(--text-light); font-weight: 600; }
+    .quantity-section { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .qty-btn {
+        width: 38px; height: 38px; border-radius: 10px;
+        border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.06);
+        color: var(--text-dark); font-weight: 700; cursor: pointer;
+    }
+    .qty-input { width: 70px !important; text-align: center; }
+    .service-info {
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: grid;
+        gap: 0.45rem;
+        color: var(--text-mid);
+        font-size: 0.88rem;
+    }
+    .service-info i { color: var(--emerald-bright); width: 20px; }
+    .specs-table-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 0.75rem;
+    }
+    .spec-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .spec-item-label { color: var(--text-light); font-size: 0.86rem; font-weight: 600; }
+    .spec-item-value { color: var(--text-dark); font-size: 0.88rem; font-weight: 700; text-align: right; }
+    .related-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 1.25rem; }
+    .lightbox-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+        background: rgba(2, 8, 5, 0.92);
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+    }
+    .lightbox-modal.open { display: flex; }
+    .lightbox-modal img { max-width: 92vw; max-height: 88vh; border-radius: 16px; object-fit: contain; }
+    .lightbox-close {
+        position: absolute; top: 20px; right: 24px;
+        background: rgba(255, 255, 255, 0.12); border: none; color: #fff;
+        width: 42px; height: 42px; border-radius: 50%; font-size: 1.5rem; cursor: pointer;
+    }
+    @media (max-width: 900px) {
+        .product-detail-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const qtyInput = document.getElementById('qty');
-        if (!qtyInput) return;
+document.addEventListener('DOMContentLoaded', function() {
+    const qtyInput = document.getElementById('qty');
+    let maxQty = qtyInput ? (parseInt(qtyInput.getAttribute('max')) || 999) : 0;
 
-        const max = parseInt(qtyInput.getAttribute('max')) || 999;
-
-        function changeQty(delta) {
-            let val = parseInt(qtyInput.value) || 1;
-            val += delta;
-            if (val < 1) val = 1;
-            if (val > max) val = max;
+    document.querySelectorAll('.qty-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (!qtyInput) return;
+            const delta = parseInt(this.getAttribute('data-delta')) || 0;
+            let val = (parseInt(qtyInput.value) || 1) + delta;
+            val = Math.max(1, Math.min(maxQty, val));
             qtyInput.value = val;
-        }
-
-        document.querySelectorAll('.qty-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const delta = parseInt(this.getAttribute('data-delta')) || 0;
-                changeQty(delta);
-            });
         });
     });
+
+    // Gallery thumbnail switching & zoom
+    const zoomBox = document.getElementById('mainImageZoomBox');
+    const mainImg = document.getElementById('mainProductImage');
+    const lightbox = document.getElementById('imageLightbox');
+    const lightboxImg = document.getElementById('lightboxImage');
+
+    document.querySelectorAll('.gallery-thumb-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.gallery-thumb-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const src = this.getAttribute('data-image');
+            if (mainImg) mainImg.src = src;
+            if (lightboxImg) lightboxImg.src = src;
+        });
+    });
+
+    if (zoomBox && mainImg) {
+        zoomBox.addEventListener('mousemove', function(e) {
+            if (window.innerWidth < 768) return;
+            const rect = zoomBox.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            mainImg.style.transformOrigin = `${x}% ${y}%`;
+            zoomBox.classList.add('zooming');
+        });
+        zoomBox.addEventListener('mouseleave', function() {
+            zoomBox.classList.remove('zooming');
+        });
+        zoomBox.addEventListener('click', function() {
+            if (lightbox && lightboxImg) {
+                lightboxImg.src = mainImg.src;
+                lightbox.classList.add('open');
+            }
+        });
+    }
+
+    document.getElementById('closeLightbox')?.addEventListener('click', () => lightbox?.classList.remove('open'));
+    lightbox?.addEventListener('click', function(e) {
+        if (e.target === lightbox) lightbox.classList.remove('open');
+    });
+
+    // Variant selection
+    document.querySelectorAll('.variant-pill').forEach(pill => {
+        pill.addEventListener('click', function() {
+            document.querySelectorAll('.variant-pill').forEach(p => p.classList.remove('active'));
+            this.classList.add('active');
+
+            const vId = this.getAttribute('data-variant-id');
+            const vPrice = parseFloat(this.getAttribute('data-price')) || 0;
+            const vStock = parseInt(this.getAttribute('data-stock')) || 0;
+            const vSku = this.getAttribute('data-sku');
+
+            const hiddenVariant = document.getElementById('selectedVariantId');
+            if (hiddenVariant) hiddenVariant.value = vId;
+
+            const priceEl = document.getElementById('displayPrice');
+            if (priceEl) priceEl.textContent = 'TShs ' + Math.round(vPrice).toLocaleString();
+
+            const skuEl = document.getElementById('displaySku');
+            if (skuEl && vSku) skuEl.textContent = vSku;
+
+            maxQty = vStock;
+            if (qtyInput) {
+                qtyInput.max = vStock;
+                if (parseInt(qtyInput.value) > vStock) qtyInput.value = Math.max(1, vStock);
+            }
+        });
+    });
+});
 </script>
 @endsection

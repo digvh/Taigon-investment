@@ -15,20 +15,46 @@ class Product extends Model
         'name',
         'description',
         'price',
+        'discount_price',
         'quantity',
         'category',
         'image',
         'brand',
         'model',
+        'sku',
+        'barcode',
+        'slug',
         'warranty_months',
         'status',
+        'is_featured',
+        'is_new_arrival',
+        'view_count',
+        'sales_count',
     ];
 
     protected $casts = [
         'price'             => 'decimal:2',
+        'discount_price'    => 'decimal:2',
         'quantity'          => 'integer',
         'warranty_months'   => 'integer',
+        'is_featured'       => 'boolean',
+        'is_new_arrival'    => 'boolean',
+        'view_count'        => 'integer',
+        'sales_count'       => 'integer',
     ];
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field) {
+            return $this->where($field, $value)->firstOrFail();
+        }
+
+        if (is_numeric($value)) {
+            return $this->where('id', (int) $value)->firstOrFail();
+        }
+
+        return $this->where('slug', $value)->firstOrFail();
+    }
 
     // ============================================================
     // Relationships
@@ -52,6 +78,26 @@ class Product extends Model
     public function stockMovements()
     {
         return $this->hasMany(StockMovement::class);
+    }
+
+    public function images()
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function specifications()
+    {
+        return $this->hasMany(ProductSpecification::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function variants()
+    {
+        return $this->hasMany(ProductVariant::class)->orderBy('id');
+    }
+
+    public function activeVariants()
+    {
+        return $this->hasMany(ProductVariant::class)->where('is_active', true)->orderBy('id');
     }
 
     // ============================================================
@@ -99,8 +145,40 @@ class Product extends Model
     {
         return $query->where(function (Builder $q) use ($searchTerm) {
             $q->whereLike('name', "%{$searchTerm}%")
-                ->orWhereLike('description', "%{$searchTerm}%");
+                ->orWhereLike('description', "%{$searchTerm}%")
+                ->orWhereLike('brand', "%{$searchTerm}%")
+                ->orWhereLike('model', "%{$searchTerm}%")
+                ->orWhereLike('sku', "%{$searchTerm}%")
+                ->orWhereLike('barcode', "%{$searchTerm}%")
+                ->orWhereHas('specifications', function (Builder $sq) use ($searchTerm) {
+                    $sq->whereLike('spec_value', "%{$searchTerm}%");
+                });
         });
+    }
+
+    public function scopeFeatured(Builder $query): Builder
+    {
+        return $query->where('is_featured', true);
+    }
+
+    public function scopeNewArrivals(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->where('is_new_arrival', true)
+                ->orWhere('created_at', '>=', now()->subDays(30));
+        });
+    }
+
+    public function scopeOnSale(Builder $query): Builder
+    {
+        return $query->whereNotNull('discount_price')
+            ->where('discount_price', '>', 0)
+            ->whereColumn('discount_price', '<', 'price');
+    }
+
+    public function scopeBestSellers(Builder $query): Builder
+    {
+        return $query->orderByDesc('sales_count')->orderByDesc('id');
     }
 
     // ============================================================
@@ -145,6 +223,46 @@ class Product extends Model
     public function getIsInStockAttribute(): bool
     {
         return $this->quantity > 0 && $this->status === 'active';
+    }
+
+    public function getHasDiscountAttribute(): bool
+    {
+        return $this->discount_price !== null
+            && (float) $this->discount_price > 0
+            && (float) $this->discount_price < (float) $this->price;
+    }
+
+    public function getEffectivePriceAttribute(): float
+    {
+        return $this->has_discount ? (float) $this->discount_price : (float) $this->price;
+    }
+
+    public function getDiscountPercentageAttribute(): int
+    {
+        if (!$this->has_discount || (float) $this->price <= 0) {
+            return 0;
+        }
+        return (int) round((((float) $this->price - (float) $this->discount_price) / (float) $this->price) * 100);
+    }
+
+    public function getGalleryUrlsAttribute(): array
+    {
+        $urls = [];
+        if ($this->image) {
+            $urls[] = $this->image_url;
+        }
+        if ($this->relationLoaded('images') || $this->images()->exists()) {
+            foreach ($this->images as $img) {
+                $url = $img->url;
+                if (!in_array($url, $urls, true)) {
+                    $urls[] = $url;
+                }
+            }
+        }
+        if (empty($urls)) {
+            $urls[] = asset('images/placeholder.svg');
+        }
+        return $urls;
     }
 
     /**

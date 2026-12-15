@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\ProductVariant;
 use App\Models\StockMovement;
 use App\Events\OrderCreated;
 use App\Models\Product;
@@ -24,16 +25,33 @@ class OrderService
     {
         DB::beginTransaction();
         try {
-            // Validate stock and lock product rows before creating order items
+            // Validate stock and lock product/variant rows before creating order items
             $lockedProducts = [];
+            $lockedVariants = [];
             $total = 0;
             foreach ($cartItems as $item) {
                 $product = Product::where('id', $item->product_id)->lockForUpdate()->firstOrFail();
-                if ($product->quantity < $item->quantity) {
-                    throw new \RuntimeException("Insufficient stock for {$product->name}. Available: {$product->quantity}");
+                $variant = null;
+
+                if (!empty($item->variant_id)) {
+                    $variant = ProductVariant::where('id', $item->variant_id)
+                        ->where('product_id', $product->id)
+                        ->lockForUpdate()
+                        ->firstOrFail();
+                    if ($variant->stock_quantity < $item->quantity) {
+                        throw new \RuntimeException("Insufficient stock for {$product->name} ({$variant->name}). Available: {$variant->stock_quantity}");
+                    }
+                    $lockedVariants[$item->id] = $variant;
+                    $unitPrice = (float) $variant->price;
+                } else {
+                    if ($product->quantity < $item->quantity) {
+                        throw new \RuntimeException("Insufficient stock for {$product->name}. Available: {$product->quantity}");
+                    }
+                    $unitPrice = $product->effective_price;
                 }
+
                 $lockedProducts[$item->product_id] = $product;
-                $total += $product->price * $item->quantity;
+                $total += $unitPrice * $item->quantity;
             }
 
             // Create order
@@ -57,16 +75,26 @@ class OrderService
             // Create order items & update stock atomically
             foreach ($cartItems as $item) {
                 $product = $lockedProducts[$item->product_id];
+                $variant = $lockedVariants[$item->id] ?? null;
+                $unitPrice = $variant ? (float) $variant->price : $product->effective_price;
 
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $product->id,
+                    'variant_id' => $variant?->id,
+                    'variant_name' => $variant?->name,
                     'quantity' => $item->quantity,
-                    'price' => $product->price,
+                    'price' => $unitPrice,
                 ]);
 
+                if ($variant) {
+                    $variant->stock_quantity = max(0, $variant->stock_quantity - $item->quantity);
+                    $variant->save();
+                }
+
                 $oldQty = $product->quantity;
-                $product->quantity -= $item->quantity;
+                $product->quantity = max(0, $product->quantity - $item->quantity);
+                $product->sales_count = (int) $product->sales_count + $item->quantity;
                 $product->save();
 
                 StockMovement::create([
@@ -75,7 +103,7 @@ class OrderService
                     'type' => 'out',
                     'reference_type' => 'order',
                     'reference_id' => $order->id,
-                    'notes' => "Order #{$order->id} - {$product->name}",
+                    'notes' => "Order #{$order->id} - {$product->name}" . ($variant ? " ({$variant->name})" : ''),
                     'previous_quantity' => $oldQty,
                     'new_quantity' => $product->quantity,
                     'performed_by' => $userId,

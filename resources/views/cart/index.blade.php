@@ -41,6 +41,11 @@
                                         {{ $item->product->name }}
                                     </a>
                                 </h3>
+                                @if($item->variant)
+                                    <span style="display:block; font-size:0.78rem; color: var(--emerald-bright); margin-bottom:0.2rem;">
+                                        <i class="fas fa-sliders-h"></i> {{ $item->variant->name }}
+                                    </span>
+                                @endif
                                 <span class="cart-item-category">
                                     <i class="fas fa-folder"></i> {{ $item->product->category }}
                                 </span>
@@ -53,18 +58,18 @@
                         </div>
 
                         <div class="cart-item-price">
-                            TShs {{ number_format($item->product->price, 0) }}
+                            TShs {{ number_format($item->unit_price, 0) }}
                         </div>
 
                         <div class="cart-item-quantity">
-                            <form action="{{ route('cart.update', $item) }}" method="POST" class="qty-form" data-max="{{ $item->product->quantity }}">
+                            <form action="{{ route('cart.update', $item) }}" method="POST" class="qty-form" data-max="{{ $item->variant ? $item->variant->stock_quantity : $item->product->quantity }}">
                                 @csrf
                                 @method('PUT')
                                 <button type="button" class="qty-btn qty-minus">
                                     <i class="fas fa-minus"></i>
                                 </button>
                                 <input type="number" name="quantity" value="{{ $item->quantity }}"
-                                       min="1" max="{{ $item->product->quantity }}"
+                                       min="1" max="{{ $item->variant ? $item->variant->stock_quantity : $item->product->quantity }}"
                                        class="qty-input">
                                 <button type="button" class="qty-btn qty-plus">
                                     <i class="fas fa-plus"></i>
@@ -73,7 +78,7 @@
                         </div>
 
                         <div class="cart-item-subtotal">
-                            TShs {{ number_format($item->quantity * $item->product->price, 0) }}
+                            TShs {{ number_format($item->quantity * $item->unit_price, 0) }}
                         </div>
 
                         <div class="cart-item-actions">

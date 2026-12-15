@@ -396,19 +396,64 @@
             </ul>
         </div>
 
-        <!-- Price Filter -->
+        <!-- Price & Technical Spec Filters -->
         <div class="card">
             <div class="card-header">
-                <i class="fas fa-tag"></i> Price Range
+                <i class="fas fa-sliders-h"></i> Refine Catalog
             </div>
             <div class="filter-area">
                 <form method="GET" action="{{ route('products.index') }}">
                     @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
-                    <div class="filter-row">
-                        <input type="number" name="min_price" placeholder="Min" value="{{ request('min_price') }}">
-                        <input type="number" name="max_price" placeholder="Max" value="{{ request('max_price') }}">
+                    @if(request('collection')) <input type="hidden" name="collection" value="{{ request('collection') }}"> @endif
+
+                    <div style="margin-bottom:0.85rem;">
+                        <input type="text" name="search" placeholder="Search model, SKU, specs..." value="{{ request('search') }}">
                     </div>
-                    <button type="submit" class="btn-primary filter-btn">Apply Filter</button>
+
+                    @if(isset($brands) && $brands->count() > 0)
+                        <div style="margin-bottom:0.85rem;">
+                            <select name="brand">
+                                <option value="">All Brands</option>
+                                @foreach($brands as $brandName)
+                                    <option value="{{ $brandName }}" {{ request('brand') == $brandName ? 'selected' : '' }}>
+                                        {{ $brandName }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+
+                    <div class="filter-row">
+                        <input type="number" name="min_price" placeholder="Min Price" value="{{ request('min_price') }}">
+                        <input type="number" name="max_price" placeholder="Max Price" value="{{ request('max_price') }}">
+                    </div>
+
+                    <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.85rem; font-size:0.85rem; cursor:pointer;">
+                        <input type="checkbox" name="in_stock" value="1" {{ request('in_stock') ? 'checked' : '' }} style="width:auto;">
+                        In Stock Only
+                    </label>
+
+                    @if(!empty($specOptions))
+                        <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:0.85rem; margin-bottom:0.85rem; display:grid; gap:0.65rem;">
+                            @foreach($specOptions as $specKey => $specGroup)
+                                <div>
+                                    <label style="font-size:0.78rem; color:var(--text-light); display:block; margin-bottom:0.25rem;">
+                                        {{ $specGroup['label'] }}
+                                    </label>
+                                    <select name="spec[{{ $specKey }}]">
+                                        <option value="">Any {{ $specGroup['label'] }}</option>
+                                        @foreach($specGroup['values'] as $specVal)
+                                            <option value="{{ $specVal }}" {{ request("spec.{$specKey}") == $specVal ? 'selected' : '' }}>
+                                                {{ $specVal }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <button type="submit" class="btn-primary filter-btn">Apply Filters</button>
                     <a href="{{ route('products.index') }}" class="clear-link">Clear All</a>
                 </form>
             </div>
@@ -417,6 +462,16 @@
 
     <!-- Main Content -->
     <div class="product-main">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+            @foreach(['' => 'All', 'featured' => 'Featured', 'new_arrivals' => 'New Arrivals', 'best_sellers' => 'Best Sellers', 'on_sale' => 'On Sale'] as $colKey => $colLabel)
+                <a href="{{ route('products.index', array_merge(request()->except('collection', 'page'), $colKey ? ['collection' => $colKey] : [])) }}"
+                   class="nav-link {{ request('collection', '') === $colKey ? 'active' : '' }}"
+                   style="border:1px solid rgba(255,255,255,0.12);">
+                    {{ $colLabel }}
+                </a>
+            @endforeach
+        </div>
+
         <!-- Filter Bar -->
         <div class="filter-bar">
             <div class="count">
@@ -425,10 +480,17 @@
             <div>
                 <form method="GET" action="{{ route('products.index') }}" style="display:inline;">
                     @foreach(request()->except('sort') as $key => $value)
-                        <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                        @if(is_array($value))
+                            @foreach($value as $subKey => $subVal)
+                                <input type="hidden" name="{{ $key }}[{{ $subKey }}]" value="{{ $subVal }}">
+                            @endforeach
+                        @else
+                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                        @endif
                     @endforeach
                     <select name="sort" onchange="this.form.submit()" class="sort-select">
                         <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Latest First</option>
+                        <option value="best_selling" {{ request('sort') == 'best_selling' ? 'selected' : '' }}>Best Selling</option>
                         <option value="price_asc" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
                         <option value="price_desc" {{ request('sort') == 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
                         <option value="name_asc" {{ request('sort') == 'name_asc' ? 'selected' : '' }}>Name: A to Z</option>

@@ -41,14 +41,14 @@ class OrderController extends Controller
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
-        $cartItems = $user->cart()->with('product')->get();
+        $cartItems = $user->cart()->with(['product', 'variant'])->get();
 
         if ($cartItems->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
         $total = $cartItems->sum(function ($item) {
-            return $item->quantity * $item->product->price;
+            return $item->quantity * $item->unit_price;
         });
 
         return view('orders.create', compact('cartItems', 'total', 'user'));
@@ -71,7 +71,7 @@ class OrderController extends Controller
         $user = Auth::user();
 
         // Get cart items (pass Collection directly, NOT toArray())
-        $cartItems = $user->cart()->with('product')->get();
+        $cartItems = $user->cart()->with(['product', 'variant'])->get();
 
         if ($cartItems->isEmpty()) {
             return back()->with('error', 'Your cart is empty.');

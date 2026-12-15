@@ -87,6 +87,8 @@
                     <small style="color: var(--text-light);">Current image: {{ $product->image ?? 'None' }}</small>
                 </div>
 
+                @include('admin.products._advanced_fields', ['product' => $product])
+
                 <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1.5rem;">
                     <button type="submit" class="btn-primary">
                         <i class="fas fa-save"></i> Save Changes

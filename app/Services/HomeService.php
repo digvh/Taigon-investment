@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
-use App\Models\Order;
 use Illuminate\Support\Facades\Cache;
 
 class HomeService
@@ -20,10 +20,39 @@ class HomeService
         });
 
         $featuredProducts = Cache::remember('home_featured_products', 3600, function () {
-            return Product::with('category')
+            $featured = Product::with(['category', 'images'])
                 ->where('status', 'active')
+                ->featured()
                 ->latest()
                 ->take(8)
+                ->get();
+
+            if ($featured->isEmpty()) {
+                return Product::with(['category', 'images'])
+                    ->where('status', 'active')
+                    ->latest()
+                    ->take(8)
+                    ->get();
+            }
+
+            return $featured;
+        });
+
+        $newArrivals = Cache::remember('home_new_arrivals', 3600, function () {
+            return Product::with(['category', 'images'])
+                ->where('status', 'active')
+                ->newArrivals()
+                ->latest()
+                ->take(4)
+                ->get();
+        });
+
+        $bestSellers = Cache::remember('home_best_sellers', 3600, function () {
+            return Product::with(['category', 'images'])
+                ->where('status', 'active')
+                ->where('sales_count', '>', 0)
+                ->bestSellers()
+                ->take(4)
                 ->get();
         });
 
@@ -36,6 +65,8 @@ class HomeService
             ];
         });
 
-        return compact('categories', 'featuredProducts', 'stats');
+        $recentlyViewed = app(ProductService::class)->getRecentlyViewedProducts([], 4);
+
+        return compact('categories', 'featuredProducts', 'newArrivals', 'bestSellers', 'recentlyViewed', 'stats');
     }
 }

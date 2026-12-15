@@ -408,6 +408,63 @@
     @endif
 </section>
 
+<!-- New Arrivals -->
+@if(isset($newArrivals) && $newArrivals->count() > 0)
+<section class="section">
+    <div class="section-header tg-reveal">
+        <div>
+            <h2>New Arrivals</h2>
+            <p>Freshly stocked enterprise IT hardware and accessories</p>
+        </div>
+        <a href="{{ route('products.index', ['collection' => 'new_arrivals']) }}" class="btn-secondary">
+            View New Arrivals <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    <div class="product-grid">
+        @foreach($newArrivals as $product)
+            @include('partials.product-card', ['product' => $product, 'staggerIndex' => $loop->index % 4])
+        @endforeach
+    </div>
+</section>
+@endif
+
+<!-- Best Sellers (Based on Real Orders) -->
+@if(isset($bestSellers) && $bestSellers->count() > 0)
+<section class="section">
+    <div class="section-header tg-reveal">
+        <div>
+            <h2>Best Sellers</h2>
+            <p>Most ordered hardware across Tanzania</p>
+        </div>
+        <a href="{{ route('products.index', ['collection' => 'best_sellers']) }}" class="btn-secondary">
+            View Best Sellers <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    <div class="product-grid">
+        @foreach($bestSellers as $product)
+            @include('partials.product-card', ['product' => $product, 'staggerIndex' => $loop->index % 4])
+        @endforeach
+    </div>
+</section>
+@endif
+
+<!-- Recently Viewed -->
+@if(isset($recentlyViewed) && $recentlyViewed->count() > 0)
+<section class="section">
+    <div class="section-header tg-reveal">
+        <div>
+            <h2>Recently Viewed</h2>
+            <p>Pick up right where you left off</p>
+        </div>
+    </div>
+    <div class="product-grid">
+        @foreach($recentlyViewed as $product)
+            @include('partials.product-card', ['product' => $product, 'staggerIndex' => $loop->index % 4])
+        @endforeach
+    </div>
+</section>
+@endif
+
 <!-- Services -->
 <section class="section">
     <div class="section-header tg-reveal">

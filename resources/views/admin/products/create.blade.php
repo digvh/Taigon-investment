@@ -93,6 +93,8 @@
                     </div>
                 </div>
 
+                @include('admin.products._advanced_fields', ['product' => null])
+
                 <div class="form-actions">
                     <button type="submit" class="btn-primary">
                         <i class="fas fa-save"></i> Create Product

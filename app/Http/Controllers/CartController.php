@@ -54,14 +54,16 @@ class CartController extends Controller
 
         $request->validate([
             'product_id' => 'required|exists:products,id',
+            'variant_id' => 'nullable|integer|exists:product_variants,id',
             'quantity' => 'required|integer|min:1',
         ]);
 
         try {
             $this->cartService->addItem(
                 Auth::id(),
-                (int)$request->product_id,
-                (int)$request->quantity
+                (int) $request->product_id,
+                (int) $request->quantity,
+                $request->filled('variant_id') ? (int) $request->variant_id : null
             );
             session(['cart_count' => Cart::getTotalItems(Auth::id())]);
 

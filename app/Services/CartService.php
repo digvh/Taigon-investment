@@ -4,38 +4,55 @@ namespace App\Services;
 
 use App\Models\Cart;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Support\Facades\Cache;
 
 class CartService
 {
     public function getCartData(int $userId)
     {
-        $items = Cart::with('product')
+        $items = Cart::with(['product.images', 'variant'])
             ->where('user_id', $userId)
             ->get();
 
         $total = $items->sum(function ($item) {
-            return $item->quantity * $item->product->price;
+            return $item->quantity * $item->unit_price;
         });
 
         return ['items' => $items, 'total' => $total];
     }
 
-    public function addItem(int $userId, int $productId, int $quantity)
+    public function addItem(int $userId, int $productId, int $quantity, ?int $variantId = null)
     {
         $product = Product::findOrFail($productId);
+        $variant = null;
 
-        if ($product->quantity < $quantity) {
+        if ($variantId !== null) {
+            $variant = ProductVariant::where('id', $variantId)
+                ->where('product_id', $product->id)
+                ->where('is_active', true)
+                ->firstOrFail();
+        }
+
+        $availableStock = $variant ? $variant->stock_quantity : $product->quantity;
+        if ($availableStock < $quantity) {
             throw new \Exception('Not enough stock available.');
         }
 
-        $cartItem = Cart::where('user_id', $userId)
-            ->where('product_id', $productId)
-            ->first();
+        $cartQuery = Cart::where('user_id', $userId)
+            ->where('product_id', $productId);
+
+        if ($variantId !== null) {
+            $cartQuery->where('variant_id', $variantId);
+        } else {
+            $cartQuery->whereNull('variant_id');
+        }
+
+        $cartItem = $cartQuery->first();
 
         if ($cartItem) {
             $newQuantity = $cartItem->quantity + $quantity;
-            if ($product->quantity < $newQuantity) {
+            if ($availableStock < $newQuantity) {
                 throw new \Exception('Not enough stock available.');
             }
             $cartItem->update(['quantity' => $newQuantity]);
@@ -43,6 +60,7 @@ class CartService
             Cart::create([
                 'user_id' => $userId,
                 'product_id' => $productId,
+                'variant_id' => $variantId,
                 'quantity' => $quantity,
             ]);
         }
@@ -52,8 +70,8 @@ class CartService
 
     public function updateQuantity(Cart $cart, int $quantity)
     {
-        $product = $cart->product;
-        if ($product->quantity < $quantity) {
+        $availableStock = $cart->variant ? $cart->variant->stock_quantity : $cart->product->quantity;
+        if ($availableStock < $quantity) {
             throw new \Exception('Not enough stock available.');
         }
         $cart->update(['quantity' => $quantity]);

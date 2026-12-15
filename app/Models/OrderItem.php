@@ -12,11 +12,14 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
+        'variant_id',
+        'variant_name',
         'quantity',
         'price',
     ];
 
     protected $casts = [
+        'variant_id' => 'integer',
         'quantity' => 'integer',
         'price' => 'decimal:2',
     ];
@@ -30,6 +33,11 @@ class OrderItem extends Model
     public function product()
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function variant()
+    {
+        return $this->belongsTo(ProductVariant::class, 'variant_id');
     }
 
     // Accessors

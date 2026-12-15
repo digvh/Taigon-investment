@@ -22,8 +22,18 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $filters = $request->only(['category', 'min_price', 'max_price', 'sort']);
-        $perPage = $request->get('per_page', 12);
+        $filters = $request->only([
+            'category',
+            'brand',
+            'in_stock',
+            'collection',
+            'min_price',
+            'max_price',
+            'sort',
+            'search',
+            'spec',
+        ]);
+        $perPage = (int) $request->get('per_page', 12);
 
         $products = $this->productService->getActiveProducts($filters, $perPage);
         $categories = Cache::remember('active_categories', 86400, function () {
@@ -35,6 +45,9 @@ class ProductController extends Controller
         $activeProductCount = Cache::remember('products_active_count', 3600, function () {
             return Product::where('status', 'active')->count();
         });
+        $filterOptions = $this->productService->getFilterOptions($filters['category'] ?? null);
+        $brands = $filterOptions['brands'];
+        $specOptions = $filterOptions['specOptions'];
 
         if ($request->ajax()) {
             return response()->json([
@@ -46,7 +59,7 @@ class ProductController extends Controller
             ]);
         }
 
-        return view('products.index', compact('products', 'categories', 'activeProductCount'));
+        return view('products.index', compact('products', 'categories', 'activeProductCount', 'brands', 'specOptions'));
     }
 
     /**
@@ -54,10 +67,22 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        $product->load('category');
-        $related = $this->productService->getRelatedProducts($product, 4);
+        $product->load(['category', 'images', 'specifications', 'activeVariants']);
+        $product->increment('view_count');
 
-        return view('products.show', compact('product', 'related'));
+        // Record recently viewed products in session (max 8)
+        $recentIds = collect(session('recently_viewed_products', []))
+            ->reject(fn ($id) => (int) $id === (int) $product->id)
+            ->prepend($product->id)
+            ->take(8)
+            ->values()
+            ->all();
+        session(['recently_viewed_products' => $recentIds]);
+
+        $related = $this->productService->getRelatedProducts($product, 4);
+        $recentlyViewed = $this->productService->getRecentlyViewedProducts([$product->id], 4);
+
+        return view('products.show', compact('product', 'related', 'recentlyViewed'));
     }
 
     /**
@@ -65,14 +90,14 @@ class ProductController extends Controller
      */
     public function search(Request $request)
     {
-        $query = trim($request->get('query'));
+        $query = trim((string) $request->get('query'));
 
         // AJAX suggestion endpoint
         if ($request->has('suggest')) {
             if (strlen($query) < 2) {
                 return response()->json([]);
             }
-            $products = Product::whereLike('name', "%{$query}%")
+            $products = Product::search($query)
                 ->where('status', 'active')
                 ->limit(10)
                 ->get(['id', 'name']);
@@ -83,12 +108,10 @@ class ProductController extends Controller
         $version = \App\Services\CacheService::getProductCacheVersion();
         $cacheKey = 'search_v' . $version . '_' . md5($query . '_' . $request->get('page', 1));
         $products = Cache::remember($cacheKey, 1800, function () use ($query) {
-            return Product::where(function ($q) use ($query) {
-                $q->whereLike('name', "%{$query}%")
-                  ->orWhereLike('description', "%{$query}%");
-            })
-            ->where('status', 'active')
-            ->paginate(12);
+            return Product::with('images')
+                ->search($query)
+                ->where('status', 'active')
+                ->paginate(12);
         });
 
         return view('products.search', compact('products', 'query'));
