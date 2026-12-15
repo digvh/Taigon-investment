@@ -203,50 +203,122 @@ ul {
 }
 
 .logo-area {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.8rem;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    transition: transform 0.25s ease, filter 0.25s ease;
 }
 
-.logo-badge {
-    display: flex;
+.logo-desktop-mark {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    padding: 4px 8px;
-    background: rgba(255, 255, 255, 0.94);
-    border-radius: 12px;
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
 }
 
-.logo-area img {
-    height: 36px;
+.taigon-logo-svg {
+    height: 46px;
     width: auto;
-    object-fit: contain;
     display: block;
+    overflow: visible;
 }
 
-.logo-brand {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.15;
+.logo-mobile-icon {
+    display: none;
+    height: 36px;
+    width: 36px;
+    object-fit: contain;
 }
 
-.logo-text {
-    font-size: 1.12rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #ffffff 0%, #34d399 60%, #38bdf8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+.logo-area:hover .taigon-logo-arc,
+.logo-area:hover .logo-mobile-icon {
+    filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.5));
 }
 
-.logo-sub {
-    font-size: 0.7rem;
-    color: var(--text-light);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+.taigon-logo-arc {
+    transition: filter 0.25s ease;
+}
+
+/* Introductory SVG Logo Animation (~1.8s total, plays once per session) */
+.taigon-logo-animated .taigon-logo-arc {
+    stroke-dasharray: 226;
+    stroke-dashoffset: 226;
+    animation: taigonArcDraw 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+}
+
+.taigon-logo-animated .taigon-logo-t {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: taigonTReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+
+.taigon-logo-animated .taigon-word-main {
+    opacity: 0;
+    animation: taigonWordSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
+}
+
+.taigon-logo-animated .taigon-word-sub {
+    opacity: 0;
+    animation: taigonInvestRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+}
+
+.taigon-logo-animated .taigon-word-tag {
+    opacity: 0;
+    animation: taigonTagFade 0.55s ease-out 1.25s forwards;
+}
+
+@keyframes taigonArcDraw {
+    from { stroke-dashoffset: 226; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes taigonTReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.82);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes taigonWordSlide {
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes taigonInvestRise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes taigonTagFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+html.taigon-logo-played .taigon-logo-animated .taigon-logo-arc,
+html.taigon-logo-played .taigon-logo-animated .taigon-logo-t,
+html.taigon-logo-played .taigon-logo-animated .taigon-word-main,
+html.taigon-logo-played .taigon-logo-animated .taigon-word-sub,
+html.taigon-logo-played .taigon-logo-animated .taigon-word-tag {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
 }
 
 /* Search Bar */
@@ -779,9 +851,18 @@ select option {
 /* ============================================================
    RESPONSIVE
    ============================================================ */
+@media (max-width: 960px) {
+    .taigon-logo-svg {
+        height: 40px;
+    }
+}
+
 @media (max-width: 768px) {
     .header-container {
         gap: 0.75rem;
+    }
+    .taigon-logo-svg {
+        height: 34px;
     }
     .search-wrapper {
         order: 3;
@@ -790,5 +871,123 @@ select option {
     }
     .btn-auth span {
         display: none;
+    }
+    .glass-panel,
+    .card,
+    .product-card,
+    .modern-header {
+        backdrop-filter: blur(10px) saturate(140%);
+        -webkit-backdrop-filter: blur(10px) saturate(140%);
+    }
+}
+
+@media (max-width: 380px) {
+    .logo-desktop-mark {
+        display: none;
+    }
+    .logo-mobile-icon {
+        display: block;
+    }
+}
+
+/* ============================================================
+   WEBSITE-WIDE PREMIUM ANIMATION SYSTEM
+   ============================================================ */
+html.tg-anim-ready .tg-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--tg-stagger, 0) * 65ms),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--tg-stagger, 0) * 65ms);
+    will-change: opacity, transform;
+}
+
+html.tg-anim-ready .tg-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    will-change: auto;
+}
+
+/* Interactive feedback */
+.btn-primary:active,
+.btn-secondary:active,
+.btn-auth:active,
+.btn-danger:active {
+    transform: scale(0.97);
+}
+
+button.is-loading {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+button.is-loading::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    margin-left: 0.35rem;
+    animation: tgSpin 0.65s linear infinite;
+}
+
+@keyframes tgSpin {
+    to { transform: rotate(360deg); }
+}
+
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: rgba(16, 185, 129, 0.06);
+}
+
+.footer-logo-link {
+    display: inline-block;
+    transition: opacity 0.25s ease, filter 0.25s ease;
+    opacity: 0.92;
+}
+
+.footer-logo-link:hover {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.35));
+}
+
+html.tg-low-power .glass-panel,
+html.tg-low-power .card,
+html.tg-low-power .product-card,
+html.tg-low-power .modern-header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(8, 20, 15, 0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .taigon-logo-animated .taigon-logo-arc,
+    .taigon-logo-animated .taigon-logo-t,
+    .taigon-logo-animated .taigon-word-main,
+    .taigon-logo-animated .taigon-word-sub,
+    .taigon-logo-animated .taigon-word-tag {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+    }
+    html.tg-anim-ready .tg-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

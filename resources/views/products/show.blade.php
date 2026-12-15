@@ -6,17 +6,17 @@
 @section('content')
 <div class="product-detail-grid">
     <!-- Image -->
-    <div class="product-image-container">
+    <div class="product-image-container tg-reveal">
         <img class="lazy"
-             src="{{ asset('images/placeholder.png') }}"
+             src="{{ asset('images/placeholder.svg') }}"
              data-src="{{ $product->image_url }}"
              alt="{{ $product->name }}"
-             data-fallback="{{ asset('images/placeholder.png') }}"
+             data-fallback="{{ asset('images/placeholder.svg') }}"
              onerror="this.src = this.dataset.fallback">
     </div>
 
     <!-- Info -->
-    <div class="product-info-section">
+    <div class="product-info-section tg-reveal" style="--tg-stagger: 1;">
         <div class="product-category-badge">
             <i class="fas fa-folder"></i> {{ $product->category }}
         </div>

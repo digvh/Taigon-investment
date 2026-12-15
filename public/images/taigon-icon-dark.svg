@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-labelledby="taigon-icon-dark-title">
+  <title id="taigon-icon-dark-title">Taigon Investments Icon (Transparent Dark)</title>
+  <defs>
+    <linearGradient id="tgn-idark-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="tgn-idark-navy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="60%" stop-color="#0f3a8a"/>
+      <stop offset="100%" stop-color="#09255c"/>
+    </linearGradient>
+  </defs>
+  <path d="M 96.4 33.55 A 45 45 0 1 0 93.44 90.11"
+        fill="none"
+        stroke="url(#tgn-idark-green)"
+        stroke-width="11"
+        stroke-linecap="round"/>
+  <path d="M 25 62 C 33 46, 52 40, 74 37 C 87 35, 97 29, 102 22 C 103 33, 93 43, 76 46 C 56 50, 40 55, 25 62 Z"
+        fill="url(#tgn-idark-navy)"
+        stroke="#60a5fa"
+        stroke-opacity="0.45"
+        stroke-width="1"/>
+  <path d="M 52 53.5 L 68 49.5 L 68 91.5 L 52 95 Z"
+        fill="url(#tgn-idark-navy)"
+        stroke="#60a5fa"
+        stroke-opacity="0.45"
+        stroke-width="1"/>
+</svg>

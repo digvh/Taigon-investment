@@ -1,4 +1,4 @@
-<div class="product-card">
+<div class="product-card tg-reveal" style="--tg-stagger: {{ $staggerIndex ?? 0 }};">
     @if($product->quantity <= 5 && $product->quantity > 0)
         <span class="badge-stock low-stock">Low Stock</span>
     @elseif($product->quantity == 0)

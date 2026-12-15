@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 120" width="2300" height="600" role="img" aria-labelledby="taigon-hires-title">
+  <title id="taigon-hires-title">Taigon Investments - Flexible Technology (High Resolution)</title>
+  <defs>
+    <linearGradient id="tgn-hr-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="55%" stop-color="#009846"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="tgn-hr-navy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b3d91"/>
+      <stop offset="100%" stop-color="#00235e"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(6, 0)">
+    <path d="M 96.4 33.55 A 45 45 0 1 0 93.44 90.11"
+          fill="none"
+          stroke="url(#tgn-hr-green)"
+          stroke-width="11"
+          stroke-linecap="round"/>
+    <path d="M 25 62 C 33 46, 52 40, 74 37 C 87 35, 97 29, 102 22 C 103 33, 93 43, 76 46 C 56 50, 40 55, 25 62 Z"
+          fill="url(#tgn-hr-navy)"/>
+    <path d="M 52 53.5 L 68 49.5 L 68 91.5 L 52 95 Z"
+          fill="url(#tgn-hr-navy)"/>
+  </g>
+  <g font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">
+    <text x="128" y="58" font-size="44" font-weight="900" letter-spacing="1.5" fill="#00235e">TAIGON</text>
+    <text x="130" y="82" font-size="18.5" font-weight="700" letter-spacing="4.6" fill="#0b3d91">INVESTMENTS</text>
+    <text x="131" y="102" font-size="10.8" font-weight="600" letter-spacing="3.6" fill="#475569">FLEXIBLE TECHNOLOGY</text>
+  </g>
+</svg>

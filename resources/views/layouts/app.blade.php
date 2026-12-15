@@ -6,6 +6,21 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('meta_description', 'Taigon Investments - Flexible Technology, IT Solutions & Hardware Store Tanzania')">
     <title>@yield('title', 'Taigon Investments')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/taigon-icon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/taigon-icon.svg') }}">
+    <script>
+        (function(){
+            try {
+                if (sessionStorage.getItem('taigon_logo_played') === '1') {
+                    document.documentElement.classList.add('taigon-logo-played');
+                }
+                var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (!rm && 'IntersectionObserver' in window) {
+                    document.documentElement.classList.add('tg-anim-ready');
+                }
+            } catch (e) {}
+        })();
+    </script>
 
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +30,7 @@
 
     <!-- Emerald Glassmorphism Design System -->
     <link rel="stylesheet" href="{{ asset('css/taigon-glass.css') }}">
+    <script src="{{ asset('js/taigon-animations.js') }}" defer></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

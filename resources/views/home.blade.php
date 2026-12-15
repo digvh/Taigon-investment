@@ -200,6 +200,11 @@
         color: var(--emerald-bright);
         font-size: 1.15rem;
         flex-shrink: 0;
+        transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+    .category-tile:hover .category-icon {
+        transform: translateY(-2px) scale(1.06);
+        background: rgba(16, 185, 129, 0.25);
     }
     .category-tile h3 {
         font-size: 0.95rem;
@@ -242,6 +247,34 @@
         color: var(--emerald-bright);
         font-size: 1.35rem;
         margin-bottom: 1.1rem;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .service-card:hover .service-icon {
+        transform: translateY(-3px) scale(1.06);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    }
+    @keyframes tgHeroFadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes tgHeroVisualReveal {
+        from { opacity: 0; transform: scale(0.96); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    html.tg-anim-ready .hero-pill {
+        animation: tgHeroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+    }
+    html.tg-anim-ready .hero-copy h1 {
+        animation: tgHeroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    }
+    html.tg-anim-ready .hero-copy p {
+        animation: tgHeroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+    }
+    html.tg-anim-ready .hero-buttons {
+        animation: tgHeroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+    }
+    html.tg-anim-ready .hero-visual {
+        animation: tgHeroVisualReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
     }
     .service-card h3 {
         font-size: 1.1rem;
@@ -299,24 +332,24 @@
 
 <!-- Live Storefront Stats -->
 <section class="stats-grid">
-    <div class="stat-card">
+    <div class="stat-card tg-reveal" style="--tg-stagger: 0;">
         <i class="fas fa-layer-group"></i>
-        <div class="number">{{ $stats['categories_count'] ?? 0 }}</div>
+        <div class="number" data-countup="{{ $stats['categories_count'] ?? 0 }}">{{ $stats['categories_count'] ?? 0 }}</div>
         <div class="label">Hardware Categories</div>
     </div>
-    <div class="stat-card">
+    <div class="stat-card tg-reveal" style="--tg-stagger: 1;">
         <i class="fas fa-laptop-code"></i>
-        <div class="number">{{ $stats['products_count'] ?? 0 }}</div>
+        <div class="number" data-countup="{{ $stats['products_count'] ?? 0 }}">{{ $stats['products_count'] ?? 0 }}</div>
         <div class="label">Active Products</div>
     </div>
-    <div class="stat-card">
+    <div class="stat-card tg-reveal" style="--tg-stagger: 2;">
         <i class="fas fa-users"></i>
-        <div class="number">{{ $stats['customers_count'] ?? 0 }}+</div>
+        <div class="number" data-countup="{{ $stats['customers_count'] ?? 0 }}" data-suffix="+">{{ $stats['customers_count'] ?? 0 }}+</div>
         <div class="label">Registered Clients</div>
     </div>
-    <div class="stat-card">
+    <div class="stat-card tg-reveal" style="--tg-stagger: 3;">
         <i class="fas fa-check-double"></i>
-        <div class="number">{{ $stats['orders_count'] ?? 0 }}</div>
+        <div class="number" data-countup="{{ $stats['orders_count'] ?? 0 }}">{{ $stats['orders_count'] ?? 0 }}</div>
         <div class="label">Completed Deliveries</div>
     </div>
 </section>
@@ -324,7 +357,7 @@
 <!-- Categories -->
 @if(isset($categories) && $categories->count() > 0)
 <section class="section">
-    <div class="section-header">
+    <div class="section-header tg-reveal">
         <div>
             <h2>Browse by Category</h2>
             <p>Curated hardware and enterprise technology lines</p>
@@ -336,7 +369,7 @@
 
     <div class="categories-grid">
         @foreach($categories as $cat)
-            <a href="{{ route('products.index', ['category' => $cat->categories_name]) }}" class="category-tile">
+            <a href="{{ route('products.index', ['category' => $cat->categories_name]) }}" class="category-tile tg-reveal" style="--tg-stagger: {{ $loop->index % 4 }};">
                 <div class="category-icon">
                     <i class="fas fa-microchip"></i>
                 </div>
@@ -352,7 +385,7 @@
 
 <!-- Featured Products -->
 <section class="section">
-    <div class="section-header">
+    <div class="section-header tg-reveal">
         <div>
             <h2>Featured Hardware</h2>
             <p>Latest laptops, printers, CCTV cameras, and genuine components in stock</p>
@@ -365,11 +398,11 @@
     @if(isset($featuredProducts) && $featuredProducts->count() > 0)
         <div class="product-grid">
             @foreach($featuredProducts as $product)
-                @include('partials.product-card', ['product' => $product])
+                @include('partials.product-card', ['product' => $product, 'staggerIndex' => $loop->index % 4])
             @endforeach
         </div>
     @else
-        <div class="glass-panel" style="padding: 2.5rem; text-align: center;">
+        <div class="glass-panel tg-reveal" style="padding: 2.5rem; text-align: center;">
             <p style="color: var(--text-light);">No featured products available yet. Check back soon!</p>
         </div>
     @endif
@@ -377,7 +410,7 @@
 
 <!-- Services -->
 <section class="section">
-    <div class="section-header">
+    <div class="section-header tg-reveal">
         <div>
             <h2>Why Choose Taigon Investments</h2>
             <p>End-to-end IT infrastructure, supply, and maintenance across Tanzania</p>
@@ -385,22 +418,22 @@
     </div>
 
     <div class="services-grid">
-        <div class="service-card">
+        <div class="service-card tg-reveal" style="--tg-stagger: 0;">
             <div class="service-icon"><i class="fas fa-laptop"></i></div>
             <h3>Genuine IT Hardware</h3>
             <p>Official Dell, HP, Lenovo, Apple, and Canon equipment with verified serial numbers and local warranty.</p>
         </div>
-        <div class="service-card">
+        <div class="service-card tg-reveal" style="--tg-stagger: 1;">
             <div class="service-icon"><i class="fas fa-video"></i></div>
             <h3>CCTV &amp; Security Systems</h3>
             <p>HD &amp; 4K Hikvision and Dahua surveillance installation for offices, warehouses, and homes.</p>
         </div>
-        <div class="service-card">
+        <div class="service-card tg-reveal" style="--tg-stagger: 2;">
             <div class="service-icon"><i class="fas fa-network-wired"></i></div>
             <h3>Enterprise Networking</h3>
             <p>Structured cabling, Ubiquiti UniFi Wi-Fi, switches, and secure office router deployments.</p>
         </div>
-        <div class="service-card">
+        <div class="service-card tg-reveal" style="--tg-stagger: 3;">
             <div class="service-icon"><i class="fas fa-tools"></i></div>
             <h3>Repairs &amp; Genuine Spares</h3>
             <p>Printer rollers, power supply boards, SSD/RAM upgrades, and fast turnaround diagnostics.</p>

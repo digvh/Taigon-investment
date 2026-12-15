@@ -11,33 +11,33 @@
 
     <!-- Quick Stats -->
     <div class="stats-grid">
-        <div class="stat-card">
+        <div class="stat-card tg-reveal" style="--tg-stagger: 0;">
             <div class="stat-header">
                 <span>Total Orders</span>
                 <i class="fas fa-shopping-bag"></i>
             </div>
-            <div class="stat-value">{{ $totalOrders ?? 0 }}</div>
+            <div class="stat-value" data-countup="{{ $totalOrders ?? 0 }}">{{ $totalOrders ?? 0 }}</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card tg-reveal" style="--tg-stagger: 1;">
             <div class="stat-header">
                 <span>Pending Orders</span>
                 <i class="fas fa-clock"></i>
             </div>
-            <div class="stat-value">{{ $pendingOrders ?? 0 }}</div>
+            <div class="stat-value" data-countup="{{ $pendingOrders ?? 0 }}">{{ $pendingOrders ?? 0 }}</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card tg-reveal" style="--tg-stagger: 2;">
             <div class="stat-header">
                 <span>Completed Orders</span>
                 <i class="fas fa-check-circle"></i>
             </div>
-            <div class="stat-value">{{ $completedOrders ?? 0 }}</div>
+            <div class="stat-value" data-countup="{{ $completedOrders ?? 0 }}">{{ $completedOrders ?? 0 }}</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card tg-reveal" style="--tg-stagger: 3;">
             <div class="stat-header">
                 <span>Total Spent</span>
                 <i class="fas fa-money-bill-wave"></i>
             </div>
-            <div class="stat-value">TShs {{ number_format($totalSpent ?? 0, 0) }}</div>
+            <div class="stat-value" data-countup="{{ $totalSpent ?? 0 }}" data-prefix="TShs ">TShs {{ number_format($totalSpent ?? 0, 0) }}</div>
         </div>
     </div>
 

@@ -44,40 +44,40 @@
     <div class="admin-content">
         <!-- Stats Cards -->
         <div class="stats-grid">
-            <div class="stat-card">
+            <div class="stat-card tg-reveal" style="--tg-stagger: 0;">
                 <div class="stat-header">
                     <span>Total Orders</span>
                     <i class="fas fa-shopping-cart"></i>
                 </div>
-                <div class="stat-value">{{ $stats['total_orders'] ?? 0 }}</div>
+                <div class="stat-value" data-countup="{{ $stats['total_orders'] ?? 0 }}">{{ $stats['total_orders'] ?? 0 }}</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card tg-reveal" style="--tg-stagger: 1;">
                 <div class="stat-header">
                     <span>Completed</span>
                     <i class="fas fa-check-circle"></i>
                 </div>
-                <div class="stat-value">{{ $stats['completed_orders'] ?? 0 }}</div>
+                <div class="stat-value" data-countup="{{ $stats['completed_orders'] ?? 0 }}">{{ $stats['completed_orders'] ?? 0 }}</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card tg-reveal" style="--tg-stagger: 2;">
                 <div class="stat-header">
                     <span>Pending</span>
                     <i class="fas fa-clock"></i>
                 </div>
-                <div class="stat-value">{{ $stats['pending_orders'] ?? 0 }}</div>
+                <div class="stat-value" data-countup="{{ $stats['pending_orders'] ?? 0 }}">{{ $stats['pending_orders'] ?? 0 }}</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card tg-reveal" style="--tg-stagger: 3;">
                 <div class="stat-header">
                     <span>Products</span>
                     <i class="fas fa-box"></i>
                 </div>
-                <div class="stat-value">{{ $stats['total_products'] ?? 0 }}</div>
+                <div class="stat-value" data-countup="{{ $stats['total_products'] ?? 0 }}">{{ $stats['total_products'] ?? 0 }}</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card tg-reveal" style="--tg-stagger: 4;">
                 <div class="stat-header">
                     <span>Customers</span>
                     <i class="fas fa-users"></i>
                 </div>
-                <div class="stat-value">{{ $stats['total_customers'] ?? 0 }}</div>
+                <div class="stat-value" data-countup="{{ $stats['total_customers'] ?? 0 }}">{{ $stats['total_customers'] ?? 0 }}</div>
             </div>
             <div class="stat-card">
                 <div class="stat-header">

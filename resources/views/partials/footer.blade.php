@@ -54,6 +54,11 @@
         </div>
 
         <div class="footer-bottom">
+            <div style="margin-bottom: 0.9rem; display: flex; justify-content: center;">
+                <a href="{{ route('home') }}" class="footer-logo-link" aria-label="Taigon Investments">
+                    <img src="{{ asset('images/taigon-logo-dark.svg') }}" alt="Taigon Investments - Flexible Technology" style="height: 36px; width: auto; display: block;">
+                </a>
+            </div>
             &copy; {{ date('Y') }} Taigon Investments. All rights reserved. | IT Solutions & Hardware Store
         </div>
     </div>

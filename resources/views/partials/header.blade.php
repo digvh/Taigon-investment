@@ -1,17 +1,15 @@
 <header class="modern-header">
     <div class="container header-container">
         <!-- Logo -->
-        <a href="{{ route('home') }}" class="logo-area">
-            <span class="logo-badge">
-                <img src="{{ asset('images/taigon-logo.jpg') }}"
-                     alt="Taigon Investments"
-                     data-fallback="{{ asset('storage/log.png') }}"
-                     onerror="this.src = this.dataset.fallback">
+        <a href="{{ route('home') }}" class="logo-area" aria-label="Taigon Investments Home">
+            <span class="logo-desktop-mark">
+                @include('partials.logo', ['variant' => 'dark', 'animate' => true, 'uid' => 'header'])
             </span>
-            <span class="logo-brand">
-                <span class="logo-text">Taigon Investments</span>
-                <span class="logo-sub">Flexible Technology</span>
-            </span>
+            <img src="{{ asset('images/taigon-icon-dark.svg') }}"
+                 alt="Taigon Investments"
+                 class="logo-mobile-icon"
+                 width="36"
+                 height="36">
         </a>
 
         <!-- Search -->
@@ -103,7 +101,10 @@
                             data.forEach(item => {
                                 const div = document.createElement('div');
                                 div.className = 'suggestion-item';
-                                div.innerHTML = `<a href="/products/${item.id}">${item.name}</a>`;
+                                const link = document.createElement('a');
+                                link.href = `/products/${encodeURIComponent(item.id)}`;
+                                link.textContent = item.name;
+                                div.appendChild(link);
                                 suggestions.appendChild(div);
                             });
                         } else {

@@ -29,10 +29,10 @@
                         <div class="cart-item-product">
                             <div class="cart-item-image">
                                 <img class="lazy"
-                                     src="{{ asset('images/placeholder.png') }}"
+                                     src="{{ asset('images/placeholder.svg') }}"
                                      data-src="{{ $item->product->image_url }}"
                                      alt="{{ $item->product->name }}"
-                                     data-fallback="{{ asset('images/placeholder.png') }}"
+                                     data-fallback="{{ asset('images/placeholder.svg') }}"
                                      onerror="this.src = this.dataset.fallback">
                             </div>
                             <div class="cart-item-info">
