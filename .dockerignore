@@ -2,11 +2,11 @@
 .env
 .env.*
 !.env.example
-node_modules
-public/build
-public/hot
-public/storage
-vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/vendor
 database/database.sqlite
 storage/logs/*.log
 .idea

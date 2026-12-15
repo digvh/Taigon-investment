@@ -49,7 +49,7 @@ Thumbs.db
 storage/logs/*
 
 # Vendor
-vendor/
+/vendor/
 
 # Node
 node_modules/
