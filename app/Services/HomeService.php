@@ -21,6 +21,8 @@ class HomeService
 
         $featuredProducts = Cache::remember('home_featured_products', 3600, function () {
             $featured = Product::with(['category', 'images'])
+                ->withCount('approvedReviews')
+                ->withAvg('approvedReviews', 'rating')
                 ->where('status', 'active')
                 ->featured()
                 ->latest()
@@ -29,6 +31,8 @@ class HomeService
 
             if ($featured->isEmpty()) {
                 return Product::with(['category', 'images'])
+                    ->withCount('approvedReviews')
+                    ->withAvg('approvedReviews', 'rating')
                     ->where('status', 'active')
                     ->latest()
                     ->take(8)
@@ -40,6 +44,8 @@ class HomeService
 
         $newArrivals = Cache::remember('home_new_arrivals', 3600, function () {
             return Product::with(['category', 'images'])
+                ->withCount('approvedReviews')
+                ->withAvg('approvedReviews', 'rating')
                 ->where('status', 'active')
                 ->newArrivals()
                 ->latest()
@@ -49,6 +55,8 @@ class HomeService
 
         $bestSellers = Cache::remember('home_best_sellers', 3600, function () {
             return Product::with(['category', 'images'])
+                ->withCount('approvedReviews')
+                ->withAvg('approvedReviews', 'rating')
                 ->where('status', 'active')
                 ->where('sales_count', '>', 0)
                 ->bestSellers()

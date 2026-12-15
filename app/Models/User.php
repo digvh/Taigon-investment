@@ -82,6 +82,31 @@ class User extends Authenticatable
         return $this->hasMany(UserAddress::class);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    public function firstUnreviewedVerifiedOrderId(int $productId): ?int
+    {
+        $verifiedOrderIds = Order::where('user_id', $this->id)
+            ->whereIn('order_status', [Order::STATUS_DELIVERED, Order::STATUS_COMPLETED])
+            ->whereHas('items', fn ($q) => $q->where('product_id', $productId))
+            ->orderByDesc('id')
+            ->pluck('id');
+
+        if ($verifiedOrderIds->isEmpty()) {
+            return null;
+        }
+
+        $alreadyReviewedOrderIds = ProductReview::where('user_id', $this->id)
+            ->where('product_id', $productId)
+            ->pluck('order_id');
+
+        $eligible = $verifiedOrderIds->diff($alreadyReviewedOrderIds)->first();
+        return $eligible ? (int) $eligible : null;
+    }
+
     // Scopes
     public function scopeAdmins(Builder $query): Builder
     {

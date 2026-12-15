@@ -17,6 +17,8 @@ class ProductService
 
         return Cache::remember($cacheKey, 3600, function () use ($filters, $perPage) {
             $query = Product::with(['category', 'images', 'specifications', 'activeVariants'])
+                ->withCount('approvedReviews')
+                ->withAvg('approvedReviews', 'rating')
                 ->where('status', 'active');
 
             if (!empty($filters['category'])) {
@@ -134,6 +136,8 @@ class ProductService
                 ?? ($product->category instanceof Category ? $product->category->categories_name : $product->category);
 
             return Product::with('images')
+                ->withCount('approvedReviews')
+                ->withAvg('approvedReviews', 'rating')
                 ->where('category', $categoryName)
                 ->where('id', '!=', $product->id)
                 ->where('status', 'active')

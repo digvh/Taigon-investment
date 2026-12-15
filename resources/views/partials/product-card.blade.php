@@ -51,6 +51,14 @@
             <div style="font-size:0.74rem; color:var(--text-light);">SKU: {{ $product->sku }}</div>
         @endif
 
+        @if(($product->approved_reviews_count ?? 0) > 0)
+            <div style="display:flex; align-items:center; gap:0.35rem; font-size:0.78rem; color:#fbbf24;">
+                <i class="fas fa-star"></i>
+                <strong>{{ number_format((float) $product->approved_reviews_avg_rating, 1) }}</strong>
+                <span style="color:var(--text-light);">({{ $product->approved_reviews_count }})</span>
+            </div>
+        @endif
+
         <div class="price" style="display:flex; align-items:baseline; gap:0.5rem; flex-wrap:wrap;">
             <span>TShs {{ number_format($product->effective_price, 0) }}</span>
             @if($product->has_discount)

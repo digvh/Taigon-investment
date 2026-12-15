@@ -208,6 +208,188 @@
     </section>
 @endif
 
+<!-- Verified Customer Reviews & Ratings -->
+@php $ratingSummary = $product->rating_summary; @endphp
+<section id="reviews" class="glass-panel tg-reveal" style="padding: 1.75rem; margin-top: 2.25rem;">
+    <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem; color: var(--emerald-bright);">
+        <i class="fas fa-star"></i> Verified Customer Reviews
+    </h2>
+
+    <div class="reviews-overview-grid">
+        <div class="rating-summary-box">
+            <div class="rating-big">{{ number_format($ratingSummary['average'], 1) }}</div>
+            <div style="color:#fbbf24; margin:0.35rem 0;">
+                @for($s = 1; $s <= 5; $s++)
+                    <i class="{{ $s <= round($ratingSummary['average']) ? 'fas' : 'far' }} fa-star"></i>
+                @endfor
+            </div>
+            <div style="font-size:0.85rem; color:var(--text-light);">
+                Based on {{ $ratingSummary['count'] }} verified {{ \Illuminate\Support\Str::plural('review', $ratingSummary['count']) }}
+            </div>
+        </div>
+
+        <div class="rating-bars">
+            @foreach($ratingSummary['distribution'] as $star => $dist)
+                <div class="rating-bar-row">
+                    <span>{{ $star }} <i class="fas fa-star" style="color:#fbbf24; font-size:0.75rem;"></i></span>
+                    <div class="rating-track">
+                        <div class="rating-fill" style="width: {{ $dist['percent'] }}%;"></div>
+                    </div>
+                    <span style="text-align:right; color:var(--text-light);">{{ $dist['count'] }}</span>
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    @auth
+        @if(!empty($canReviewOrderId))
+            <form action="{{ route('reviews.store', $product) }}" method="POST" enctype="multipart/form-data" class="review-form-box">
+                @csrf
+                <h3 style="font-size:1.05rem; margin-bottom:0.85rem;">Write a Verified Review</h3>
+                <div class="form-group">
+                    <label>Your Rating *</label>
+                    <select name="rating" required style="max-width:220px;">
+                        <option value="5">5 Stars — Excellent</option>
+                        <option value="4">4 Stars — Very Good</option>
+                        <option value="3">3 Stars — Good</option>
+                        <option value="2">2 Stars — Fair</option>
+                        <option value="1">1 Star — Poor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Review Title (Optional)</label>
+                    <input type="text" name="title" maxlength="150" placeholder="Summarize your experience">
+                </div>
+                <div class="form-group">
+                    <label>Your Review *</label>
+                    <textarea name="comment" rows="3" required minlength="5" maxlength="2000" placeholder="Share how this hardware performs in real use..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Customer Photos (Optional, up to 3)</label>
+                    <input type="file" name="photos[]" accept="image/*" multiple>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-paper-plane"></i> Submit Verified Review
+                </button>
+            </form>
+        @else
+            <div style="margin:1.25rem 0; padding:0.9rem 1.1rem; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:var(--text-light); font-size:0.88rem;">
+                <i class="fas fa-shield-alt" style="color:var(--emerald-bright);"></i>
+                Only verified customers who have received this product (or have not yet reviewed their order) can submit a review.
+            </div>
+        @endif
+    @else
+        <div style="margin:1.25rem 0; padding:0.9rem 1.1rem; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); color:var(--text-light); font-size:0.88rem;">
+            <a href="{{ route('login') }}" style="color:var(--emerald-bright); font-weight:700;">Log in</a> with a verified purchase to review this product.
+        </div>
+    @endauth
+
+    <div style="display:grid; gap:1rem; margin-top:1.5rem;">
+        @forelse($product->approvedReviews as $review)
+            <article class="review-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                            <strong>{{ $review->user?->full_name ?: ($review->user?->username ?? 'Customer') }}</strong>
+                            @if($review->is_verified_purchase)
+                                <span style="padding:0.15rem 0.55rem; border-radius:999px; background:rgba(16,185,129,0.2); color:#6ee7b7; font-size:0.72rem; font-weight:700;">
+                                    <i class="fas fa-check-circle"></i> Verified Purchase
+                                </span>
+                            @endif
+                        </div>
+                        <div style="color:#fbbf24; font-size:0.85rem; margin-top:0.25rem;">
+                            @for($s = 1; $s <= 5; $s++)
+                                <i class="{{ $s <= $review->rating ? 'fas' : 'far' }} fa-star"></i>
+                            @endfor
+                            <span style="color:var(--text-light); margin-left:0.4rem; font-size:0.78rem;">{{ $review->created_at->format('M d, Y') }}</span>
+                        </div>
+                    </div>
+
+                    <details>
+                        <summary style="cursor:pointer; font-size:0.78rem; color:var(--text-light); list-style:none;">
+                            <i class="fas fa-flag"></i> Report
+                        </summary>
+                        <form action="{{ route('reviews.report', $review) }}" method="POST" style="margin-top:0.45rem; display:flex; gap:0.4rem; flex-wrap:wrap;">
+                            @csrf
+                            <select name="reason" required style="width:auto; padding:0.3rem 0.5rem; font-size:0.78rem;">
+                                <option value="Spam or misleading">Spam or misleading</option>
+                                <option value="Offensive language">Offensive language</option>
+                                <option value="Inaccurate product claim">Inaccurate claim</option>
+                            </select>
+                            <button type="submit" class="btn-danger" style="padding:0.3rem 0.65rem; font-size:0.75rem;">Submit</button>
+                        </form>
+                    </details>
+                </div>
+
+                @if($review->title)
+                    <h4 style="margin-top:0.65rem; font-size:0.98rem;">{{ $review->title }}</h4>
+                @endif
+                <p style="margin-top:0.35rem; color:var(--text-mid); line-height:1.65;">{{ $review->comment }}</p>
+
+                @if(count($review->photo_urls) > 0)
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.75rem;">
+                        @foreach($review->photo_urls as $photoUrl)
+                            <img src="{{ $photoUrl }}" alt="Customer review photo" style="width:78px; height:78px; object-fit:cover; border-radius:10px; border:1px solid rgba(255,255,255,0.14);">
+                        @endforeach
+                    </div>
+                @endif
+            </article>
+        @empty
+            <p style="color:var(--text-light);">No verified reviews yet for this product.</p>
+        @endforelse
+    </div>
+</section>
+
+<style>
+    .reviews-overview-grid {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 1.5rem;
+        align-items: center;
+        padding: 1.15rem;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .rating-summary-box { text-align: center; }
+    .rating-big { font-size: 2.5rem; font-weight: 800; color: #ffffff; line-height: 1; }
+    .rating-bars { display: grid; gap: 0.45rem; }
+    .rating-bar-row {
+        display: grid;
+        grid-template-columns: 44px 1fr 34px;
+        gap: 0.65rem;
+        align-items: center;
+        font-size: 0.82rem;
+    }
+    .rating-track {
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+    }
+    .rating-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981, #34d399);
+        border-radius: 999px;
+    }
+    .review-form-box {
+        margin-top: 1.35rem;
+        padding: 1.25rem;
+        border-radius: 14px;
+        background: rgba(16, 185, 129, 0.07);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .review-card {
+        padding: 1.15rem;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    @media (max-width: 680px) {
+        .reviews-overview-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
 <!-- Related Products -->
 @if(isset($related) && $related->count() > 0)
     <section style="margin-top: 3rem;">

@@ -67,7 +67,7 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        $product->load(['category', 'images', 'specifications', 'activeVariants']);
+        $product->load(['category', 'images', 'specifications', 'activeVariants', 'approvedReviews.user']);
         $product->increment('view_count');
 
         // Record recently viewed products in session (max 8)
@@ -81,8 +81,11 @@ class ProductController extends Controller
 
         $related = $this->productService->getRelatedProducts($product, 4);
         $recentlyViewed = $this->productService->getRecentlyViewedProducts([$product->id], 4);
+        $canReviewOrderId = auth()->check()
+            ? auth()->user()->firstUnreviewedVerifiedOrderId($product->id)
+            : null;
 
-        return view('products.show', compact('product', 'related', 'recentlyViewed'));
+        return view('products.show', compact('product', 'related', 'recentlyViewed', 'canReviewOrderId'));
     }
 
     /**

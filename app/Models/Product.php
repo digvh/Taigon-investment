@@ -100,6 +100,18 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class)->where('is_active', true)->orderBy('id');
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(ProductReview::class)->latest();
+    }
+
+    public function approvedReviews()
+    {
+        return $this->hasMany(ProductReview::class)
+            ->where('status', ProductReview::STATUS_APPROVED)
+            ->latest();
+    }
+
     // ============================================================
     // Scopes
     // ============================================================
@@ -263,6 +275,31 @@ class Product extends Model
             $urls[] = asset('images/placeholder.svg');
         }
         return $urls;
+    }
+
+    public function getRatingSummaryAttribute(): array
+    {
+        $approved = $this->relationLoaded('approvedReviews')
+            ? $this->getRelation('approvedReviews')
+            : $this->approvedReviews()->get(['rating']);
+
+        $total = $approved->count();
+        $average = $total > 0 ? round((float) $approved->avg('rating'), 1) : 0.0;
+        $distribution = [];
+
+        for ($star = 5; $star >= 1; $star--) {
+            $count = $approved->where('rating', $star)->count();
+            $distribution[$star] = [
+                'count' => $count,
+                'percent' => $total > 0 ? (int) round(($count / $total) * 100) : 0,
+            ];
+        }
+
+        return [
+            'average' => $average,
+            'count' => $total,
+            'distribution' => $distribution,
+        ];
     }
 
     /**
