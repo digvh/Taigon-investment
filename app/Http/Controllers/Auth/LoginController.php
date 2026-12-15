@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\WishlistService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -61,6 +62,7 @@ class LoginController extends Controller
 
             /** @var \App\Models\User $user */
             $user = Auth::user();
+            app(WishlistService::class)->syncGuestWishlistToUser($user->id);
 
             // 🧪 DEBUG: Log the authenticated user
             Log::info('User authenticated', [

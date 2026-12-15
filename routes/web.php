@@ -11,11 +11,13 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CompareController;
+use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\WishlistController;
 
 // ============================================
 // PUBLIC ROUTES
@@ -52,6 +54,12 @@ Route::get('/compare', [CompareController::class, 'index'])->name('compare.index
 Route::post('/compare/add', [CompareController::class, 'add'])->name('compare.add');
 Route::delete('/compare/{product}', [CompareController::class, 'remove'])->name('compare.remove');
 Route::delete('/compare', [CompareController::class, 'clear'])->name('compare.clear');
+
+// Public Wishlist (guest session + synced on auth)
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+Route::post('/wishlist/add', [WishlistController::class, 'add'])->name('wishlist.add');
+Route::delete('/wishlist/{product}', [WishlistController::class, 'remove'])->name('wishlist.remove');
+Route::post('/wishlist/{product}/move-to-cart', [WishlistController::class, 'moveToCart'])->name('wishlist.move-to-cart');
 
 // Public Order Tracking
 Route::get('/track', [OrderController::class, 'track'])->name('orders.track');
@@ -90,11 +98,19 @@ Route::middleware(['auth', 'customer'])->prefix('customer')->name('customer.')->
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
+    // Saved Delivery Addresses (customer)
+    Route::get('/addresses', [AddressController::class, 'index'])->name('addresses.index');
+    Route::post('/addresses', [AddressController::class, 'store'])->name('addresses.store');
+    Route::put('/addresses/{address}/default', [AddressController::class, 'setDefault'])->name('addresses.default');
+    Route::delete('/addresses/{address}', [AddressController::class, 'destroy'])->name('addresses.destroy');
+
     // Order routes (customer)
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/reorder', [OrderController::class, 'reorder'])->name('orders.reorder');
+    Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
     Route::get('/orders/{order}/success', [OrderController::class, 'success'])->name('orders.success');
 });
 

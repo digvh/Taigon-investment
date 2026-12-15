@@ -59,6 +59,13 @@
                     {{ count(session('compare_products', [])) }}
                 </span>
             </a>
+            @php $wishlistCount = app(\App\Services\WishlistService::class)->getCount(); @endphp
+            <a href="{{ route('wishlist.index') }}" class="nav-link {{ request()->routeIs('wishlist.*') ? 'active' : '' }}">
+                <i class="fas fa-heart"></i><span>Wishlist</span>
+                <span id="headerWishlistCount" class="nav-pill-count" style="{{ $wishlistCount > 0 ? '' : 'display:none;' }}">
+                    {{ $wishlistCount }}
+                </span>
+            </a>
             <a href="{{ route('about') }}" class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}">
                 <i class="fas fa-info-circle"></i><span>About</span>
             </a>

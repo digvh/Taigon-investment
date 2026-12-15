@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use App\Events\UserRegistered;
+use App\Services\WishlistService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -58,6 +59,7 @@ class RegisterController extends Controller
 
             event(new Registered($user));
             event(new UserRegistered($user));
+            app(WishlistService::class)->syncGuestWishlistToUser($user->id);
 
             RateLimiter::clear($throttleKey);
             Log::info('New user registered', [
@@ -96,6 +98,7 @@ class RegisterController extends Controller
 
             if ($user) {
                 Auth::login($user, true);
+                app(WishlistService::class)->syncGuestWishlistToUser($user->id);
             } else {
                 // Create new user
                 $username = explode('@', $googleUser->getEmail())[0];
@@ -122,6 +125,7 @@ class RegisterController extends Controller
                 event(new UserRegistered($user));
 
                 Auth::login($user, true);
+                app(WishlistService::class)->syncGuestWishlistToUser($user->id);
             }
 
             return redirect()->intended(route('home'));

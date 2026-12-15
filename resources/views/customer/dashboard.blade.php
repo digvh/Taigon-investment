@@ -151,9 +151,10 @@
         <div class="quick-links-card">
             <h3><i class="fas fa-link"></i> Quick Links</h3>
             <ul>
-                {{-- FIXED HERE: Using route('customer.profile') --}}
                 <li><a href="{{ route('customer.profile') }}"><i class="fas fa-user"></i> My Profile</a></li>
                 <li><a href="{{ route('customer.orders.index') }}"><i class="fas fa-list"></i> My Orders</a></li>
+                <li><a href="{{ route('customer.addresses.index') }}"><i class="fas fa-map-marker-alt"></i> Saved Addresses</a></li>
+                <li><a href="{{ route('wishlist.index') }}"><i class="fas fa-heart"></i> Saved Wishlist</a></li>
                 <li><a href="{{ route('cart.index') }}"><i class="fas fa-shopping-cart"></i> My Cart</a></li>
                 <li><a href="{{ route('orders.track') }}"><i class="fas fa-truck"></i> Track Order</a></li>
             </ul>

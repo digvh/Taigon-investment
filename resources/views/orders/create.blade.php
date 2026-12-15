@@ -23,6 +23,26 @@
             <i class="fas fa-address-card"></i> Delivery Information
         </div>
         <div style="padding: 1.5rem;">
+           @if(isset($savedAddresses) && $savedAddresses->count() > 0)
+               <div style="margin-bottom: 1.25rem; padding: 0.9rem 1rem; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+                   <label style="display:block; margin-bottom:0.45rem; font-weight:700; font-size:0.85rem; color:#0f172a;">
+                       <i class="fas fa-map-marker-alt" style="color:#059669;"></i> Quick-fill from Saved Address
+                   </label>
+                   <select id="savedAddressSelector" style="width:100%; padding:0.6rem 0.85rem; border:1.5px solid #cbd5e1; border-radius:10px; color:#0f172a; background:#fff;">
+                       <option value="">-- Choose a saved address --</option>
+                       @foreach($savedAddresses as $addr)
+                           <option value="{{ $addr->id }}"
+                                   data-name="{{ $addr->recipient_name }}"
+                                   data-phone="{{ $addr->phone }}"
+                                   data-city="{{ $addr->city }}"
+                                   data-region="{{ $addr->region }}"
+                                   data-address="{{ $addr->address_line }}">
+                               {{ $addr->label }} — {{ $addr->address_line }}, {{ $addr->city }} ({{ $addr->region }})
+                           </option>
+                       @endforeach
+                   </select>
+               </div>
+           @endif
            <form action="{{ route('customer.orders.store') }}" method="POST">
                 @csrf
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
@@ -99,8 +119,13 @@
             <div style="max-height: 300px; overflow-y: auto; margin-bottom: 1rem;">
                 @foreach($cartItems as $item)
                     <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem;">
-                        <span>{{ $item->product->name }} × {{ $item->quantity }}</span>
-                        <span>TShs {{ number_format($item->quantity * $item->product->price, 0) }}</span>
+                        <span>
+                            {{ $item->product->name }} × {{ $item->quantity }}
+                            @if($item->variant)
+                                <small style="display:block; color:#64748b;">{{ $item->variant->name }}</small>
+                            @endif
+                        </span>
+                        <span>TShs {{ number_format($item->quantity * $item->unit_price, 0) }}</span>
                     </div>
                 @endforeach
             </div>
@@ -119,4 +144,24 @@
         </div>
     </div>
 </div>
+
+<script>
+document.getElementById('savedAddressSelector')?.addEventListener('change', function() {
+    const opt = this.options[this.selectedIndex];
+    if (!opt || !opt.value) return;
+    const fullName = (opt.dataset.name || '').trim().split(/\s+/);
+    const first = fullName.shift() || '';
+    const last = fullName.join(' ');
+    const setVal = (name, val) => {
+        const el = document.querySelector(`[name="${name}"]`);
+        if (el && val !== undefined) el.value = val;
+    };
+    if (first) setVal('first_name', first);
+    if (last) setVal('last_name', last);
+    setVal('phone', opt.dataset.phone);
+    setVal('city', opt.dataset.city);
+    setVal('state', opt.dataset.region);
+    setVal('address', opt.dataset.address);
+});
+</script>
 @endsection

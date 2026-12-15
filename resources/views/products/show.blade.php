@@ -162,6 +162,13 @@
         @endif
 
         <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin:0.9rem 0;">
+            <form action="{{ route('wishlist.add') }}" method="POST" class="wishlist-add-form">
+                @csrf
+                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                <button type="submit" class="btn-secondary" style="padding:0.55rem 1rem; font-size:0.85rem;">
+                    <i class="far fa-heart"></i> Save to Wishlist
+                </button>
+            </form>
             <form action="{{ route('compare.add') }}" method="POST" class="compare-add-form">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">

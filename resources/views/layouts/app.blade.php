@@ -152,6 +152,41 @@
                     .catch(() => form.submit());
                 });
             });
+
+            document.querySelectorAll('.wishlist-add-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const btn = form.querySelector('button[type="submit"]');
+                    fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: new FormData(form)
+                    })
+                    .then(async res => {
+                        const data = await res.json();
+                        if (btn) {
+                            btn.classList.remove('is-loading');
+                            const icon = btn.querySelector('i');
+                            if (icon) {
+                                icon.classList.remove('far');
+                                icon.classList.add('fas');
+                            }
+                            btn.style.color = '#f87171';
+                            btn.style.borderColor = 'rgba(248, 113, 113, 0.55)';
+                        }
+                        const badge = document.getElementById('headerWishlistCount');
+                        if (badge && typeof data.count === 'number') {
+                            badge.textContent = data.count;
+                            badge.style.display = data.count > 0 ? 'inline-flex' : 'none';
+                        }
+                        showToast(data.message || 'Saved to wishlist.', res.ok ? 'success' : 'info');
+                    })
+                    .catch(() => form.submit());
+                });
+            });
         });
     </script>
 </body>

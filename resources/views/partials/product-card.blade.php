@@ -86,6 +86,16 @@
                     <i class="fas fa-times-circle"></i> Out of Stock
                 </button>
             @endif
+            <form action="{{ route('wishlist.add') }}" method="POST" class="wishlist-add-form">
+                @csrf
+                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                <button type="submit"
+                        class="btn-view btn-wishlist"
+                        title="Save to Wishlist"
+                        aria-label="Save {{ $product->name }} to wishlist">
+                    <i class="far fa-heart"></i>
+                </button>
+            </form>
             <form action="{{ route('compare.add') }}" method="POST" class="compare-add-form">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">

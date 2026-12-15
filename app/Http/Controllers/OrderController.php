@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\OrderRequest;
+use App\Models\Cart;
 use App\Models\Order;
+use App\Models\UserAddress;
+use App\Services\CartService;
 use App\Services\OrderService;
 use App\Events\OrderStatusChanged;
 use Illuminate\Http\Request;
@@ -51,7 +54,12 @@ class OrderController extends Controller
             return $item->quantity * $item->unit_price;
         });
 
-        return view('orders.create', compact('cartItems', 'total', 'user'));
+        $savedAddresses = UserAddress::where('user_id', $user->id)
+            ->orderByDesc('is_default')
+            ->latest()
+            ->get();
+
+        return view('orders.create', compact('cartItems', 'total', 'user', 'savedAddresses'));
     }
 
     public function show(int $orderId)
@@ -63,6 +71,66 @@ class OrderController extends Controller
             ->findOrFail($orderId);
 
         return view('customer.orders.show', compact('order'));
+    }
+
+    public function reorder(Order $order, CartService $cartService)
+    {
+        if ((int) $order->user_id !== (int) Auth::id()) {
+            abort(403);
+        }
+
+        $order->load(['items.product', 'items.variant']);
+        $added = 0;
+        $skipped = 0;
+
+        foreach ($order->items as $item) {
+            if (!$item->product || $item->product->status !== 'active') {
+                $skipped++;
+                continue;
+            }
+            try {
+                $variantId = $item->variant && $item->variant->is_active ? $item->variant_id : null;
+                $cartService->addItem(Auth::id(), $item->product_id, $item->quantity, $variantId);
+                $added++;
+            } catch (\Exception $e) {
+                $skipped++;
+            }
+        }
+
+        session(['cart_count' => Cart::getTotalItems(Auth::id())]);
+
+        if ($added === 0) {
+            return back()->with('error', 'None of the items from this order are currently available in stock.');
+        }
+
+        $msg = "{$added} item(s) added back to your cart.";
+        if ($skipped > 0) {
+            $msg .= " {$skipped} unavailable item(s) were skipped.";
+        }
+
+        return redirect()->route('cart.index')->with('success', $msg);
+    }
+
+    public function invoice(Request $request, Order $order)
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        if ((int) $order->user_id !== (int) $user->id && !$user->isAdmin()) {
+            abort(403);
+        }
+
+        $order->load(['items.product', 'items.variant', 'user']);
+
+        if ($request->boolean('download')) {
+            $html = view('orders.invoice', ['order' => $order, 'isDownload' => true])->render();
+            $filename = 'taigon-invoice-' . $order->tracking_id . '.html';
+            return response($html, 200, [
+                'Content-Type' => 'text/html; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            ]);
+        }
+
+        return view('orders.invoice', ['order' => $order, 'isDownload' => false]);
     }
 
     public function store(OrderRequest $request)

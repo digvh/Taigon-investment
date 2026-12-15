@@ -236,7 +236,12 @@
                 @foreach($order->items as $item)
                 <div class="item-row">
                     <div>
-                        <div class="item-name">{{ $item->product->name }}</div>
+                        <div class="item-name">
+                            {{ $item->product->name ?? ('Product #' . $item->product_id) }}
+                            @if($item->variant_name)
+                                <small style="display:block; color:#059669;">{{ $item->variant_name }}</small>
+                            @endif
+                        </div>
                         <div class="item-qty">Qty: {{ $item->quantity }}</div>
                     </div>
                     <div class="item-price">TShs {{ number_format($item->price, 0) }}</div>
@@ -245,6 +250,20 @@
                 <div class="total-row">
                     <span>Total</span>
                     <span>TShs {{ number_format($order->total_amount, 0) }}</span>
+                </div>
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1.25rem;">
+                    <form action="{{ route('customer.orders.reorder', $order->id) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn-primary" style="padding:0.6rem 1.15rem; font-size:0.85rem;">
+                            <i class="fas fa-redo"></i> Reorder Items
+                        </button>
+                    </form>
+                    <a href="{{ route('customer.orders.invoice', $order->id) }}" class="btn-secondary" style="padding:0.6rem 1.15rem; font-size:0.85rem; color:#0f172a; border-color:#cbd5e1;">
+                        <i class="fas fa-file-invoice"></i> View / Print Invoice
+                    </a>
+                    <a href="{{ route('customer.orders.invoice', ['order' => $order->id, 'download' => 1]) }}" class="btn-secondary" style="padding:0.6rem 1.15rem; font-size:0.85rem; color:#0f172a; border-color:#cbd5e1;">
+                        <i class="fas fa-download"></i> Download Receipt
+                    </a>
                 </div>
             </div>
 
@@ -282,7 +301,7 @@
                 @foreach($order->statusHistories as $history)
                 <div class="history-item">
                     <h4>{{ $history->new_status }}</h4>
-                    <div class="h-time">{{ $history->changed_at->format('M d, Y \a\t g:i A') }}</div>
+                    <div class="h-time">{{ $history->formatted_date }}</div>
                     @if($history->notes)
                     <div class="h-notes">"{{ $history->notes }}"</div>
                     @endif
