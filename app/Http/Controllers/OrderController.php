@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\UserAddress;
 use App\Services\CartService;
 use App\Services\OrderService;
+use App\Services\PromotionService;
 use App\Events\OrderStatusChanged;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,16 +51,19 @@ class OrderController extends Controller
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
-        $total = $cartItems->sum(function ($item) {
-            return $item->quantity * $item->unit_price;
-        });
+        $summary = app(PromotionService::class)->calculateCartSummary(
+            $cartItems,
+            $user->id,
+            session('applied_coupon_code')
+        );
+        $total = $summary['total'];
 
         $savedAddresses = UserAddress::where('user_id', $user->id)
             ->orderByDesc('is_default')
             ->latest()
             ->get();
 
-        return view('orders.create', compact('cartItems', 'total', 'user', 'savedAddresses'));
+        return view('orders.create', compact('cartItems', 'total', 'summary', 'user', 'savedAddresses'));
     }
 
     public function show(int $orderId)
@@ -146,14 +150,18 @@ class OrderController extends Controller
         }
 
         try {
+            $orderData = $request->validated();
+            $orderData['coupon_code'] = session('applied_coupon_code') ?: ($orderData['coupon_code'] ?? null);
+
             $order = $this->orderService->createOrder(
                 $user->id,
-                $request->validated(),
+                $orderData,
                 $cartItems // ✅ Pass the Collection
             );
 
-            // Clear cart after order is placed
+            // Clear cart and applied coupon after order is placed
             $user->cart()->delete();
+            session()->forget('applied_coupon_code');
             session(['cart_count' => 0]);
             Cache::forget('cart_' . $user->id);
 

@@ -1,7 +1,12 @@
 <div class="product-card tg-reveal" style="--tg-stagger: {{ $staggerIndex ?? 0 }};">
     <div style="position:absolute; top:12px; left:12px; right:12px; z-index:2; display:flex; justify-content:space-between; gap:0.4rem; pointer-events:none;">
         <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-            @if($product->has_discount)
+            @php $activePromo = $product->active_promotion; @endphp
+            @if($activePromo)
+                <span class="badge-stock" style="position:static; background:rgba(16,185,129,0.92); color:#03130d; border:none;">
+                    {{ $activePromo['promotion']->badge_text }}
+                </span>
+            @elseif($product->has_discount)
                 <span class="badge-stock" style="position:static; background:rgba(16,185,129,0.92); color:#03130d; border:none;">
                     -{{ $product->discount_percentage }}%
                 </span>
@@ -60,8 +65,9 @@
         @endif
 
         <div class="price" style="display:flex; align-items:baseline; gap:0.5rem; flex-wrap:wrap;">
-            <span>TShs {{ number_format($product->effective_price, 0) }}</span>
-            @if($product->has_discount)
+            @php $displayPrice = $product->promotional_price; @endphp
+            <span>TShs {{ number_format($displayPrice, 0) }}</span>
+            @if($displayPrice < (float) $product->price)
                 <span style="font-size:0.85rem; color:var(--text-light); text-decoration:line-through; font-weight:500;">
                     TShs {{ number_format($product->price, 0) }}
                 </span>

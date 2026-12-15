@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
+use App\Models\PromotionUsage;
 use App\Models\StockMovement;
 use App\Events\OrderCreated;
 use App\Models\Product;
@@ -28,7 +29,7 @@ class OrderService
             // Validate stock and lock product/variant rows before creating order items
             $lockedProducts = [];
             $lockedVariants = [];
-            $total = 0;
+            $subtotal = 0;
             foreach ($cartItems as $item) {
                 $product = Product::where('id', $item->product_id)->lockForUpdate()->firstOrFail();
                 $variant = null;
@@ -47,16 +48,37 @@ class OrderService
                     if ($product->quantity < $item->quantity) {
                         throw new \RuntimeException("Insufficient stock for {$product->name}. Available: {$product->quantity}");
                     }
-                    $unitPrice = $product->effective_price;
+                    $unitPrice = $product->promotional_price;
                 }
 
                 $lockedProducts[$item->product_id] = $product;
-                $total += $unitPrice * $item->quantity;
+                $subtotal += $unitPrice * $item->quantity;
             }
+
+            // Re-validate coupon server-side with row lock (never trust browser discount values)
+            $promotion = null;
+            $couponCode = null;
+            $discountAmount = 0.0;
+
+            if (!empty($orderData['coupon_code'])) {
+                $promoResult = app(PromotionService::class)->validateAndCalculateCoupon(
+                    (string) $orderData['coupon_code'],
+                    $cartItems,
+                    $userId,
+                    true
+                );
+                $promotion = $promoResult['promotion'];
+                $couponCode = $promotion->code;
+                $discountAmount = $promoResult['discount'];
+            }
+
+            $total = round(max(0.0, $subtotal - $discountAmount), 2);
 
             // Create order
             $order = Order::create([
                 'user_id' => $userId,
+                'promotion_id' => $promotion?->id,
+                'coupon_code' => $couponCode,
                 'tracking_id' => $this->generateTrackingId(),
                 'first_name' => $orderData['first_name'],
                 'last_name' => $orderData['last_name'],
@@ -67,16 +89,28 @@ class OrderService
                 'address' => $orderData['address'],
                 'order_status' => Order::STATUS_PENDING,
                 'order_date' => now(),
+                'subtotal_amount' => round($subtotal, 2),
+                'discount_amount' => $discountAmount,
                 'total_amount' => $total,
                 'notification_method' => $orderData['notification_method'] ?? 'email',
                 'notes' => $orderData['notes'] ?? null,
             ]);
 
+            if ($promotion) {
+                $promotion->increment('used_count');
+                PromotionUsage::create([
+                    'promotion_id' => $promotion->id,
+                    'user_id' => $userId,
+                    'order_id' => $order->id,
+                    'discount_amount' => $discountAmount,
+                ]);
+            }
+
             // Create order items & update stock atomically
             foreach ($cartItems as $item) {
                 $product = $lockedProducts[$item->product_id];
                 $variant = $lockedVariants[$item->id] ?? null;
-                $unitPrice = $variant ? (float) $variant->price : $product->effective_price;
+                $unitPrice = $variant ? (float) $variant->price : $product->promotional_price;
 
                 OrderItem::create([
                     'order_id' => $order->id,

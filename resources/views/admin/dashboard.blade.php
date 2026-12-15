@@ -37,6 +37,11 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.promotions.index') }}">
+                        <i class="fas fa-tags"></i> Promotions
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.reports.index') }}">
                         <i class="fas fa-chart-bar"></i> Reports
                     </a>

@@ -112,6 +112,11 @@ class Product extends Model
             ->latest();
     }
 
+    public function promotions()
+    {
+        return $this->belongsToMany(Promotion::class, 'promotion_product');
+    }
+
     // ============================================================
     // Scopes
     // ============================================================
@@ -247,6 +252,22 @@ class Product extends Model
     public function getEffectivePriceAttribute(): float
     {
         return $this->has_discount ? (float) $this->discount_price : (float) $this->price;
+    }
+
+    public function getActivePromotionAttribute(): ?array
+    {
+        return app(\App\Services\PromotionService::class)->bestAutomaticPromotionForProduct($this);
+    }
+
+    public function getPromotionalPriceAttribute(): float
+    {
+        $promo = $this->active_promotion;
+        return $promo ? (float) $promo['final_price'] : $this->effective_price;
+    }
+
+    public function getHasAnyPromotionAttribute(): bool
+    {
+        return $this->has_discount || $this->active_promotion !== null;
     }
 
     public function getDiscountPercentageAttribute(): int

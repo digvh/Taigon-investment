@@ -114,24 +114,51 @@
                     <i class="fas fa-receipt"></i> Order Summary
                 </div>
                 <div class="summary-body">
+                    @php
+                        $cartSubtotal = $summary['subtotal'] ?? $total;
+                        $cartDiscount = $summary['discount'] ?? 0;
+                        $appliedPromo = $summary['promotion'] ?? null;
+                    @endphp
                     <div class="summary-row">
                         <span>Subtotal</span>
-                        <span>TShs {{ number_format($total, 0) }}</span>
+                        <span>TShs {{ number_format($cartSubtotal, 0) }}</span>
                     </div>
+
+                    @if($cartDiscount > 0 && $appliedPromo)
+                        <div class="summary-row discount">
+                            <span>Coupon ({{ $appliedPromo->code }})</span>
+                            <span>-TShs {{ number_format($cartDiscount, 0) }}</span>
+                        </div>
+                    @endif
+
                     <div class="summary-row">
                         <span>Delivery Fee</span>
                         <span class="free-delivery">Free</span>
                     </div>
-                    @if($total >= 500000)
-                        <div class="summary-row discount">
-                            <span><i class="fas fa-gift"></i> Free Delivery</span>
-                            <span class="discount-badge">Applied</span>
-                        </div>
-                    @endif
                     <div class="summary-row total">
                         <span>Total</span>
                         <span>TShs {{ number_format($total, 0) }}</span>
                     </div>
+
+                    @auth
+                        <div style="margin: 1rem 0; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08);">
+                            @if($appliedPromo)
+                                <form action="{{ route('cart.coupon.remove') }}" method="POST" style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                                    @csrf @method('DELETE')
+                                    <span style="font-size:0.82rem; color:var(--emerald-bright);">
+                                        <i class="fas fa-ticket-alt"></i> {{ $appliedPromo->code }} applied
+                                    </span>
+                                    <button type="submit" class="btn-danger" style="padding:0.35rem 0.75rem; font-size:0.75rem;">Remove</button>
+                                </form>
+                            @else
+                                <form action="{{ route('cart.coupon.apply') }}" method="POST" style="display:flex; gap:0.5rem;">
+                                    @csrf
+                                    <input type="text" name="coupon_code" placeholder="Coupon code" required style="flex:1; padding:0.5rem 0.75rem;">
+                                    <button type="submit" class="btn-secondary" style="padding:0.5rem 0.9rem; font-size:0.82rem;">Apply</button>
+                                </form>
+                            @endif
+                        </div>
+                    @endauth
 
                     <a href="{{ route('customer.orders.create') }}" class="btn-primary checkout-btn">
                         <i class="fas fa-arrow-right"></i> Proceed to Checkout

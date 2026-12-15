@@ -23,6 +23,7 @@ class OrderRequest extends FormRequest
             'state' => 'required|string|max:50',
             'address' => 'required|string|max:500',
             'notification_method' => 'in:email,sms,whatsapp,both',
+            'coupon_code' => 'nullable|string|max:64',
         ];
     }
 

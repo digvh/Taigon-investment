@@ -45,7 +45,7 @@ class Cart extends Model
         if ($this->variant) {
             return (float) $this->variant->price;
         }
-        return $this->product ? $this->product->effective_price : 0.0;
+        return $this->product ? $this->product->promotional_price : 0.0;
     }
 
     public function getSubtotalAttribute()

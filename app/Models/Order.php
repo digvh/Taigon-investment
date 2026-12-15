@@ -22,6 +22,8 @@ class Order extends Model
     protected $fillable = [
         'tracking_id',
         'user_id',
+        'promotion_id',
+        'coupon_code',
         'first_name',
         'last_name',
         'email',
@@ -31,6 +33,8 @@ class Order extends Model
         'address',
         'order_status',
         'order_date',
+        'subtotal_amount',
+        'discount_amount',
         'total_amount',
         'courier_id',
         'notification_method',
@@ -39,6 +43,8 @@ class Order extends Model
 
     protected $casts = [
         'order_date' => 'datetime',
+        'subtotal_amount' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
@@ -90,6 +96,11 @@ class Order extends Model
     public function statusHistories()
     {
         return $this->hasMany(OrderStatusHistory::class);
+    }
+
+    public function promotion()
+    {
+        return $this->belongsTo(Promotion::class);
     }
 
     // ============================================================

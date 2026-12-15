@@ -8,7 +8,8 @@
     $galleryUrls = $product->gallery_urls;
     $variants = $product->activeVariants;
     $defaultVariant = $variants->first();
-    $initialPrice = $defaultVariant ? (float) $defaultVariant->price : $product->effective_price;
+    $activePromo = $product->active_promotion;
+    $initialPrice = $defaultVariant ? (float) $defaultVariant->price : $product->promotional_price;
     $initialMaxQty = $defaultVariant ? (int) $defaultVariant->stock_quantity : (int) $product->quantity;
     $initialSku = $defaultVariant && $defaultVariant->sku ? $defaultVariant->sku : $product->sku;
 @endphp
@@ -45,7 +46,11 @@
             <span class="product-category-badge">
                 <i class="fas fa-folder"></i> {{ $product->category_name }}
             </span>
-            @if($product->has_discount)
+            @if($activePromo)
+                <span class="product-category-badge" style="background:rgba(16,185,129,0.25); color:#6ee7b7;">
+                    {{ $activePromo['promotion']->name }} ({{ $activePromo['promotion']->badge_text }})
+                </span>
+            @elseif($product->has_discount)
                 <span class="product-category-badge" style="background:rgba(16,185,129,0.22); color:#6ee7b7;">
                     Save {{ $product->discount_percentage }}%
                 </span>
@@ -61,7 +66,7 @@
 
         <div class="product-price" style="display:flex; align-items:baseline; gap:0.75rem; flex-wrap:wrap;">
             <span id="displayPrice">TShs {{ number_format($initialPrice, 0) }}</span>
-            @if($product->has_discount && !$defaultVariant)
+            @if($initialPrice < (float) $product->price && !$defaultVariant)
                 <span style="font-size:1.1rem; color:var(--text-light); text-decoration:line-through; font-weight:500;">
                     TShs {{ number_format($product->price, 0) }}
                 </span>

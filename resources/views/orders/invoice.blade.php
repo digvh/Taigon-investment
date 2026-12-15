@@ -178,8 +178,14 @@
         <div class="totals">
             <div class="total-row">
                 <span>Subtotal</span>
-                <span>TShs {{ number_format($order->total_amount, 0) }}</span>
+                <span>TShs {{ number_format(($order->subtotal_amount ?? 0) > 0 ? $order->subtotal_amount : $order->total_amount, 0) }}</span>
             </div>
+            @if(($order->discount_amount ?? 0) > 0)
+                <div class="total-row" style="color:#059669;">
+                    <span>Discount {{ $order->coupon_code ? "({$order->coupon_code})" : '' }}</span>
+                    <span>-TShs {{ number_format($order->discount_amount, 0) }}</span>
+                </div>
+            @endif
             <div class="total-row grand-total">
                 <span>Total</span>
                 <span>TShs {{ number_format($order->total_amount, 0) }}</span>

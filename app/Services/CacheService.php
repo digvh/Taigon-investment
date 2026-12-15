@@ -23,6 +23,7 @@ class CacheService
         Cache::forget('footer_top_categories');
         Cache::forget('products_active_count');
         Cache::forget('admin_dashboard_stats');
+        Cache::forget('active_automatic_promotions');
         self::clearHomeCaches();
     }
 

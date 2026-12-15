@@ -131,8 +131,14 @@
             </div>
             <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border);">
                 <span>Subtotal</span>
-                <span>TShs {{ number_format($total, 0) }}</span>
+                <span>TShs {{ number_format($summary['subtotal'] ?? $total, 0) }}</span>
             </div>
+            @if(!empty($summary['discount']) && $summary['discount'] > 0 && !empty($summary['promotion']))
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border); color:#059669; font-weight:600;">
+                    <span>Coupon ({{ $summary['promotion']->code }})</span>
+                    <span>-TShs {{ number_format($summary['discount'], 0) }}</span>
+                </div>
+            @endif
             <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--border);">
                 <span>Delivery</span>
                 <span>Free</span>
