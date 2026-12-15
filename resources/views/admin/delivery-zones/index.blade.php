@@ -54,6 +54,20 @@
         </div>
     </div>
 
+    <style>
+        .zone-row-form {
+            display: grid;
+            grid-template-columns: 2fr 1.1fr 0.9fr 0.8fr 0.8fr auto;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        @media (max-width: 960px) {
+            .zone-row-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
     <div class="card">
         <div class="card-body" style="overflow-x:auto;">
             <table class="table">
@@ -71,7 +85,7 @@
                     @forelse($zones as $zone)
                         <tr>
                             <td colspan="6" style="padding:0.75rem 0.5rem;">
-                                <form action="{{ route('admin.delivery-zones.update', $zone) }}" method="POST" style="display:grid; grid-template-columns: 2fr 1.1fr 0.9fr 0.8fr 0.8fr auto; gap:0.5rem; align-items:center;">
+                                <form action="{{ route('admin.delivery-zones.update', $zone) }}" method="POST" class="zone-row-form">
                                     @csrf
                                     @method('PUT')
                                     <div style="display:grid; gap:0.35rem;">

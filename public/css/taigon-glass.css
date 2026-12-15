@@ -513,8 +513,135 @@ html.taigon-logo-played .taigon-logo-animated .taigon-word-tag {
    ============================================================ */
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
     gap: 1.5rem;
+}
+
+.mobile-nav-toggle {
+    display: none;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.52rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: var(--emerald-bright);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mobile-nav-toggle:hover {
+    background: rgba(16, 185, 129, 0.28);
+}
+
+/* ============================================================
+   GLOBAL PAGINATION & ADMIN/TABLE RESPONSIVE UTILITIES
+   ============================================================ */
+nav[aria-label="Pagination Navigation"] svg,
+.pagination svg,
+svg.w-5.h-5 {
+    width: 1rem !important;
+    height: 1rem !important;
+    max-width: 1rem !important;
+    max-height: 1rem !important;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.tg-pagination-nav,
+.card-footer nav[aria-label="Pagination Navigation"] {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.pagination li a,
+.pagination li span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: var(--text-mid);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.pagination li a:hover {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--emerald-bright);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.pagination li.active span {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border-color: rgba(52, 211, 153, 0.65);
+    color: #03130d;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+.pagination li.disabled span {
+    opacity: 0.42;
+    cursor: default;
+}
+
+.card-footer {
+    padding: 1rem 1.35rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.btn-sm {
+    padding: 0.42rem 0.85rem;
+    font-size: 0.78rem;
+    border-radius: var(--radius-sm);
+}
+
+.btn-warning {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-warning:hover {
+    background: rgba(245, 158, 11, 0.35);
+    color: #fff;
 }
 
 .product-card {
@@ -804,8 +931,8 @@ select option {
 
 .footer-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 2.25rem;
     margin-bottom: 2.5rem;
 }
 
@@ -875,11 +1002,22 @@ select option {
     .taigon-logo-svg {
         height: 40px;
     }
+    .container {
+        padding: 0 1.15rem;
+    }
 }
 
 @media (max-width: 768px) {
+    body {
+        background-attachment: scroll;
+    }
+    .container {
+        padding: 0 0.95rem;
+    }
     .header-container {
-        gap: 0.75rem;
+        gap: 0.65rem 0.75rem;
+        padding-top: 0.7rem;
+        padding-bottom: 0.7rem;
     }
     .taigon-logo-svg {
         height: 34px;
@@ -887,10 +1025,80 @@ select option {
     .search-wrapper {
         order: 3;
         max-width: 100%;
-        flex-basis: 100%;
+        flex: 1 1 100%;
     }
-    .btn-auth span {
+    .auth-area {
+        gap: 0.4rem;
+    }
+    .welcome-text {
         display: none;
+    }
+    .btn-auth {
+        padding: 0.48rem 0.78rem;
+        font-size: 0.82rem;
+    }
+    .btn-auth > span:not(.cart-badge) {
+        display: none;
+    }
+    .mobile-nav-toggle {
+        display: inline-flex;
+    }
+    .main-nav {
+        order: 4;
+        display: none;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem;
+        padding-top: 0.7rem;
+        margin-top: 0.15rem;
+    }
+    .main-nav.is-open {
+        display: grid;
+    }
+    .nav-link {
+        padding: 0.55rem 0.75rem;
+        font-size: 0.84rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        justify-content: flex-start;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem;
+    }
+    .product-card .card-image {
+        height: 165px;
+    }
+    .product-card .card-body {
+        padding: 0.95rem;
+        gap: 0.4rem;
+    }
+    .product-card .name a {
+        font-size: 0.92rem;
+    }
+    .product-card .price {
+        font-size: 1.05rem;
+    }
+    .product-card .actions {
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+    .product-card .btn-cart {
+        min-width: 100%;
+        order: 1;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.8rem;
+    }
+    .product-card .btn-view {
+        width: 36px;
+        height: 36px;
+        order: 2;
+    }
+    .card-body {
+        padding: 1rem;
     }
     .glass-panel,
     .card,
@@ -898,6 +1106,45 @@ select option {
     .modern-header {
         backdrop-filter: blur(10px) saturate(140%);
         -webkit-backdrop-filter: blur(10px) saturate(140%);
+    }
+    .footer {
+        margin-top: 2.5rem;
+        padding: 2.25rem 0 1.25rem;
+    }
+    .footer-grid {
+        gap: 1.5rem;
+    }
+    .toast {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 0 0.75rem;
+    }
+    .product-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    .product-card .card-image {
+        height: 195px;
+    }
+    .product-card .btn-cart {
+        min-width: 0;
+        order: 0;
+    }
+    .product-card .btn-view {
+        order: 0;
+    }
+    .pagination li a,
+    .pagination li span {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 0.55rem;
+        font-size: 0.8rem;
     }
 }
 
@@ -907,6 +1154,9 @@ select option {
     }
     .logo-mobile-icon {
         display: block;
+    }
+    .main-nav {
+        grid-template-columns: 1fr;
     }
 }
 

@@ -12,11 +12,44 @@
         @endforeach
     </div>
 @endif
-<h1 style="font-size: 1.8rem; font-weight: 700; margin-bottom: 2rem; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); -webkit-text-fill-color: transparent;">
-    <i class="fas fa-truck"></i> Checkout
+<style>
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 2rem;
+        align-items: start;
+    }
+    .checkout-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .checkout-summary-card {
+        position: sticky;
+        top: 100px;
+    }
+    @media (max-width: 920px) {
+        .checkout-grid {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+        .checkout-summary-card {
+            position: static;
+        }
+    }
+    @media (max-width: 580px) {
+        .checkout-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<h1 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 1.5rem; background: linear-gradient(135deg, #ffffff 0%, var(--emerald-bright) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+    <i class="fas fa-truck" style="-webkit-text-fill-color: var(--emerald-bright);"></i> Checkout
 </h1>
 
-<div style="display: grid; grid-template-columns: 1fr 380px; gap: 2rem;">
+<div class="checkout-grid">
     <!-- Delivery Form -->
     <div style="background: var(--glass-bg); backdrop-filter: blur(18px); border-radius: var(--radius-xl); border: 1px solid var(--glass-border); overflow: hidden; box-shadow: var(--shadow-glass); color: #f8fafc;">
         <div style="padding: 1rem 1.5rem; background: rgba(255,255,255,0.05); border-bottom: 1px solid var(--glass-border); font-weight: 700; color: var(--emerald-bright);">
@@ -45,7 +78,7 @@
            @endif
            <form action="{{ route('customer.orders.store') }}" method="POST">
                 @csrf
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="checkout-row">
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">First Name *</label>
                         <input type="text" name="first_name" value="{{ old('first_name', $user->full_name ?? '') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
@@ -57,7 +90,7 @@
                         @error('last_name') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="checkout-row">
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Email *</label>
                         <input type="email" name="email" value="{{ old('email', $user->email) }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
@@ -69,7 +102,7 @@
                         @error('phone') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="checkout-row">
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">City *</label>
                         <input type="text" name="city" value="{{ old('city') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
@@ -182,7 +215,7 @@
     </div>
 
     <!-- Order Summary -->
-    <div style="background: var(--glass-bg); backdrop-filter: blur(18px); border-radius: var(--radius-xl); border: 1px solid var(--glass-border); overflow: hidden; box-shadow: var(--shadow-glass); height: fit-content; position: sticky; top: 100px; color: #f8fafc;">
+    <div class="checkout-summary-card" style="background: var(--glass-bg); backdrop-filter: blur(18px); border-radius: var(--radius-xl); border: 1px solid var(--glass-border); overflow: hidden; box-shadow: var(--shadow-glass); height: fit-content; color: #f8fafc;">
         <div style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #03130d; padding: 1rem 1.5rem; font-weight: 800;">
             <i class="fas fa-receipt"></i> Order Summary
         </div>

@@ -107,7 +107,7 @@
     /* Stats */
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
         gap: 1.25rem;
         margin-bottom: 3rem;
     }
@@ -169,7 +169,7 @@
     /* Categories */
     .categories-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
         gap: 1rem;
     }
     .category-tile {
@@ -219,7 +219,7 @@
     /* Services */
     .services-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
         gap: 1.35rem;
     }
     .service-card {
@@ -291,6 +291,61 @@
         .hero-glass {
             grid-template-columns: 1fr;
             padding: 2rem 1.5rem;
+            gap: 1.75rem;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .hero-glass {
+            padding: 1.4rem 1.1rem;
+            border-radius: 20px;
+            margin-bottom: 1.75rem;
+        }
+        .hero-copy h1 {
+            font-size: 1.75rem;
+        }
+        .hero-copy p {
+            font-size: 0.94rem;
+            margin-bottom: 1.35rem;
+        }
+        .hero-buttons {
+            flex-direction: column;
+        }
+        .hero-buttons a {
+            width: 100%;
+            justify-content: center;
+        }
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            padding: 1.05rem 0.75rem;
+        }
+        .stat-card .number {
+            font-size: 1.5rem;
+        }
+        .categories-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+        .category-tile {
+            padding: 0.85rem 0.9rem;
+            gap: 0.65rem;
+        }
+        .section {
+            margin: 2.25rem 0;
+        }
+        .section-header h2 {
+            font-size: 1.4rem;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .categories-grid,
+        .stats-grid {
+            grid-template-columns: 1fr;
         }
     }
 </style>

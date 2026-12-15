@@ -36,7 +36,21 @@
         @endforeach
     </div>
 
-    <div style="display:grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap:1.5rem; align-items:start;">
+    <style>
+        .services-booking-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+            gap: 1.5rem;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .services-booking-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <div class="services-booking-grid">
         <!-- Booking Form -->
         <div class="card">
             <div class="card-body">

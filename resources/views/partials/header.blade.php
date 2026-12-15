@@ -43,10 +43,19 @@
                     <span class="cart-badge">{{ session('cart_count') }}</span>
                 @endif
             </a>
+            <button type="button"
+                    id="mobileMenuToggle"
+                    class="mobile-nav-toggle"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded="false"
+                    aria-controls="mainNavigation">
+                <i class="fas fa-bars"></i>
+                <span>Menu</span>
+            </button>
         </div>
 
         <!-- Navigation -->
-        <nav class="main-nav">
+        <nav class="main-nav" id="mainNavigation">
             <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
                 <i class="fas fa-home"></i><span>Home</span>
             </a>
@@ -136,6 +145,19 @@
             document.addEventListener('click', function(e) {
                 if (!e.target.closest('.search-wrapper')) {
                     suggestions.style.display = 'none';
+                }
+            });
+        }
+
+        const mobileToggle = document.getElementById('mobileMenuToggle');
+        const mainNav = document.getElementById('mainNavigation');
+        if (mobileToggle && mainNav) {
+            mobileToggle.addEventListener('click', function() {
+                const open = mainNav.classList.toggle('is-open');
+                mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                const icon = mobileToggle.querySelector('i');
+                if (icon) {
+                    icon.className = open ? 'fas fa-times' : 'fas fa-bars';
                 }
             });
         }

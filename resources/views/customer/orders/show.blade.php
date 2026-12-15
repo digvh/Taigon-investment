@@ -311,19 +311,19 @@
                         $openReturn = $order->returns->first(fn ($r) => $r->isOpen());
                     @endphp
                     @if(!$openReturn)
-                        <form action="{{ route('customer.orders.returns.store', $order->id) }}" method="POST" style="margin-top:1.25rem; padding:1rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; display:grid; gap:0.6rem;">
+                        <form action="{{ route('customer.orders.returns.store', $order->id) }}" method="POST" style="margin-top:1.25rem; padding:1rem; background:rgba(255,255,255,0.04); border:1px solid var(--glass-border); border-radius:12px; display:grid; gap:0.6rem;">
                             @csrf
-                            <strong style="color:#0f172a; font-size:0.9rem;"><i class="fas fa-undo-alt"></i> Request Return or Refund</strong>
-                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
-                                <select name="resolution_type" required style="padding:0.45rem; border:1px solid #cbd5e1; border-radius:8px;">
+                            <strong style="color:#f8fafc; font-size:0.9rem;"><i class="fas fa-undo-alt" style="color:var(--emerald-bright);"></i> Request Return or Refund</strong>
+                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap:0.5rem;">
+                                <select name="resolution_type" required class="form-control">
                                     <option value="refund">Refund to Customer</option>
                                     <option value="replacement">Product Replacement</option>
                                 </select>
-                                <input type="number" step="0.01" min="0" max="{{ $order->total_amount }}" name="requested_amount" value="{{ $order->total_amount }}" placeholder="Requested Amount" style="padding:0.45rem; border:1px solid #cbd5e1; border-radius:8px;">
+                                <input type="number" step="0.01" min="0" max="{{ $order->total_amount }}" name="requested_amount" value="{{ $order->total_amount }}" placeholder="Requested Amount" class="form-control">
                             </div>
-                            <input type="text" name="reason" required placeholder="Reason (e.g. Damaged on arrival, Wrong specification)" style="padding:0.45rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px;">
-                            <textarea name="customer_notes" rows="2" placeholder="Additional details for our team..." style="padding:0.45rem 0.75rem; border:1px solid #cbd5e1; border-radius:8px;"></textarea>
-                            <button type="submit" class="btn-secondary" style="justify-content:center; color:#0f172a; border-color:#94a3b8;">Submit Return Request</button>
+                            <input type="text" name="reason" required placeholder="Reason (e.g. Damaged on arrival, Wrong specification)" class="form-control">
+                            <textarea name="customer_notes" rows="2" placeholder="Additional details for our team..." class="form-control"></textarea>
+                            <button type="submit" class="btn-secondary" style="justify-content:center;">Submit Return Request</button>
                         </form>
                     @else
                         <div style="margin-top:1rem; padding:0.85rem 1rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; font-size:0.86rem; color:#1e40af;">

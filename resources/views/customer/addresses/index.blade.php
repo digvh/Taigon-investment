@@ -14,6 +14,15 @@
         </a>
     </div>
 
+    <style>
+        @media (max-width: 820px) {
+            .addr-grid { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 480px) {
+            .addr-row { grid-template-columns: 1fr !important; }
+        }
+    </style>
+
     <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:1.75rem; align-items:start;" class="addr-grid">
         <div class="glass-panel" style="padding:1.5rem;">
             <h2 style="font-size:1.15rem; margin-bottom:1rem; color:var(--emerald-bright);">Add New Address</h2>
@@ -31,7 +40,7 @@
                     <label>Phone Number *</label>
                     <input type="tel" name="phone" value="{{ old('phone', Auth::user()->phone) }}" required>
                 </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+                <div class="addr-row" style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
                     <div class="form-group">
                         <label>City *</label>
                         <input type="text" name="city" value="{{ old('city', 'Arusha') }}" required>

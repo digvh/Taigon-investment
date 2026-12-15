@@ -1,6 +1,12 @@
 @if ($paginator->hasPages())
-    <nav aria-label="Pagination Navigation">
+    <nav aria-label="Pagination Navigation" class="tg-pagination-nav">
         <ul class="pagination">
+            @if ($paginator->onFirstPage())
+                <li class="disabled" aria-disabled="true" aria-label="Previous"><span>&lsaquo;</span></li>
+            @else
+                <li><a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Previous">&lsaquo;</a></li>
+            @endif
+
             @foreach ($elements as $element)
                 @if (is_string($element))
                     <li class="disabled" aria-disabled="true"><span>{{ $element }}</span></li>
@@ -16,6 +22,12 @@
                     @endforeach
                 @endif
             @endforeach
+
+            @if ($paginator->hasMorePages())
+                <li><a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Next">&rsaquo;</a></li>
+            @else
+                <li class="disabled" aria-disabled="true" aria-label="Next"><span>&rsaquo;</span></li>
+            @endif
         </ul>
     </nav>
 @endif

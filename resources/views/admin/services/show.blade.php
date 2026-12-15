@@ -45,7 +45,7 @@
                         </select>
                     </div>
 
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.65rem;">
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap:0.65rem;">
                         <div>
                             <label class="form-label" style="font-size:0.82rem;">Assign Staff User</label>
                             <select name="assigned_technician_id" class="form-control">
@@ -63,7 +63,7 @@
                         </div>
                     </div>
 
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.65rem;">
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap:0.65rem;">
                         <div>
                             <label class="form-label" style="font-size:0.82rem;">Estimated Cost (TShs)</label>
                             <input type="number" step="0.01" min="0" name="estimated_cost" value="{{ old('estimated_cost', $serviceRequest->estimated_cost) }}" class="form-control">
@@ -74,7 +74,7 @@
                         </div>
                     </div>
 
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.65rem;">
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap:0.65rem;">
                         <div>
                             <label class="form-label" style="font-size:0.82rem;">Scheduled Date</label>
                             <input type="date" name="preferred_date" value="{{ $serviceRequest->preferred_date ? $serviceRequest->preferred_date->format('Y-m-d') : '' }}" class="form-control">
