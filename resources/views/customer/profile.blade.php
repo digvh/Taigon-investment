@@ -17,25 +17,25 @@
             <div class="form-grid">
                 <div class="form-group">
                     <label>Full Name *</label>
-                    <input type="text" name="full_name" value="{{ old('full_name', Auth::user()->full_name) }}" required>
+                    <input type="text" name="full_name" value="{{ old('full_name', Auth::user()->full_name) }}" placeholder="e.g. Amina Hassan" required>
                     @error('full_name') <span class="error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="form-group">
                     <label>Email Address *</label>
-                    <input type="email" name="email" value="{{ old('email', Auth::user()->email) }}" required>
+                    <input type="email" name="email" value="{{ old('email', Auth::user()->email) }}" placeholder="e.g. amina@example.com" required>
                     @error('email') <span class="error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="form-group">
                     <label>Phone Number *</label>
-                    <input type="tel" name="phone" value="{{ old('phone', Auth::user()->phone) }}" required>
+                    <input type="tel" name="phone" value="{{ old('phone', Auth::user()->phone) }}" placeholder="e.g. 0740610143" required>
                     @error('phone') <span class="error">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="form-group">
                     <label>Address *</label>
-                    <input type="text" name="address" value="{{ old('address', Auth::user()->address) }}" required>
+                    <input type="text" name="address" value="{{ old('address', Auth::user()->address) }}" placeholder="e.g. Sokoine Road, Arusha" required>
                     @error('address') <span class="error">{{ $message }}</span> @enderror
                 </div>
             </div>
@@ -45,19 +45,19 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Current Password</label>
-                        <input type="password" name="current_password">
+                        <input type="password" name="current_password" placeholder="Enter your current password" autocomplete="current-password">
                         @error('current_password') <span class="error">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="form-group">
                         <label>New Password</label>
-                        <input type="password" name="password">
+                        <input type="password" name="password" placeholder="Min. 8 chars with letters & numbers" autocomplete="new-password">
                         @error('password') <span class="error">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="form-group">
                         <label>Confirm New Password</label>
-                        <input type="password" name="password_confirmation">
+                        <input type="password" name="password_confirmation" placeholder="Re-enter your new password" autocomplete="new-password">
                     </div>
                 </div>
             </div>

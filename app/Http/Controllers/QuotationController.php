@@ -26,6 +26,11 @@ class QuotationController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->filled('website')) {
+            return redirect()->route('quotations.create')
+                ->with('success', 'Thank you! Your quotation request has been received.');
+        }
+
         $validated = $request->validate([
             'is_bulk_order' => 'nullable|boolean',
             'organization_name' => 'required|string|max:180',

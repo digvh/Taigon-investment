@@ -41,7 +41,7 @@ class ReviewController extends Controller
             'title' => 'nullable|string|max:150',
             'comment' => 'required|string|min:5|max:2000',
             'photos' => 'nullable|array|max:3',
-            'photos.*' => 'image|max:2048',
+            'photos.*' => 'image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $photoPaths = [];

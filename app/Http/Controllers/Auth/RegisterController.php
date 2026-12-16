@@ -26,6 +26,12 @@ class RegisterController extends Controller
 
     public function register(RegisterRequest $request)
     {
+        if ($request->filled('website')) {
+            Log::warning('Blocked automated registration spam', ['ip' => $request->ip()]);
+            return redirect()->route('login')
+                ->with('success', 'Registration successful! Your account is pending admin approval.');
+        }
+
         $throttleKey = 'register_' . $request->ip();
         if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
             $seconds = RateLimiter::availableIn($throttleKey);

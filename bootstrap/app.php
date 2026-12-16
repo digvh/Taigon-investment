@@ -22,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhooks/payments/*',
         ]);
 
+        $middleware->web(append: [
+            \App\Http\Middleware\SanitizeInputMiddleware::class,
+        ]);
+
          $middleware->append([
         \App\Http\Middleware\SecurityHeaders::class,
         \App\Http\Middleware\ForceHttps::class,

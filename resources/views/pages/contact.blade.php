@@ -58,38 +58,44 @@
 
             <form action="{{ route('contact') }}" method="POST">
                 @csrf
+                <div style="position:absolute; left:-9999px; opacity:0; height:0; overflow:hidden;" aria-hidden="true">
+                    <label for="contact_website">Website</label>
+                    <input type="text" id="contact_website" name="website" tabindex="-1" autocomplete="off">
+                </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Your Name *</label>
-                        <input type="text" name="name" value="{{ old('name') }}" required>
+                        <input type="text" name="name" value="{{ old('name') }}" placeholder="e.g. Amina Hassan" autocomplete="name" required>
                         @error('name') <span class="error">{{ $message }}</span> @enderror
                     </div>
                     <div class="form-group">
                         <label>Email Address *</label>
-                        <input type="email" name="email" value="{{ old('email') }}" required>
+                        <input type="email" name="email" value="{{ old('email') }}" placeholder="e.g. amina@example.com" autocomplete="email" required>
                         @error('email') <span class="error">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Phone Number</label>
-                        <input type="tel" name="phone" value="{{ old('phone') }}">
+                        <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="e.g. +255 740 610 143" autocomplete="tel">
+                        @error('phone') <span class="error">{{ $message }}</span> @enderror
                     </div>
                     <div class="form-group">
                         <label>Subject</label>
                         <select name="subject">
-                            <option value="General Inquiry">General Inquiry</option>
-                            <option value="Product Support">Product Support</option>
-                            <option value="Sales">Sales</option>
-                            <option value="Technical Support">Technical Support</option>
-                            <option value="Installation Service">Installation Service</option>
-                            <option value="Partnership">Partnership</option>
+                            <option value="General Inquiry" {{ old('subject') === 'General Inquiry' ? 'selected' : '' }}>General Inquiry</option>
+                            <option value="Product Support" {{ old('subject') === 'Product Support' ? 'selected' : '' }}>Product Support</option>
+                            <option value="Sales" {{ old('subject') === 'Sales' ? 'selected' : '' }}>Sales</option>
+                            <option value="Technical Support" {{ old('subject') === 'Technical Support' ? 'selected' : '' }}>Technical Support</option>
+                            <option value="Installation Service" {{ old('subject') === 'Installation Service' ? 'selected' : '' }}>Installation Service</option>
+                            <option value="Partnership" {{ old('subject') === 'Partnership' ? 'selected' : '' }}>Partnership</option>
                         </select>
+                        @error('subject') <span class="error">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 <div class="form-group">
                     <label>Message *</label>
-                    <textarea name="message" rows="5" required>{{ old('message') }}</textarea>
+                    <textarea name="message" rows="5" placeholder="Write your inquiry here (e.g. product model, quantity, CCTV setup, or repair issue)..." required>{{ old('message') }}</textarea>
                     @error('message') <span class="error">{{ $message }}</span> @enderror
                 </div>
                 <button type="submit" class="btn-primary btn-submit">

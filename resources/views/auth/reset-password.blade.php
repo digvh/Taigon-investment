@@ -20,13 +20,13 @@
             <input type="hidden" name="token" value="{{ $token }}">
 
             <label for="email">Email Address</label>
-            <input id="email" type="email" name="email" value="{{ old('email', request('email')) }}" required>
+            <input id="email" type="email" name="email" value="{{ old('email', request('email')) }}" placeholder="you@example.com" autocomplete="email" required>
 
             <label for="password">New Password</label>
-            <input id="password" type="password" name="password" required minlength="8">
+            <input id="password" type="password" name="password" placeholder="Min. 8 chars with letters & numbers" autocomplete="new-password" required minlength="8">
 
             <label for="password_confirmation">Confirm New Password</label>
-            <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8">
+            <input id="password_confirmation" type="password" name="password_confirmation" placeholder="Re-enter your new password" autocomplete="new-password" required minlength="8">
 
             <button type="submit" class="btn-submit">Update Password</button>
         </form>

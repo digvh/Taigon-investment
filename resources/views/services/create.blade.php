@@ -59,6 +59,9 @@
                 </h2>
                 <form action="{{ route('services.store') }}" method="POST" style="display:grid; gap:1rem;">
                     @csrf
+                    <div style="position:absolute; left:-9999px; opacity:0; height:0; overflow:hidden;" aria-hidden="true">
+                        <input type="text" name="website" tabindex="-1" autocomplete="off">
+                    </div>
                     <div>
                         <label class="form-label" for="service_category">Service Type *</label>
                         <select name="service_category" id="service_category" required class="form-control">
@@ -74,11 +77,11 @@
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:1rem;">
                         <div>
                             <label class="form-label" for="customer_name">Full Name / Organization *</label>
-                            <input type="text" name="customer_name" id="customer_name" required value="{{ old('customer_name', $user->full_name ?? $user->username ?? '') }}" class="form-control">
+                            <input type="text" name="customer_name" id="customer_name" required value="{{ old('customer_name', $user->full_name ?? $user->username ?? '') }}" placeholder="e.g. Amina Hassan / Meru Hotel" class="form-control">
                         </div>
                         <div>
                             <label class="form-label" for="email">Email Address *</label>
-                            <input type="email" name="email" id="email" required value="{{ old('email', $user->email ?? '') }}" class="form-control">
+                            <input type="email" name="email" id="email" required value="{{ old('email', $user->email ?? '') }}" placeholder="e.g. amina@example.com" class="form-control">
                         </div>
                     </div>
 

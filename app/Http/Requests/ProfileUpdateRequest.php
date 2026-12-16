@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -18,12 +19,12 @@ class ProfileUpdateRequest extends FormRequest
 
         return [
             'full_name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $userId,
+            'email' => 'required|email:rfc|max:255|unique:users,email,' . $userId,
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:500',
             'current_password' => 'nullable|required_with:password|current_password',
-            'password' => 'nullable|string|min:8|confirmed',
-            'password_confirmation' => 'nullable|string|min:8',
+            'password' => ['nullable', 'string', 'max:128', Password::min(8)->letters()->numbers(), 'confirmed'],
+            'password_confirmation' => 'nullable|string|min:8|max:128',
             'notify_email' => 'nullable|boolean',
             'notify_sms' => 'nullable|boolean',
             'notify_whatsapp' => 'nullable|boolean',

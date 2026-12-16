@@ -26,13 +26,16 @@
 
             <form method="POST" action="{{ route('register') }}">
                 @csrf
+                <div style="position:absolute; left:-9999px; opacity:0; height:0; overflow:hidden;" aria-hidden="true">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off">
+                </div>
 
                 <div class="form-group">
                     <label for="username">Username <span class="required">*</span></label>
                     <div class="input-group">
                         <i class="fas fa-user"></i>
                         <input type="text" id="username" name="username" value="{{ old('username') }}"
-                               placeholder="Choose a unique username" required autofocus>
+                               placeholder="e.g. amina_tz (letters, numbers, _)" autocomplete="username" required autofocus>
                     </div>
                     @error('username') <span class="error">{{ $message }}</span> @enderror
                 </div>
@@ -43,7 +46,7 @@
                         <div class="input-group">
                             <i class="fas fa-phone"></i>
                             <input type="tel" id="phone" name="phone" value="{{ old('phone') }}"
-                                   placeholder="712345678" required>
+                                   placeholder="e.g. 0740610143" autocomplete="tel" required>
                         </div>
                         @error('phone') <span class="error">{{ $message }}</span> @enderror
                     </div>
@@ -53,7 +56,7 @@
                         <div class="input-group">
                             <i class="fas fa-map-marker-alt"></i>
                             <input type="text" id="address" name="address" value="{{ old('address') }}"
-                                   placeholder="Street, city, area" required>
+                                   placeholder="e.g. Clock Tower, Arusha" autocomplete="street-address" required>
                         </div>
                         @error('address') <span class="error">{{ $message }}</span> @enderror
                     </div>
@@ -64,7 +67,7 @@
                     <div class="input-group">
                         <i class="fas fa-lock"></i>
                         <input type="password" id="password" name="password"
-                               placeholder="Minimum 8 characters" required>
+                               placeholder="Min. 8 chars with letters & numbers" autocomplete="new-password" required>
                         <button type="button" class="toggle-password" data-target="password">
                             <i class="fas fa-eye"></i>
                         </button>
@@ -77,7 +80,7 @@
                     <div class="input-group">
                         <i class="fas fa-lock"></i>
                         <input type="password" id="password_confirmation" name="password_confirmation"
-                               placeholder="Confirm your password" required>
+                               placeholder="Re-enter your password" autocomplete="new-password" required>
                         <button type="button" class="toggle-password" data-target="password_confirmation">
                             <i class="fas fa-eye"></i>
                         </button>

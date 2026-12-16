@@ -409,12 +409,12 @@
                 @endif
 
                 <div class="input-group">
-                    <input type="text" name="username" placeholder="Username" value="{{ old('username') }}" required autofocus>
+                    <input type="text" name="username" placeholder="Username (e.g. john_doe)" value="{{ old('username') }}" autocomplete="username" required autofocus>
                 </div>
                 @error('username') <div class="form-error">{{ $message }}</div> @enderror
 
                 <div class="input-group">
-                    <input type="password" name="password" id="loginPassword" placeholder="Password" required>
+                    <input type="password" name="password" id="loginPassword" placeholder="Password (min. 8 characters)" autocomplete="current-password" required>
                     <button type="button" class="toggle-password" onclick="togglePassword('loginPassword')">
                         <i class="fas fa-eye"></i>
                     </button>
@@ -441,6 +441,9 @@
         <div class="form-container sign-up">
             <form method="POST" action="{{ route('register') }}">
                 @csrf
+                <div style="position:absolute; left:-9999px; opacity:0; height:0; overflow:hidden;" aria-hidden="true">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off">
+                </div>
                 <h1>Create Account</h1>
                 <div class="social-icons">
                     <a href="{{ route('google.redirect') }}" class="icon google">
@@ -460,22 +463,22 @@
                 @endif
 
                 <div class="input-group">
-                    <input type="text" name="username" placeholder="Username" value="{{ old('username') }}" required>
+                    <input type="text" name="username" placeholder="Username (e.g. amina_tz, letters/numbers/_)" value="{{ old('username') }}" autocomplete="username" required>
                 </div>
                 @error('username') <div class="form-error">{{ $message }}</div> @enderror
 
                 <div class="input-group">
-                    <input type="tel" name="phone" placeholder="Phone (optional)" value="{{ old('phone') }}">
+                    <input type="tel" name="phone" placeholder="Phone e.g. 0740610143 (optional)" value="{{ old('phone') }}" autocomplete="tel">
                 </div>
                 @error('phone') <div class="form-error">{{ $message }}</div> @enderror
 
                 <div class="input-group">
-                    <input type="text" name="address" placeholder="Address (optional)" value="{{ old('address') }}">
+                    <input type="text" name="address" placeholder="Address e.g. Njiro, Arusha (optional)" value="{{ old('address') }}" autocomplete="street-address">
                 </div>
                 @error('address') <div class="form-error">{{ $message }}</div> @enderror
 
                 <div class="input-group">
-                    <input type="password" name="password" id="registerPassword" placeholder="Password (min 8 chars)" required>
+                    <input type="password" name="password" id="registerPassword" placeholder="Strong password (min 8 chars, letters + numbers)" autocomplete="new-password" required>
                     <button type="button" class="toggle-password" onclick="togglePassword('registerPassword')">
                         <i class="fas fa-eye"></i>
                     </button>
@@ -483,7 +486,7 @@
                 @error('password') <div class="form-error">{{ $message }}</div> @enderror
 
                 <div class="input-group">
-                    <input type="password" name="password_confirmation" id="registerPasswordConfirm" placeholder="Confirm Password" required>
+                    <input type="password" name="password_confirmation" id="registerPasswordConfirm" placeholder="Re-enter your password" autocomplete="new-password" required>
                     <button type="button" class="toggle-password" onclick="togglePassword('registerPasswordConfirm')">
                         <i class="fas fa-eye"></i>
                     </button>

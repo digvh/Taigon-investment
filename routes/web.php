@@ -54,7 +54,7 @@ Route::get('/privacy', function () {
 // ✅ FIXED CONTACT ROUTES
 // =========================================================
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
-Route::post('/contact', [ContactController::class, 'store']);
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1');
 // =========================================================
 Route::get('/search', [ProductController::class, 'search'])->name('products.search');
 
@@ -84,13 +84,13 @@ Route::get('/track', [OrderController::class, 'track'])->name('orders.track');
 Route::post('/track', [OrderController::class, 'track'])->middleware('throttle:20,1')->name('orders.track.post');
 
 // Verified Product Reviews & Reports
-Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->middleware('auth')->name('reviews.store');
+Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('reviews.store');
 Route::post('/reviews/{review}/report', [ReviewController::class, 'report'])->middleware('throttle:10,1')->name('reviews.report');
 
 // Business Quotations (RFQ) & Bulk Orders
 Route::get('/quotations/request', [QuotationController::class, 'create'])->name('quotations.create');
 Route::get('/bulk-orders', [QuotationController::class, 'create'])->name('bulk-orders.create');
-Route::post('/quotations', [QuotationController::class, 'store'])->name('quotations.store');
+Route::post('/quotations', [QuotationController::class, 'store'])->middleware('throttle:10,1')->name('quotations.store');
 Route::post('/quotations/lookup', [QuotationController::class, 'lookup'])->middleware('throttle:20,1')->name('quotations.lookup');
 Route::get('/quotations/{quotation}', [QuotationController::class, 'show'])->name('quotations.show');
 Route::get('/quotations/{quotation}/pdf', [QuotationController::class, 'pdf'])->name('quotations.pdf');
@@ -99,7 +99,7 @@ Route::post('/quotations/{quotation}/reject', [QuotationController::class, 'reje
 
 // IT Services Booking & Tracking
 Route::get('/services', [ServiceRequestController::class, 'create'])->name('services.create');
-Route::post('/services', [ServiceRequestController::class, 'store'])->name('services.store');
+Route::post('/services', [ServiceRequestController::class, 'store'])->middleware('throttle:10,1')->name('services.store');
 Route::post('/services/lookup', [ServiceRequestController::class, 'lookup'])->middleware('throttle:20,1')->name('services.lookup');
 Route::get('/services/{serviceRequest}', [ServiceRequestController::class, 'show'])->name('services.show');
 
@@ -113,13 +113,13 @@ Route::post('/webhooks/payments/{provider}', [PaymentController::class, 'webhook
 // ============================================
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login']);
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:15,1');
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register']);
+    Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:10,1');
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update');
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.update');
 
     // Google OAuth
     Route::get('/auth/google', [RegisterController::class, 'redirectToGoogle'])->name('google.redirect');

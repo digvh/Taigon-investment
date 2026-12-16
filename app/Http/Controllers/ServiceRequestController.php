@@ -26,6 +26,11 @@ class ServiceRequestController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->filled('website')) {
+            return redirect()->route('services.create')
+                ->with('success', 'Thank you! Your service booking request has been received.');
+        }
+
         $validated = $request->validate([
             'customer_name' => 'required|string|max:120',
             'email' => 'required|email|max:120',

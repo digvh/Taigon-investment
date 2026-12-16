@@ -34,6 +34,9 @@
         <div class="glass-panel" style="padding:1.75rem;">
             <form action="{{ route('quotations.store') }}" method="POST">
                 @csrf
+                <div style="position:absolute; left:-9999px; opacity:0; height:0; overflow:hidden;" aria-hidden="true">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off">
+                </div>
                 <input type="hidden" name="is_bulk_order" value="{{ $isBulkOrder ? 1 : 0 }}">
 
                 <h2 style="font-size:1.15rem; margin-bottom:1rem; color:var(--emerald-bright);">
@@ -59,12 +62,12 @@
 
                     <div class="form-group">
                         <label>Contact Person *</label>
-                        <input type="text" name="contact_name" value="{{ old('contact_name', Auth::user()?->full_name ?: Auth::user()?->username) }}" required>
+                        <input type="text" name="contact_name" value="{{ old('contact_name', Auth::user()?->full_name ?: Auth::user()?->username) }}" placeholder="e.g. Procurement Officer / Amina Hassan" required>
                     </div>
 
                     <div class="form-group">
                         <label>Official Email *</label>
-                        <input type="email" name="email" value="{{ old('email', Auth::user()?->email) }}" required>
+                        <input type="email" name="email" value="{{ old('email', Auth::user()?->email) }}" placeholder="e.g. procurement@company.co.tz" required>
                     </div>
 
                     <div class="form-group">
@@ -74,17 +77,17 @@
 
                     <div class="form-group">
                         <label>City / Town</label>
-                        <input type="text" name="city" value="{{ old('city', 'Arusha') }}">
+                        <input type="text" name="city" value="{{ old('city', 'Arusha') }}" placeholder="e.g. Arusha">
                     </div>
 
                     <div class="form-group">
                         <label>Region</label>
-                        <input type="text" name="region" value="{{ old('region', 'Arusha') }}">
+                        <input type="text" name="region" value="{{ old('region', 'Arusha') }}" placeholder="e.g. Arusha">
                     </div>
 
                     <div class="form-group">
                         <label>Delivery Address</label>
-                        <input type="text" name="delivery_address" value="{{ old('delivery_address', Auth::user()?->address) }}">
+                        <input type="text" name="delivery_address" value="{{ old('delivery_address', Auth::user()?->address) }}" placeholder="e.g. Plot 14, Industrial Area">
                     </div>
                 </div>
 

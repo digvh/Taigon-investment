@@ -81,42 +81,42 @@
                 <div class="checkout-row">
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">First Name *</label>
-                        <input type="text" name="first_name" value="{{ old('first_name', $user->full_name ?? '') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        <input type="text" name="first_name" value="{{ old('first_name', $user->full_name ?? '') }}" placeholder="e.g. Juma" autocomplete="given-name" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
                         @error('first_name') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Last Name *</label>
-                        <input type="text" name="last_name" value="{{ old('last_name') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        <input type="text" name="last_name" value="{{ old('last_name') }}" placeholder="e.g. Mollel" autocomplete="family-name" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
                         @error('last_name') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 <div class="checkout-row">
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Email *</label>
-                        <input type="email" name="email" value="{{ old('email', $user->email) }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        <input type="email" name="email" value="{{ old('email', $user->email) }}" placeholder="e.g. juma@example.com" autocomplete="email" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
                         @error('email') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Phone *</label>
-                        <input type="tel" name="phone" value="{{ old('phone', $user->phone) }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        <input type="tel" name="phone" value="{{ old('phone', $user->phone) }}" placeholder="e.g. +255 740 610 143" autocomplete="tel" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
                         @error('phone') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 <div class="checkout-row">
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">City *</label>
-                        <input type="text" name="city" value="{{ old('city') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        <input type="text" name="city" value="{{ old('city') }}" placeholder="e.g. Arusha / Dar es Salaam" autocomplete="address-level2" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
                         @error('city') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Region *</label>
-                        <input type="text" name="state" value="{{ old('state') }}" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
+                        <input type="text" name="state" value="{{ old('state') }}" placeholder="e.g. Arusha" autocomplete="address-level1" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">
                         @error('state') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                     </div>
                 </div>
                 <div style="margin-bottom: 1rem;">
                     <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.85rem;">Delivery Address *</label>
-                    <textarea name="address" rows="2" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">{{ old('address', $user->address) }}</textarea>
+                    <textarea name="address" rows="2" placeholder="Street, ward, building or landmark (e.g. Njiro Block C, near Total Station)" autocomplete="street-address" required style="width:100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 12px;">{{ old('address', $user->address) }}</textarea>
                     @error('address') <span style="color:var(--danger); font-size:0.8rem;">{{ $message }}</span> @enderror
                 </div>
                 @if(isset($deliveryZones) && $deliveryZones->count() > 0)

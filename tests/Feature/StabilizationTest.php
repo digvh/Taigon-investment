@@ -153,4 +153,65 @@ class StabilizationTest extends TestCase
             'order_status' => Order::STATUS_SHIPPED,
         ]);
     }
+
+    public function test_contact_form_saves_message_sanitizes_xss_and_blocks_honeypot_spam(): void
+    {
+        // Valid message persists cleanly (ContactMessage fillable works) and strips HTML tags
+        $res = $this->post('/contact', [
+            'name' => 'Amina <script>alert(1)</script>Hassan',
+            'email' => 'amina@example.com',
+            'phone' => '+255 740 610 143',
+            'subject' => 'Sales',
+            'message' => 'Hello, I want to buy <b>2</b> Dell laptops.',
+        ]);
+
+        $res->assertRedirect(route('contact'));
+        $res->assertSessionHas('success');
+        $this->assertDatabaseHas('contact_messages', [
+            'name' => 'Amina alert(1)Hassan',
+            'email' => 'amina@example.com',
+            'subject' => 'Sales',
+            'status' => 'new',
+        ]);
+
+        // Honeypot spam submission is ignored and never stored
+        $this->post('/contact', [
+            'website' => 'https://spam-bot.example',
+            'name' => 'Spammer Bot',
+            'email' => 'spam@example.com',
+            'subject' => 'Sales',
+            'message' => 'Buy cheap clicks now!',
+        ])->assertRedirect(route('contact'));
+
+        $this->assertDatabaseMissing('contact_messages', [
+            'email' => 'spam@example.com',
+        ]);
+    }
+
+    public function test_registration_normalizes_tanzanian_phone_and_forgot_password_prevents_enumeration(): void
+    {
+        $this->post('/register', [
+            'username' => 'tz_buyer',
+            'phone' => '0740610143',
+            'address' => '<b>Njiro</b>, Arusha',
+            'password' => 'Pass<Word>123',
+            'password_confirmation' => 'Pass<Word>123',
+            'terms' => '1',
+        ])->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('users', [
+            'username' => 'tz_buyer',
+            'phone' => '740610143',
+            'address' => 'Njiro, Arusha',
+        ]);
+
+        // Password with special characters wasn't corrupted by SanitizeInputMiddleware
+        $user = User::where('username', 'tz_buyer')->firstOrFail();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Pass<Word>123', $user->password));
+
+        // Forgot password returns generic message for unknown email (no enumeration)
+        $this->post('/forgot-password', [
+            'email' => 'nonexistent@example.com',
+        ])->assertSessionHas('success');
+    }
 }

@@ -34,25 +34,25 @@
                 </div>
                 <div class="form-group">
                     <label>Recipient Name *</label>
-                    <input type="text" name="recipient_name" value="{{ old('recipient_name', Auth::user()->full_name ?: Auth::user()->username) }}" required>
+                    <input type="text" name="recipient_name" value="{{ old('recipient_name', Auth::user()->full_name ?: Auth::user()->username) }}" placeholder="e.g. Amina Hassan" required>
                 </div>
                 <div class="form-group">
                     <label>Phone Number *</label>
-                    <input type="tel" name="phone" value="{{ old('phone', Auth::user()->phone) }}" required>
+                    <input type="tel" name="phone" value="{{ old('phone', Auth::user()->phone) }}" placeholder="e.g. +255 740 610 143" required>
                 </div>
                 <div class="addr-row" style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
                     <div class="form-group">
                         <label>City *</label>
-                        <input type="text" name="city" value="{{ old('city', 'Arusha') }}" required>
+                        <input type="text" name="city" value="{{ old('city', 'Arusha') }}" placeholder="e.g. Arusha" required>
                     </div>
                     <div class="form-group">
                         <label>Region *</label>
-                        <input type="text" name="region" value="{{ old('region', 'Arusha') }}" required>
+                        <input type="text" name="region" value="{{ old('region', 'Arusha') }}" placeholder="e.g. Arusha" required>
                     </div>
                 </div>
                 <div class="form-group">
                     <label>Street / Landmark / Address *</label>
-                    <textarea name="address_line" rows="2" required>{{ old('address_line', Auth::user()->address) }}</textarea>
+                    <textarea name="address_line" rows="2" placeholder="Street, building, floor, or nearby landmark..." required>{{ old('address_line', Auth::user()->address) }}</textarea>
                 </div>
                 <label style="display:inline-flex; align-items:center; gap:0.5rem; margin-bottom:1rem; cursor:pointer; font-size:0.88rem;">
                     <input type="checkbox" name="is_default" value="1" style="width:auto;">
